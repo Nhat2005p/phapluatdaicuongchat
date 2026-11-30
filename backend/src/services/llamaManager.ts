@@ -2,6 +2,7 @@ import { spawn, ChildProcess } from 'child_process';
 import path from 'path';
 import fs from 'fs';
 import os from 'os';
+import { config } from '../config/env.js';
 
 // Resolve project root whether CWD is backend/ or legal-chatbot-local/
 const PROJECT_ROOT = fs.existsSync(path.join(process.cwd(), 'tools'))
@@ -19,8 +20,9 @@ export class LlamaManager {
 
   public static async isHealthy(): Promise<boolean> {
     try {
-      const res = await fetch('http://127.0.0.1:8088/health', {
-        signal: AbortSignal.timeout(1500)
+      const base = (config.llamaServerUrl || 'http://127.0.0.1:8088/v1').replace(/\/v1\/?$/, '').replace(/\/+$/, '');
+      const res = await fetch(`${base}/health`, {
+        signal: AbortSignal.timeout(5000)
       });
       if (res.ok) {
         const data: any = await res.json();

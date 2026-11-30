@@ -2470,7 +2470,7 @@ Tôi là Trợ lý AI học thuật môn **Pháp luật Đại cương (VietLawA
     // BƯỚC 0.2: Khớp trực tiếp với 1 mẫu định sẵn trong SFT Dataset / Solver chuyên sâu
     const llmFirstActive = config.llmFirst && (await LlamaManager.isHealthy());
     const sftMatch = !llmFirstActive ? this.matchSftSample(query, effectiveIntent) : null;
-    if (sftMatch) {
+    if (sftMatch && sftMatch.output && sftMatch.output.trim().length > 20) {
       const { bodyWithoutCitation, existingCitation } = this.splitEmbeddedCitation(this.cleanRubricText(sftMatch.output));
       const enrichedBody = this.enrichCompoundSingleAnswer(query, bodyWithoutCitation, retrievedArticles);
 
