@@ -2597,16 +2597,18 @@ Tôi là Trợ lý AI học thuật môn **Pháp luật Đại cương (VietLawA
 
     if (
       !shouldRouteScenarioToLlm &&
-      generatedRaw.includes('### I. TỔNG QUAN LÝ THUYẾT PHÁP LUẬT ĐẠI CƯƠNG') &&
+      (!generatedRaw || generatedRaw.trim().length < 30 || generatedRaw.includes('### I. TỔNG QUAN LÝ THUYẾT PHÁP LUẬT ĐẠI CƯƠNG')) &&
       topTextbooks.length > 0 &&
-      topTextbooks[0].score >= 12
+      topTextbooks[0].score >= 8
     ) {
       generatedRaw = TextbookKnowledgeService.buildMultiChunkSynthesisResponse(query, topTextbooks, retrievedArticles);
     }
 
     const isGenericFallbackOnly =
-      generatedRaw.includes('### I. TỔNG QUAN LÝ THUYẾT PHÁP LUẬT ĐẠI CƯƠNG') &&
-      (!topTextbooks.length || topTextbooks[0].score < 12);
+      !generatedRaw ||
+      generatedRaw.trim().length < 30 ||
+      (generatedRaw.includes('### I. TỔNG QUAN LÝ THUYẾT PHÁP LUẬT ĐẠI CƯƠNG') &&
+        (!topTextbooks.length || topTextbooks[0].score < 12));
 
     if (!isGenericFallbackOnly && !llmFirstActive && !shouldRouteScenarioToLlm) {
       const { bodyWithoutCitation } = this.splitEmbeddedCitation(generatedRaw);
@@ -2648,7 +2650,7 @@ Dựa trên cơ sở dữ liệu pháp luật hiện tại, tôi không tìm th�
     }
 
     // BƯỚC 4: GỌI FINE-TUNED LLM (Qwen2.5-3B-Legal-VN) VỚI CẤU TRÚC XML TAGGING, OUTLINE-FIRST PROMPTING & FOCUSED CONTEXT COMPRESSION
-    const adaptiveMaxTokens = 320; // Tối ưu tốc độ sinh lời giải trên CPU (~60-90s, gọn gàng không dài dòng)
+    const adaptiveMaxTokens = parseInt(process.env.LLM_MAX_TOKENS || '900', 10); // Đủ dài không bị cắt ngang câu trả lời
     const adaptiveTimeoutMs = (config.llmFirst || shouldRouteScenarioToLlm) ? Math.max(config.llmTimeoutMs, 240000) : config.llmTimeoutMs;
 
     let compactLlmContext = '';
