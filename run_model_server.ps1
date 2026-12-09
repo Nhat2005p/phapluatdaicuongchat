@@ -32,9 +32,9 @@ Start-Sleep -Milliseconds 500
 
 if (Test-Path $loraPath) {
     Write-Host "[INFO] Nạp kèm LoRA adapter: $loraPath" -ForegroundColor Magenta
-    & $llamaExe -m $modelPath --lora $loraPath --host 127.0.0.1 --port 8088 -c 4096 -np 1 -t 6 -tb 12 -b 1024 -ub 512 -fa on --cache-reuse 64
+    & $llamaExe -m $modelPath --lora $loraPath --host 127.0.0.1 --port 8088 -c 4096 -np 1 -t 6 -tb 12 -b 1024 -ub 512 -fa on -ctk q8_0 -ctv q8_0 --cache-reuse 64 --cont-batching
 } else {
-    Write-Host "[INFO] Khởi chạy mô hình tối ưu FlashAttention + Batch Threads trên cổng 8088..." -ForegroundColor Green
-    & $llamaExe -m $modelPath --host 127.0.0.1 --port 8088 -c 4096 -np 1 -t 6 -tb 12 -b 1024 -ub 512 -fa on --cache-reuse 64
+    Write-Host "[INFO] Khởi chạy mô hình tối ưu FlashAttention + KV q8_0 + Batch Threads trên cổng 8088..." -ForegroundColor Green
+    & $llamaExe -m $modelPath --host 127.0.0.1 --port 8088 -c 4096 -np 1 -t 6 -tb 12 -b 1024 -ub 512 -fa on -ctk q8_0 -ctv q8_0 --cache-reuse 64 --cont-batching
 }
 

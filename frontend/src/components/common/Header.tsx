@@ -277,10 +277,10 @@ export const Header: React.FC<HeaderProps> = ({
           onClick={() => onTabChange('home')}
         >
           <div className="relative">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shadow-xs text-white transition-transform group-hover:scale-105 duration-200 bg-slate-900 dark:bg-indigo-600 border border-slate-700/50">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shadow-xs text-white transition-transform group-hover:scale-105 duration-200 bg-slate-900 dark:bg-blue-600 border border-slate-700/50">
               <Scale className="w-5 h-5 text-white stroke-[2.2]" />
             </div>
-            <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-white dark:border-slate-900 animate-pulse"></div>
+            <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-white dark:border-slate-900 "></div>
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 sm:gap-2">
@@ -289,11 +289,11 @@ export const Header: React.FC<HeaderProps> = ({
               }`}>
                 VLAW
               </span>
-              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hidden sm:inline-block">
+              <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hidden sm:inline-block">
                 GD&ĐT
               </span>
             </div>
-            <p className={`text-[10px] whitespace-nowrap hidden 2xl:block leading-none mt-0.5 ${
+            <p className={`text-xs whitespace-nowrap hidden 2xl:block leading-none mt-0.5 ${
               isDarkTheme ? 'text-slate-400' : 'text-slate-500'
             }`}>
               Trợ lý Trực Tuyến • Tra cứu & Giải Đề thi Chuẩn Barem
@@ -326,7 +326,7 @@ export const Header: React.FC<HeaderProps> = ({
                 : isDarkTheme ? 'text-slate-400 hover:text-white hover:bg-slate-800/60' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
             }`}
           >
-            <Sparkles className={`w-3.5 h-3.5 ${isDarkTheme ? 'text-indigo-400' : 'text-indigo-600'}`} />
+            <Sparkles className={`w-3.5 h-3.5 ${isDarkTheme ? 'text-blue-400' : 'text-blue-600'}`} />
             <span>Hỏi đáp</span>
           </button>
 
@@ -338,7 +338,7 @@ export const Header: React.FC<HeaderProps> = ({
                 : isDarkTheme ? 'text-slate-400 hover:text-white hover:bg-slate-800/60' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
             }`}
           >
-            <BookOpen className={`w-3.5 h-3.5 ${isDarkTheme ? 'text-indigo-400' : 'text-indigo-600'}`} />
+            <BookOpen className={`w-3.5 h-3.5 ${isDarkTheme ? 'text-blue-400' : 'text-blue-600'}`} />
             <span>Tra cứu</span>
           </button>
 
@@ -350,9 +350,9 @@ export const Header: React.FC<HeaderProps> = ({
                 : isDarkTheme ? 'text-slate-400 hover:text-white hover:bg-slate-800/60' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
             }`}
           >
-            <ShieldAlert className={`w-3.5 h-3.5 ${isDarkTheme ? 'text-indigo-400' : 'text-indigo-600'}`} />
+            <ShieldAlert className={`w-3.5 h-3.5 ${isDarkTheme ? 'text-blue-400' : 'text-blue-600'}`} />
             <span>Rà soát</span>
-            <span className="text-[9px] font-black uppercase px-1.5 py-0.2 rounded-full text-white tracking-wider ml-0.5 bg-indigo-600 dark:bg-indigo-500">
+            <span className="text-xs font-black uppercase px-1.5 py-0.2 rounded-full text-white tracking-wider ml-0.5 bg-blue-600 dark:bg-blue-500">
               Mới
             </span>
           </button>
@@ -368,7 +368,7 @@ export const Header: React.FC<HeaderProps> = ({
                     : isDarkTheme ? 'text-slate-400 hover:text-white hover:bg-slate-800/60' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
                 }`}
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-indigo-500" />
+                <ShieldCheck className="w-3.5 h-3.5 text-blue-500" />
                 <span>Hội đồng</span>
               </button>
 
@@ -380,7 +380,7 @@ export const Header: React.FC<HeaderProps> = ({
                     : isDarkTheme ? 'text-slate-400 hover:text-white hover:bg-slate-800/60' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
                 }`}
               >
-                <Settings className="w-3.5 h-3.5 text-indigo-500" />
+                <Settings className="w-3.5 h-3.5 text-blue-500" />
                 <span>Quản trị</span>
               </button>
             </>
@@ -401,7 +401,7 @@ export const Header: React.FC<HeaderProps> = ({
               }`}
             >
               <Search className={`w-3.5 h-3.5 ${isDarkTheme ? 'text-[#8f94a6]' : 'text-slate-400'}`} />
-              <kbd className={`px-1.5 py-0.5 rounded text-[10px] font-mono shadow-2xs ${
+              <kbd className={`px-1.5 py-0.5 rounded text-xs font-mono shadow-2xs ${
                 isDarkTheme ? 'bg-[#151822] border border-[#1f1e2a] text-[#8f94a6]' : 'bg-white border border-slate-200 text-slate-500'
               }`}>
                 Ctrl K
@@ -424,12 +424,12 @@ export const Header: React.FC<HeaderProps> = ({
               {isDarkMode ? (
                 <>
                   <Sun className="w-3.5 h-3.5 text-amber-400 transition-transform hover:rotate-90 duration-300" />
-                  <span className="hidden xl:inline text-[11px] text-[#dee1ea]">Sáng</span>
+                  <span className="hidden xl:inline text-xs text-[#dee1ea]">Sáng</span>
                 </>
               ) : (
                 <>
                   <Moon className="w-3.5 h-3.5 text-slate-700 transition-transform hover:-rotate-12 duration-300" />
-                  <span className="hidden xl:inline text-[11px] text-slate-700">Tối</span>
+                  <span className="hidden xl:inline text-xs text-slate-700">Tối</span>
                 </>
               )}
             </button>
@@ -443,7 +443,7 @@ export const Header: React.FC<HeaderProps> = ({
                   <button
                     type="button"
                     onClick={handleUpgradeClick}
-                    className="whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-xs font-bold shadow-sm transition-all cursor-pointer shrink-0"
+                    className="whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-xs font-bold shadow-sm transition-all cursor-pointer shrink-0"
                   >
                     <Crown className="w-3.5 h-3.5 fill-current shrink-0" />
                     <span>Nâng cấp</span>
@@ -552,7 +552,7 @@ export const Header: React.FC<HeaderProps> = ({
                     <div className="my-4 p-4 rounded-2xl bg-[#edf7ff] border border-[#d6ebff] space-y-2">
                       <div className="text-xs font-bold text-slate-800 flex items-center justify-between">
                         <span>Số câu hỏi còn lại</span>
-                        <span className="text-[10px] text-blue-600 bg-blue-100 px-1.5 py-0.5 rounded-full">
+                        <span className="text-xs text-blue-600 bg-blue-100 px-1.5 py-0.5 rounded-full">
                           {role === 'admin' ? 'Đặc quyền Admin' : 'Reset 07:00 Thứ 2'}
                         </span>
                       </div>
@@ -660,7 +660,7 @@ export const Header: React.FC<HeaderProps> = ({
                           <Crown className="w-4 h-4 text-amber-500 shrink-0" />
                           <span className="font-semibold text-slate-900 group-hover:text-[#ec2227]">Gói dịch vụ & Bảng giá</span>
                         </div>
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-100 text-[#ec2227]">Mới</span>
+                        <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-red-100 text-[#ec2227]">Mới</span>
                       </button>
 
                       <button
@@ -703,7 +703,7 @@ export const Header: React.FC<HeaderProps> = ({
                           <Headphones className="w-4 h-4 text-[#ec2227] shrink-0" />
                           <span>Hỗ trợ & Góp ý</span>
                         </div>
-                        <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
+                        <span className="text-xs font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
                           0366 015 348
                         </span>
                       </button>
@@ -805,7 +805,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenAuth('register')}
-                className="whitespace-nowrap shrink-0 flex items-center gap-1.5 text-xs font-bold rounded-xl h-8 px-3.5 bg-slate-900 hover:bg-slate-800 text-white dark:bg-indigo-600 dark:hover:bg-indigo-500 shadow-sm transition-all"
+                className="whitespace-nowrap shrink-0 flex items-center gap-1.5 text-xs font-bold rounded-xl h-8 px-3.5 bg-slate-900 hover:bg-slate-800 text-white dark:bg-blue-600 dark:hover:bg-blue-500 shadow-sm transition-all"
               >
                 <UserPlus className="w-3.5 h-3.5 shrink-0 text-white" />
                 <span>Đăng ký</span>

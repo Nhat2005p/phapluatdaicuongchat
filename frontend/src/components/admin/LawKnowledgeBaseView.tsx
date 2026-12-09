@@ -31,8 +31,10 @@ import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { Input } from '../ui/Input';
 import { Modal } from '../ui/Modal';
+import { Pagination } from '../ui/Pagination';
 import { useToast } from '../ui/Toast';
 import { api } from '../../services/api';
+import { getUrlIntParam, getUrlParam, updateUrlQueryParams } from '../../utils/urlRouter';
 import { LawArticle, TextbookPrinciple } from '../../types';
 
 // Anime.js / Spring-style Animated Number Counter Component
@@ -79,9 +81,14 @@ export const LawKnowledgeBaseView: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   // Filter & Search states
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedLawCode, setSelectedLawCode] = useState<string>('');
-  const [activeSubTab, setActiveSubTab] = useState<'all' | 'principles' | 'blds' | 'blhs' | 'hp_other'>('all');
+  const [searchQuery, setSearchQuery] = useState(() => getUrlParam('q') || '');
+  const [selectedLawCode, setSelectedLawCode] = useState<string>(() => getUrlParam('law') || '');
+  const [activeSubTab, setActiveSubTab] = useState<'all' | 'principles' | 'blds' | 'blhs' | 'hp_other'>(() => {
+    const t = getUrlParam('tab');
+    return t === 'principles' || t === 'blds' || t === 'blhs' || t === 'hp_other' ? t : 'all';
+  });
+  const [currentPage, setCurrentPage] = useState<number>(() => getUrlIntParam('page', 1));
+  const [pageSize, setPageSize] = useState<number>(() => getUrlIntParam('limit', 8));
 
   // Expanded articles for full text view
   const [expandedArticleId, setExpandedArticleId] = useState<string | null>(null);
@@ -202,21 +209,63 @@ export const LawKnowledgeBaseView: React.FC = () => {
     );
   }, [principles, searchQuery]);
 
+  const isFirstFilterRun = React.useRef(true);
+  useEffect(() => {
+    if (isFirstFilterRun.current) {
+      isFirstFilterRun.current = false;
+      return;
+    }
+    setCurrentPage(1);
+  }, [searchQuery, selectedLawCode, activeSubTab]);
+
+  useEffect(() => {
+    updateUrlQueryParams({
+      tab: activeSubTab !== 'all' ? activeSubTab : null,
+      law: selectedLawCode || null,
+      q: searchQuery.trim() || null,
+      page: currentPage,
+      limit: pageSize !== 8 ? pageSize : null
+    });
+  }, [activeSubTab, selectedLawCode, searchQuery, currentPage, pageSize]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const t = getUrlParam('tab');
+      setActiveSubTab(t === 'principles' || t === 'blds' || t === 'blhs' || t === 'hp_other' ? t : 'all');
+      setSelectedLawCode(getUrlParam('law') || '');
+      setSearchQuery(getUrlParam('q') || '');
+      setCurrentPage(getUrlIntParam('page', 1));
+      setPageSize(getUrlIntParam('limit', 8));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const paginatedArticles = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredArticles.slice(start, start + pageSize);
+  }, [filteredArticles, currentPage, pageSize]);
+
+  const paginatedPrinciples = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredPrinciples.slice(start, start + pageSize);
+  }, [filteredPrinciples, currentPage, pageSize]);
+
   // Color helper for law codes
   const getLawCodeBadgeStyle = (code: string) => {
     switch (code) {
       case 'BLDS2015':
-        return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+        return 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800';
       case 'BLHS2015':
-        return 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+        return 'bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800';
       case 'HP2013':
-        return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+        return 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800';
       case 'HNGD2014':
-        return 'bg-purple-500/15 text-purple-300 border-purple-500/30';
+        return 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800';
       case 'ND144':
-        return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+        return 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
       default:
-        return 'bg-slate-800 text-slate-300 border-slate-700';
+        return 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800';
     }
   };
 
@@ -270,134 +319,134 @@ export const LawKnowledgeBaseView: React.FC = () => {
         {/* Card 1: Tổng Điều Luật Trọng Tâm */}
         <div
           onMouseMove={handleMouseMove}
-          className="card-spotlight p-4 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm hover:border-emerald-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-500/10 transition-all duration-300 relative overflow-hidden group"
+          className="card-spotlight p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-blue-300 dark:hover:border-blue-700 hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-500/10 transition-all duration-300 relative overflow-hidden group"
         >
           <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-1000 pointer-events-none" />
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Điều Luật Trọng Tâm</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20 group-hover:scale-110 transition-transform">
+          <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider">Điều Luật Trọng Tâm</span>
+            <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center border border-slate-200 dark:border-slate-700 group-hover:scale-110 transition-transform">
               <Scale className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-white font-display">
+            <span className="text-2xl font-black text-slate-900 dark:text-white font-display">
               <AnimatedNumber value={totalArticles} />
             </span>
-            <span className="text-[10px] font-bold text-emerald-400 flex items-center bg-emerald-500/10 px-1.5 py-0.5 rounded-full border border-emerald-500/20">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping mr-1" />
+            <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 flex items-center bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400  mr-1" />
               Sẵn sàng RAG
             </span>
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">Dân sự • Hình sự • HP</div>
+          <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">Dân sự • Hình sự • HP</div>
         </div>
 
         {/* Card 2: Nguyên lý Barem PLDC */}
         <div
           onMouseMove={handleMouseMove}
-          className="card-spotlight p-4 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm hover:border-sky-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-sky-500/10 transition-all duration-300 relative overflow-hidden group"
+          className="card-spotlight p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-blue-300 dark:hover:border-blue-700 hover:-translate-y-1 hover:shadow-lg hover:shadow-sky-500/10 transition-all duration-300 relative overflow-hidden group"
         >
           <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-1000 pointer-events-none" />
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Nguyên Lý Barem PLDC</span>
-            <div className="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center border border-sky-500/20 group-hover:scale-110 transition-transform">
+          <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider">Nguyên Lý Barem PLDC</span>
+            <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center border border-slate-200 dark:border-slate-700 group-hover:scale-110 transition-transform">
               <BookOpen className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-black text-sky-400 font-display">
+            <span className="text-2xl font-black text-slate-900 dark:text-white font-display">
               <AnimatedNumber value={principles.length} />
             </span>
-            <span className="text-xs text-slate-400 font-bold">chuyên đề</span>
+            <span className="text-xs text-slate-600 dark:text-slate-400 font-bold">chuyên đề</span>
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">Chuẩn Barem Bộ GD&ĐT</div>
+          <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">Chuẩn Barem Bộ GD&ĐT</div>
         </div>
 
         {/* Card 3: Bộ Luật & Cổng Pháp Quy */}
         <div
           onMouseMove={handleMouseMove}
-          className="card-spotlight p-4 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm hover:border-purple-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-300 relative overflow-hidden group"
+          className="card-spotlight p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-blue-300 dark:hover:border-blue-700 hover:-translate-y-1 hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-300 relative overflow-hidden group"
         >
           <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-1000 pointer-events-none" />
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Bộ Luật & Nguồn</span>
-            <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center border border-purple-500/20 group-hover:scale-110 transition-transform">
+          <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider">Bộ Luật & Nguồn</span>
+            <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center border border-slate-200 dark:border-slate-700 group-hover:scale-110 transition-transform">
               <Layers className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-purple-400 font-display">
+            <span className="text-2xl font-black text-slate-900 dark:text-white font-display">
               <AnimatedNumber value={uniqueLawCodes.length || 5} />
             </span>
-            <span className="text-[10px] font-bold text-purple-300 bg-purple-500/10 px-1.5 py-0.5 rounded-full border border-purple-500/20">
+            <span className="text-xs font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 px-1.5 py-0.5 rounded-full border border-blue-200 dark:border-blue-800">
               Chính thức
             </span>
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">VBPL • vbpl.vn</div>
+          <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">VBPL • vbpl.vn</div>
         </div>
 
         {/* Card 4: Từ Khóa Pháp Lý Indexed */}
         <div
           onMouseMove={handleMouseMove}
-          className="card-spotlight p-4 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm hover:border-amber-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-amber-500/10 transition-all duration-300 relative overflow-hidden group"
+          className="card-spotlight p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-blue-300 dark:hover:border-blue-700 hover:-translate-y-1 hover:shadow-lg hover:shadow-amber-500/10 transition-all duration-300 relative overflow-hidden group"
         >
           <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-1000 pointer-events-none" />
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Từ Khóa Index</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center border border-amber-500/20 group-hover:scale-110 transition-transform">
+          <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider">Từ Khóa Index</span>
+            <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center border border-slate-200 dark:border-slate-700 group-hover:scale-110 transition-transform">
               <Sparkles className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-amber-400 font-display">
+            <span className="text-2xl font-black text-slate-900 dark:text-white font-display">
               <AnimatedNumber value={totalKeywords || 142} />
             </span>
-            <span className="text-[10px] font-bold text-amber-300 bg-amber-500/10 px-1.5 py-0.5 rounded-full border border-amber-500/20">
+            <span className="text-xs font-bold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 px-1.5 py-0.5 rounded-full border border-amber-200 dark:border-amber-800">
               BM25 Match
             </span>
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">Phục vụ Intent & RAG</div>
+          <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">Phục vụ Intent & RAG</div>
         </div>
 
         {/* Card 5: Độ Phủ 5 Dạng Đề Thi */}
         <div
           onMouseMove={handleMouseMove}
-          className="card-spotlight p-4 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm hover:border-cyan-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 relative overflow-hidden group col-span-2 sm:col-span-1"
+          className="card-spotlight p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-cyan-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 relative overflow-hidden group col-span-2 sm:col-span-1"
         >
           <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-1000 pointer-events-none" />
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Bao Phủ Đề Thi</span>
-            <div className="w-8 h-8 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center border border-cyan-500/20 group-hover:scale-110 transition-transform">
+          <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider">Bao Phủ Đề Thi</span>
+            <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 flex items-center justify-center border border-blue-200 dark:border-blue-800 group-hover:scale-110 transition-transform">
               <Award className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-cyan-400 font-display">100%</span>
-            <span className="text-[10px] font-bold text-cyan-300 bg-cyan-500/10 px-1.5 py-0.5 rounded-full border border-cyan-500/20">
+            <span className="text-2xl font-black text-blue-700 dark:text-blue-300 font-display">100%</span>
+            <span className="text-xs font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 px-1.5 py-0.5 rounded-full border border-blue-200 dark:border-blue-800">
               U-02 Chuẩn
             </span>
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">5 Dạng bài tập trọng tâm</div>
+          <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">5 Dạng bài tập trọng tâm</div>
         </div>
       </div>
 
       {/* ======================================================== */}
       {/* MAGIC UI POLISHED SUB-TABS SELECTOR & CONTROLS          */}
       {/* ======================================================== */}
-      <div className="relative rounded-2xl p-[1.5px] magic-border-beam overflow-hidden shadow-md">
-        <div className="relative rounded-[15px] flex flex-wrap items-center justify-between gap-3 p-3 bg-slate-950/95 border border-slate-800/90 backdrop-blur-md">
+      <div className="relative rounded-2xl p-[1.5px]  overflow-hidden shadow-md">
+        <div className="relative rounded-[15px] flex flex-wrap items-center justify-between gap-3 p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 backdrop-blur-md">
           <div className="flex flex-wrap items-center gap-2">
             {/* Tab 1: All Articles */}
             <button
               onClick={() => setActiveSubTab('all')}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-300 cursor-pointer ${
                 activeSubTab === 'all'
-                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 shadow-sm shadow-emerald-500/20 scale-[1.02]'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shadow-sm shadow-emerald-500/20 scale-[1.02]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent'
               }`}
             >
               <Scale className="w-3.5 h-3.5" />
               <span>Tất cả Điều luật</span>
-              <span className="ml-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              <span className="ml-0.5 px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                 <AnimatedNumber value={totalArticles} />
               </span>
             </button>
@@ -407,13 +456,13 @@ export const LawKnowledgeBaseView: React.FC = () => {
               onClick={() => setActiveSubTab('principles')}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-300 cursor-pointer ${
                 activeSubTab === 'principles'
-                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 shadow-sm shadow-emerald-500/20 scale-[1.02]'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shadow-sm shadow-emerald-500/20 scale-[1.02]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent'
               }`}
             >
               <BookOpen className="w-3.5 h-3.5" />
               <span>Nguyên lý Barem PLDC</span>
-              <span className="ml-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+              <span className="ml-0.5 px-2 py-0.5 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                 <AnimatedNumber value={principles.length} />
               </span>
             </button>
@@ -423,13 +472,13 @@ export const LawKnowledgeBaseView: React.FC = () => {
               onClick={() => setActiveSubTab('blds')}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-300 cursor-pointer ${
                 activeSubTab === 'blds'
-                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 shadow-sm shadow-emerald-500/20 scale-[1.02]'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shadow-sm shadow-emerald-500/20 scale-[1.02]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent'
               }`}
             >
               <Shield className="w-3.5 h-3.5" />
               <span>Bộ luật Dân sự 2015</span>
-              <span className="ml-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+              <span className="ml-0.5 px-2 py-0.5 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                 <AnimatedNumber value={bldsArticles.length} />
               </span>
             </button>
@@ -439,13 +488,13 @@ export const LawKnowledgeBaseView: React.FC = () => {
               onClick={() => setActiveSubTab('blhs')}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-300 cursor-pointer ${
                 activeSubTab === 'blhs'
-                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 shadow-sm shadow-emerald-500/20 scale-[1.02]'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shadow-sm shadow-emerald-500/20 scale-[1.02]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent'
               }`}
             >
               <AlertTriangle className="w-3.5 h-3.5" />
               <span>Bộ luật Hình sự 2015</span>
-              <span className="ml-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
+              <span className="ml-0.5 px-2 py-0.5 rounded-full text-xs font-bold bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800">
                 <AnimatedNumber value={blhsArticles.length} />
               </span>
             </button>
@@ -455,13 +504,13 @@ export const LawKnowledgeBaseView: React.FC = () => {
               onClick={() => setActiveSubTab('hp_other')}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-300 cursor-pointer ${
                 activeSubTab === 'hp_other'
-                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 shadow-sm shadow-emerald-500/20 scale-[1.02]'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shadow-sm shadow-emerald-500/20 scale-[1.02]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent'
               }`}
             >
               <Globe className="w-3.5 h-3.5" />
               <span>Hiến pháp & Khác</span>
-              <span className="ml-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+              <span className="ml-0.5 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
                 <AnimatedNumber value={otherArticles.length} />
               </span>
             </button>
@@ -472,7 +521,7 @@ export const LawKnowledgeBaseView: React.FC = () => {
               variant="default"
               size="sm"
               onClick={() => setIsAddModalOpen(true)}
-              className="bg-emerald-600 hover:bg-emerald-500 text-white gap-1.5 text-xs font-semibold shadow-md transition-all hover:scale-105 active:scale-95"
+              className="bg-blue-700 hover:bg-blue-700 text-white gap-1.5 text-xs font-semibold shadow-md transition-all hover:scale-105 active:scale-95"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Thêm Điều luật Mới</span>
@@ -483,7 +532,7 @@ export const LawKnowledgeBaseView: React.FC = () => {
               size="sm"
               onClick={loadData}
               isLoading={isLoading}
-              className="gap-2 text-xs border-slate-700/80 hover:border-emerald-500/40 hover:text-emerald-300 transition-all active:scale-95 shadow-sm"
+              className="gap-2 text-xs border-slate-200 dark:border-slate-800 hover:border-emerald-500/40 hover:text-emerald-300 transition-all active:scale-95 shadow-sm"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
               <span>Làm mới</span>
@@ -495,19 +544,19 @@ export const LawKnowledgeBaseView: React.FC = () => {
       {/* ======================================================== */}
       {/* SEARCH & FILTER TOOLBAR                                  */}
       {/* ======================================================== */}
-      <div className="flex flex-col sm:flex-row items-center gap-3 bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
+      <div className="flex flex-col sm:flex-row items-center gap-3 bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800">
         <div className="relative flex-1 w-full">
-          <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-500" />
+          <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-600 dark:text-slate-400" />
           <Input
             placeholder="Tìm kiếm theo tiêu đề, số điều luật, từ khóa pháp lý hoặc nội dung..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 pr-9 bg-slate-950/80 border-slate-800 text-xs h-10 rounded-xl w-full"
+            className="pl-10 pr-9 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-xs h-10 rounded-xl w-full"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-3 text-slate-400 hover:text-white"
+              className="absolute right-3 top-3 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             >
               <X className="w-4 h-4" />
             </button>
@@ -518,7 +567,7 @@ export const LawKnowledgeBaseView: React.FC = () => {
           <select
             value={selectedLawCode}
             onChange={(e) => setSelectedLawCode(e.target.value)}
-            className="h-10 rounded-xl border border-slate-800 bg-slate-950 px-3 text-xs text-slate-200 focus:outline-none min-w-[180px]"
+            className="h-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-xs text-slate-900 dark:text-white focus:outline-none min-w-[180px]"
           >
             <option value="">Tất cả văn bản luật ({articles.length})</option>
             <option value="BLDS2015">Bộ luật Dân sự 2015 ({bldsArticles.length})</option>
@@ -535,169 +584,189 @@ export const LawKnowledgeBaseView: React.FC = () => {
       {/* ======================================================== */}
       {activeSubTab === 'principles' ? (
         /* PRINCIPLES CARDS */
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filteredPrinciples.map((prin) => (
-            <div
-              key={prin.principleId || prin._id}
-              onMouseMove={handleMouseMove}
-              className="card-spotlight rounded-2xl p-5 bg-gradient-to-b from-sky-950/20 via-slate-900/90 to-slate-950 border border-slate-800 hover:border-sky-500/40 shadow-xl hover:shadow-2xl hover:shadow-sky-500/10 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between"
-            >
-              <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-1000 pointer-events-none" />
-
-              <div>
-                <div className="flex items-center justify-between pb-2">
-                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">
-                    {prin.chapter}
-                  </span>
-                  <span className="font-mono text-[11px] text-slate-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">
-                    {prin.topicCode}
-                  </span>
-                </div>
-
-                <h3 className="text-base font-bold text-white pt-2 group-hover:text-sky-300 transition-colors">
-                  {prin.frameworkTitle}
-                </h3>
-
-                <p className="mt-3 text-xs text-slate-300 leading-relaxed line-clamp-4 bg-slate-950/60 p-3.5 rounded-xl border border-slate-800/80">
-                  {prin.theoryContent}
-                </p>
-              </div>
-
-              <div className="pt-4 mt-3 border-t border-slate-800/60 flex items-center justify-between">
-                <span className="text-[11px] text-slate-400 flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Barem Chuẩn Bộ GD&ĐT</span>
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setSelectedPrincipleDetail(prin)}
-                  className="text-[11px] h-7 gap-1 border-slate-700 hover:bg-slate-800 text-sky-300"
-                >
-                  <FileText className="w-3 h-3" />
-                  <span>Xem Chi tiết Barem</span>
-                </Button>
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        /* LAW ARTICLES CARDS */
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filteredArticles.map((art) => {
-            const isExpanded = expandedArticleId === art.articleId;
-
-            return (
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {paginatedPrinciples.map((prin) => (
               <div
-                key={art.articleId || art._id}
+                key={prin.principleId || prin._id}
                 onMouseMove={handleMouseMove}
-                className="card-spotlight rounded-2xl p-5 bg-gradient-to-b from-slate-900/90 via-slate-900/70 to-slate-950 border border-slate-800 hover:border-emerald-500/40 shadow-xl hover:shadow-2xl hover:shadow-emerald-500/10 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between"
+                className="card-spotlight rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700 shadow-sm hover:shadow-lg transition-all duration-300 relative overflow-hidden group flex flex-col justify-between"
               >
-                <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-1000 pointer-events-none" />
-
                 <div>
-                  {/* Header: Law Code + Article Number + Copy ID */}
                   <div className="flex items-center justify-between pb-2">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border shadow-xs ${getLawCodeBadgeStyle(
-                          art.lawCode
-                        )}`}
-                      >
-                        {art.lawCode}
-                      </span>
-                      <span className="text-xs font-extrabold text-white font-mono bg-slate-950 px-2 py-0.5 rounded-lg border border-slate-800">
-                        Điều {art.articleNumber}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-1">
-                      <button
-                        onClick={() => handleCopy(art.articleId, art.articleId)}
-                        className="text-[11px] font-mono text-slate-400 hover:text-slate-200 bg-slate-950/80 px-2 py-0.5 rounded border border-slate-800 flex items-center gap-1 transition-colors cursor-pointer"
-                        title="Sao chép mã điều luật"
-                      >
-                        {copiedId === art.articleId ? (
-                          <Check className="w-3 h-3 text-emerald-400" />
-                        ) : (
-                          <Copy className="w-3 h-3" />
-                        )}
-                        <span>{art.articleId}</span>
-                      </button>
-                    </div>
+                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                      {prin.chapter}
+                    </span>
+                    <span className="font-mono text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700">
+                      {prin.topicCode}
+                    </span>
                   </div>
 
-                  {/* Title */}
-                  <h3 className="text-sm font-bold text-white pt-2 leading-snug group-hover:text-emerald-300 transition-colors">
-                    {art.title}
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white pt-2 group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors">
+                    {prin.frameworkTitle}
                   </h3>
 
-                  {/* Content Raw with Expand / Collapse */}
-                  <div className="mt-3 text-xs text-slate-300 leading-relaxed bg-slate-950/60 p-3.5 rounded-xl border border-slate-800/80">
-                    <p className={isExpanded ? '' : 'line-clamp-3'}>{art.contentRaw}</p>
-                    {art.contentRaw.length > 200 && (
-                      <button
-                        onClick={() => setExpandedArticleId(isExpanded ? null : art.articleId)}
-                        className="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 mt-2 flex items-center gap-1 cursor-pointer"
-                      >
-                        {isExpanded ? (
-                          <>
-                            <span>Thu gọn</span>
-                            <ChevronUp className="w-3 h-3" />
-                          </>
-                        ) : (
-                          <>
-                            <span>Xem toàn văn điều luật</span>
-                            <ChevronDown className="w-3 h-3" />
-                          </>
-                        )}
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Keywords Pills */}
-                  {art.keywords && art.keywords.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-3">
-                      {art.keywords.map((kw, i) => (
-                        <button
-                          key={i}
-                          onClick={() => setSearchQuery(kw)}
-                          className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-950 text-slate-400 hover:text-emerald-300 hover:bg-slate-900 border border-slate-800 transition-colors cursor-pointer"
-                        >
-                          #{kw}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                  <p className="mt-3 text-xs text-slate-700 dark:text-slate-300 leading-relaxed line-clamp-4 bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                    {prin.theoryContent}
+                  </p>
                 </div>
 
-                {/* Footer Actions */}
-                <div className="pt-4 mt-3 border-t border-slate-800/60 flex items-center justify-between">
-                  <span className="text-[11px] text-slate-400 font-medium truncate max-w-[200px]">
-                    {art.lawName}
+                <div className="pt-4 mt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                  <span className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" />
+                    <span>Barem Chuẩn Bộ GD&ĐT</span>
                   </span>
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setSelectedArticleDetail(art)}
-                    className="text-[11px] h-7 gap-1 border-slate-700 hover:bg-slate-800 text-slate-200 transition-all hover:scale-105 active:scale-95"
+                    onClick={() => setSelectedPrincipleDetail(prin)}
+                    className="text-xs h-7 gap-1 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-blue-700 dark:text-blue-300"
                   >
-                    <Info className="w-3 h-3 text-emerald-400" />
-                    <span>Chi tiết & Barem trích dẫn</span>
+                    <FileText className="w-3 h-3" />
+                    <span>Xem Chi tiết Barem</span>
                   </Button>
                 </div>
               </div>
-            );
-          })}
+            ))}
+          </div>
+
+          <Pagination
+            currentPage={currentPage}
+            totalItems={filteredPrinciples.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            pageSizeOptions={[6, 8, 12, 24]}
+            itemLabel="chuyên đề nguyên lý"
+          />
+        </div>
+      ) : (
+        /* LAW ARTICLES CARDS */
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {paginatedArticles.map((art) => {
+              const isExpanded = expandedArticleId === art.articleId;
+
+              return (
+                <div
+                  key={art.articleId || art._id}
+                  onMouseMove={handleMouseMove}
+                  className="card-spotlight rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700 shadow-sm hover:shadow-lg transition-all duration-300 relative overflow-hidden group flex flex-col justify-between"
+                >
+                  <div>
+                    {/* Header: Law Code + Article Number + Copy ID */}
+                    <div className="flex items-center justify-between pb-2">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`text-xs font-bold px-2.5 py-0.5 rounded-full border shadow-xs ${getLawCodeBadgeStyle(
+                            art.lawCode
+                          )}`}
+                        >
+                          {art.lawCode}
+                        </span>
+                        <span className="text-xs font-extrabold text-slate-900 dark:text-white font-mono bg-slate-50 dark:bg-slate-800 px-2 py-0.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                          Điều {art.articleNumber}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => handleCopy(art.articleId, art.articleId)}
+                          className="text-xs font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-900 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-800 flex items-center gap-1 transition-colors cursor-pointer"
+                          title="Sao chép mã điều luật"
+                        >
+                          {copiedId === art.articleId ? (
+                            <Check className="w-3 h-3 text-emerald-700 dark:text-emerald-300" />
+                          ) : (
+                            <Copy className="w-3 h-3" />
+                          )}
+                          <span>{art.articleId}</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Title */}
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white pt-2 leading-snug group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors">
+                      {art.title}
+                    </h3>
+
+                    {/* Content Raw with Expand / Collapse */}
+                    <div className="mt-3 text-xs text-slate-700 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                      <p className={isExpanded ? '' : 'line-clamp-3'}>{art.contentRaw}</p>
+                      {art.contentRaw.length > 200 && (
+                        <button
+                          onClick={() => setExpandedArticleId(isExpanded ? null : art.articleId)}
+                          className="text-xs font-semibold text-blue-700 dark:text-blue-300 hover:underline mt-2 flex items-center gap-1 cursor-pointer"
+                        >
+                          {isExpanded ? (
+                            <>
+                              <span>Thu gọn</span>
+                              <ChevronUp className="w-3 h-3" />
+                            </>
+                          ) : (
+                            <>
+                              <span>Xem toàn văn điều luật</span>
+                              <ChevronDown className="w-3 h-3" />
+                            </>
+                          )}
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Keywords Pills */}
+                    {art.keywords && art.keywords.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-3">
+                        {art.keywords.map((kw, i) => (
+                          <button
+                            key={i}
+                            onClick={() => setSearchQuery(kw)}
+                            className="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40 border border-slate-200 dark:border-slate-800 transition-colors cursor-pointer"
+                          >
+                            #{kw}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Footer Actions */}
+                  <div className="pt-4 mt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                    <span className="text-xs text-slate-600 dark:text-slate-400 font-medium truncate max-w-[200px]">
+                      {art.lawName}
+                    </span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setSelectedArticleDetail(art)}
+                      className="text-xs h-7 gap-1 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white transition-all"
+                    >
+                      <Info className="w-3 h-3 text-blue-700 dark:text-blue-300" />
+                      <span>Chi tiết & Barem trích dẫn</span>
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <Pagination
+            currentPage={currentPage}
+            totalItems={filteredArticles.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            pageSizeOptions={[6, 8, 12, 24]}
+            itemLabel="điều luật"
+          />
         </div>
       )}
 
       {/* Empty State */}
       {filteredArticles.length === 0 && activeSubTab !== 'principles' && (
-        <div className="text-center py-12 bg-slate-900/40 rounded-2xl border border-slate-800 text-slate-400 space-y-2">
+        <div className="text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 space-y-2">
           <Scale className="w-10 h-10 mx-auto text-slate-600 mb-2" />
-          <div className="font-semibold text-white">Không tìm thấy điều luật phù hợp</div>
-          <p className="text-xs text-slate-500">
+          <div className="font-semibold text-slate-900 dark:text-white">Không tìm thấy điều luật phù hợp</div>
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             Thử thay đổi từ khóa tìm kiếm hoặc chọn bộ lọc văn bản khác.
           </p>
           <Button
@@ -724,11 +793,11 @@ export const LawKnowledgeBaseView: React.FC = () => {
           onClose={() => setSelectedArticleDetail(null)}
           title={`Chi tiết: ${selectedArticleDetail.lawCode} — Điều ${selectedArticleDetail.articleNumber}`}
         >
-          <div className="space-y-4 text-xs text-slate-300">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-800">
+          <div className="space-y-4 text-xs text-slate-700 dark:text-slate-300">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
               <div>
-                <span className="text-slate-400 block text-[11px]">Văn bản nguồn:</span>
-                <span className="font-bold text-white text-sm">{selectedArticleDetail.lawName}</span>
+                <span className="text-slate-600 dark:text-slate-400 block text-xs">Văn bản nguồn:</span>
+                <span className="font-bold text-slate-900 dark:text-white text-sm">{selectedArticleDetail.lawName}</span>
               </div>
               <Badge variant="success" className="font-mono">
                 {selectedArticleDetail.articleId}
@@ -736,41 +805,41 @@ export const LawKnowledgeBaseView: React.FC = () => {
             </div>
 
             <div>
-              <h4 className="font-bold text-white text-sm mb-2">{selectedArticleDetail.title}</h4>
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 leading-relaxed whitespace-pre-line font-serif text-[13px]">
-                {selectedArticleDetail.contentRaw}
+              <h4 className="font-bold text-slate-900 dark:text-white text-sm mb-2">{selectedArticleDetail.title}</h4>
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line font-sans text-sm">
+                {(selectedArticleDetail.contentRaw || '').normalize('NFC')}
               </div>
             </div>
 
             {/* Structured QPPL Decomposition */}
-            <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
-              <div className="font-bold text-white flex items-center gap-1.5 text-xs text-emerald-400">
+            <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+              <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-300">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Gợi ý Barem Phân tích Cấu trúc Quy phạm (Bộ GD&ĐT)</span>
               </div>
-              <div className="space-y-1.5 text-[11px] text-slate-300">
+              <div className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
                 <div>
-                  <strong className="text-sky-300">• Giả định:</strong> Xác định điều kiện, hoàn cảnh, chủ thể chịu sự tác động của điều luật.
+                  <strong className="text-blue-700 dark:text-blue-300">• Giả định:</strong> Xác định điều kiện, hoàn cảnh, chủ thể chịu sự tác động của điều luật.
                 </div>
                 <div>
-                  <strong className="text-emerald-300">• Quy định:</strong> Xác định quyền, nghĩa vụ hoặc hành vi được phép / phải làm / cấm làm.
+                  <strong className="text-emerald-700 dark:text-emerald-300">• Quy định:</strong> Xác định quyền, nghĩa vụ hoặc hành vi được phép / phải làm / cấm làm.
                 </div>
                 <div>
-                  <strong className="text-rose-300">• Chế tài:</strong> Biện pháp cưỡng chế áp dụng khi có hành vi vi phạm quy phạm này.
+                  <strong className="text-red-700 dark:text-red-300">• Chế tài:</strong> Biện pháp cưỡng chế áp dụng khi có hành vi vi phạm quy phạm này.
                 </div>
               </div>
             </div>
 
             {/* Keywords */}
             <div>
-              <span className="text-slate-400 text-[11px] font-semibold block mb-1.5">
+              <span className="text-slate-600 dark:text-slate-400 text-xs font-semibold block mb-1.5">
                 Từ khóa trọng tâm được Index trong RAG:
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {selectedArticleDetail.keywords?.map((kw, i) => (
                   <span
                     key={i}
-                    className="px-2 py-0.5 rounded-md text-[10px] bg-slate-900 text-emerald-300 border border-emerald-500/20"
+                    className="px-2 py-0.5 rounded-md text-xs bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
                   >
                     #{kw}
                   </span>
@@ -778,7 +847,7 @@ export const LawKnowledgeBaseView: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-slate-800">
+            <div className="flex justify-end pt-2 border-t border-slate-200 dark:border-slate-800">
               <Button variant="default" size="sm" onClick={() => setSelectedArticleDetail(null)}>
                 Đóng
               </Button>
@@ -796,11 +865,11 @@ export const LawKnowledgeBaseView: React.FC = () => {
           onClose={() => setSelectedPrincipleDetail(null)}
           title={`Nguyên lý Barem: ${selectedPrincipleDetail.topicCode}`}
         >
-          <div className="space-y-4 text-xs text-slate-300">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-800">
+          <div className="space-y-4 text-xs text-slate-700 dark:text-slate-300">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
               <div>
-                <span className="text-slate-400 block text-[11px]">Chương học trình:</span>
-                <span className="font-bold text-white text-sm">{selectedPrincipleDetail.chapter}</span>
+                <span className="text-slate-600 dark:text-slate-400 block text-xs">Chương học trình:</span>
+                <span className="font-bold text-slate-900 dark:text-white text-sm">{selectedPrincipleDetail.chapter}</span>
               </div>
               <Badge variant="purple" className="font-mono">
                 {selectedPrincipleDetail.topicCode}
@@ -808,13 +877,13 @@ export const LawKnowledgeBaseView: React.FC = () => {
             </div>
 
             <div>
-              <h4 className="font-bold text-white text-sm mb-2">{selectedPrincipleDetail.frameworkTitle}</h4>
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 leading-relaxed whitespace-pre-line text-[12px]">
+              <h4 className="font-bold text-slate-900 dark:text-white text-sm mb-2">{selectedPrincipleDetail.frameworkTitle}</h4>
+              <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white leading-relaxed whitespace-pre-line text-[12px]">
                 {selectedPrincipleDetail.theoryContent}
               </div>
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-slate-800">
+            <div className="flex justify-end pt-2 border-t border-slate-200 dark:border-slate-800">
               <Button variant="default" size="sm" onClick={() => setSelectedPrincipleDetail(null)}>
                 Đóng
               </Button>
@@ -832,10 +901,10 @@ export const LawKnowledgeBaseView: React.FC = () => {
           onClose={() => setIsAddModalOpen(false)}
           title="Thêm Điều luật mới vào Kho Dữ liệu Chuẩn hóa"
         >
-          <div className="space-y-4 text-xs text-slate-300">
+          <div className="space-y-4 text-xs text-slate-700 dark:text-slate-300">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <label className="font-semibold text-white block">Bộ luật / Văn bản:</label>
+                <label className="font-semibold text-slate-900 dark:text-white block">Bộ luật / Văn bản:</label>
                 <select
                   value={newArticle.lawCode}
                   onChange={(e) => {
@@ -847,7 +916,7 @@ export const LawKnowledgeBaseView: React.FC = () => {
                     if (code === 'ND144') name = 'Nghị định 144/2021/NĐ-CP';
                     setNewArticle({ ...newArticle, lawCode: code, lawName: name });
                   }}
-                  className="w-full h-9 rounded-lg bg-slate-900 border border-slate-700 px-3 text-xs text-slate-200 focus:outline-none"
+                  className="w-full h-9 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 text-xs text-slate-900 dark:text-white focus:outline-none"
                 >
                   <option value="BLDS2015">Bộ luật Dân sự 2015</option>
                   <option value="BLHS2015">Bộ luật Hình sự 2015</option>
@@ -858,19 +927,19 @@ export const LawKnowledgeBaseView: React.FC = () => {
               </div>
 
               <div className="space-y-1.5">
-                <label className="font-semibold text-white block">Mã điều luật (Article ID):</label>
+                <label className="font-semibold text-slate-900 dark:text-white block">Mã điều luật (Article ID):</label>
                 <Input
                   placeholder="VD: BLDS2015_D120"
                   value={newArticle.articleId}
                   onChange={(e) => setNewArticle({ ...newArticle, articleId: e.target.value })}
-                  className="bg-slate-900 border-slate-700 text-xs font-mono"
+                  className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-xs font-mono"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <label className="font-semibold text-white block">Số thứ tự điều:</label>
+                <label className="font-semibold text-slate-900 dark:text-white block">Số thứ tự điều:</label>
                 <Input
                   type="number"
                   min={1}
@@ -878,45 +947,45 @@ export const LawKnowledgeBaseView: React.FC = () => {
                   onChange={(e) =>
                     setNewArticle({ ...newArticle, articleNumber: parseInt(e.target.value) || 1 })
                   }
-                  className="bg-slate-900 border-slate-700 text-xs"
+                  className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-xs"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="font-semibold text-white block">Tiêu đề điều luật:</label>
+                <label className="font-semibold text-slate-900 dark:text-white block">Tiêu đề điều luật:</label>
                 <Input
                   placeholder="VD: Điều kiện có hiệu lực của giao dịch dân sự"
                   value={newArticle.title}
                   onChange={(e) => setNewArticle({ ...newArticle, title: e.target.value })}
-                  className="bg-slate-900 border-slate-700 text-xs"
+                  className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-xs"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="font-semibold text-white block">Toàn văn nội dung quy phạm:</label>
+              <label className="font-semibold text-slate-900 dark:text-white block">Toàn văn nội dung quy phạm:</label>
               <textarea
                 rows={4}
                 placeholder="Nhập đầy đủ các khoản, điểm của điều luật..."
                 value={newArticle.contentRaw}
                 onChange={(e) => setNewArticle({ ...newArticle, contentRaw: e.target.value })}
-                className="w-full rounded-xl bg-slate-900 border border-slate-700 p-3 text-xs text-slate-200 leading-relaxed focus:outline-none"
+                className="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-xs text-slate-900 dark:text-white leading-relaxed focus:outline-none"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="font-semibold text-white block">
+              <label className="font-semibold text-slate-900 dark:text-white block">
                 Từ khóa nhận diện (cách nhau bởi dấu phẩy):
               </label>
               <Input
                 placeholder="giao dịch dân sự, hiệu lực, ý chí, năng lực hành vi"
                 value={rawKeywordsInput}
                 onChange={(e) => setRawKeywordsInput(e.target.value)}
-                className="bg-slate-900 border-slate-700 text-xs"
+                className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-xs"
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-slate-800">
+            <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
               <Button variant="ghost" size="sm" onClick={() => setIsAddModalOpen(false)}>
                 Hủy
               </Button>
@@ -924,7 +993,7 @@ export const LawKnowledgeBaseView: React.FC = () => {
                 variant="default"
                 size="sm"
                 onClick={handleCreateArticle}
-                className="bg-emerald-600 hover:bg-emerald-500 text-white gap-1.5"
+                className="bg-blue-700 hover:bg-blue-700 text-white gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Thêm vào CSDL</span>

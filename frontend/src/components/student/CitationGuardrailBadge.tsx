@@ -52,7 +52,7 @@ export const CitationGuardrailBadge: React.FC<CitationProps> = ({ citation }) =>
             </div>
             <div className="pt-1">
               <span
-                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium ${
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${
                   citation.verified ? 'bg-[#016a71]/10 text-[#016a71] border border-[#016a71]/30' : 'bg-amber-50 text-amber-800 border border-amber-200'
                 }`}
               >

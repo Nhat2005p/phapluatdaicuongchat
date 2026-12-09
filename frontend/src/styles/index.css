@@ -4,9 +4,9 @@
 @layer base {
   :root {
     --font-sans: 'Be Vietnam Pro', 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-sora: 'Sora', 'Outfit', 'Inter', system-ui, -apple-system, sans-serif;
+    --font-sora: 'Be Vietnam Pro', 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
     --font-vietnam: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-display: 'Outfit', 'Sora', 'Be Vietnam Pro', sans-serif;
+    --font-display: 'Be Vietnam Pro', 'Plus Jakarta Sans', 'Inter', sans-serif;
     
     /* Elegant Modern Legal Theme Tokens */
     --color-parchment: #f8fafc;
@@ -190,53 +190,44 @@
   box-shadow: 0 0 0 1.5px #7064f2, 0 8px 24px -4px rgba(112, 100, 242, 0.25) !important;
 }
 
-/* Premium Glassmorphism Classes */
+/* Clean Light-First Surface Classes */
 .glass-panel {
-  background: rgba(13, 18, 30, 0.75);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid #e2e8f0;
+}
+html.dark .glass-panel {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid #1e293b;
 }
 
 .glass-card {
-  background: rgba(15, 23, 42, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+html.dark .glass-card {
+  background: #0f172a;
+  border: 1px solid #1e293b;
 }
 
 .glass-card-hover {
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .glass-card-hover:hover {
-  border-color: rgba(56, 189, 248, 0.35);
-  box-shadow: 0 12px 35px -10px rgba(56, 189, 248, 0.18);
-  transform: translateY(-2px);
+  border-color: #93c5fd;
+  box-shadow: 0 4px 14px -4px rgba(29, 78, 216, 0.12);
 }
 
-/* Glowing Border Accent */
 .glow-border {
   position: relative;
-}
-.glow-border::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  background: linear-gradient(90deg, #0284c7, #6366f1, #10b981);
-  border-radius: inherit;
-  z-index: -1;
-  opacity: 0.3;
-  transition: opacity 0.3s ease;
-}
-.glow-border:hover::before {
-  opacity: 0.7;
 }
 
 /* Keyframes for subtle entrance */
 @keyframes fadeInScale {
   from {
     opacity: 0;
-    transform: scale(0.97);
+    transform: scale(0.98);
   }
   to {
     opacity: 1;
@@ -245,42 +236,12 @@
 }
 
 .animate-modal-in {
-  animation: fadeInScale 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeInScale 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Magic UI & 21st.dev Dynamic Animation System */
-@keyframes borderBeamRotate {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
+/* Neutralized Decorative Wrapper (Clean Minimal Border) */
 .magic-border-beam {
   position: relative;
-  overflow: hidden;
-}
-.magic-border-beam::before {
-  content: '';
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: conic-gradient(
-    transparent 0deg,
-    transparent 45deg,
-    rgba(250, 144, 0, 0.3) 90deg,
-    rgba(255, 197, 0, 0.95) 180deg,
-    rgba(250, 144, 0, 0.3) 270deg,
-    transparent 315deg,
-    transparent 360deg
-  );
-  animation: borderBeamRotate 5s linear infinite;
-  pointer-events: none;
-  z-index: 0;
 }
 
 @keyframes shimmerSweep {
@@ -1423,18 +1384,10 @@
   pointer-events: none;
 }
 
-/* Magic UI Border Beam & 21st.dev Spotlight */
+/* Clean Neutral Card Container */
 .magic-border-beam {
   position: relative;
-  background: linear-gradient(60deg, rgba(16, 185, 129, 0.5), rgba(56, 189, 248, 0.5), rgba(168, 85, 247, 0.5), rgba(16, 185, 129, 0.5));
-  background-size: 300% 300%;
-  animation: magic-beam-spin 8s ease infinite;
-}
-
-@keyframes magic-beam-spin {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+  background: transparent;
 }
 
 .card-spotlight {

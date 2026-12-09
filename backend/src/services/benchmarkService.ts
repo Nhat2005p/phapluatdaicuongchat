@@ -37,7 +37,7 @@ export class BenchmarkService {
       ragContext.promptContext,
       ragContext.articles
     );
-    const tier4Response = tier4Gen.text;
+    const tier4Response = (tier4Gen.text || '').normalize('NFC');
     const tier4Guardrail = await GuardrailService.scanAndVerify(tier4Response);
 
     // Trích xuất tóm tắt động theo đúng câu hỏi thực tế của người dùng (loại bỏ ví dụ cứng 22%)

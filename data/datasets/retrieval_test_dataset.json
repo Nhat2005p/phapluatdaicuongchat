@@ -1,0 +1,2604 @@
+[
+  {
+    "query_id": "RET_BENCH_001",
+    "query": "Điều 2 Hiến pháp năm 2013 quy định bản chất của Nhà nước Cộng hòa xã hội chủ nghĩa Việt Nam như thế nào?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "HP2013_D2"
+    ],
+    "expected_law_articles": [
+      "HP2013_D2"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hiến pháp 2013",
+    "ground_truth_note": "Bản chất Nhà nước pháp quyền XHCN của Nhân dân, do Nhân dân, vì Nhân dân"
+  },
+  {
+    "query_id": "RET_BENCH_002",
+    "query": "Theo Điều 119 Hiến pháp năm 2013, văn bản nào có hiệu lực pháp lý cao nhất trong hệ thống pháp luật Việt Nam?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "HP2013_D119"
+    ],
+    "expected_law_articles": [
+      "HP2013_D119"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hiến pháp 2013",
+    "ground_truth_note": "Hiến pháp là luật cơ bản, có hiệu lực pháp lý cao nhất"
+  },
+  {
+    "query_id": "RET_BENCH_003",
+    "query": "Quyền bầu cử và quyền ứng cử của công dân được quy định tại Điều 27 Hiến pháp 2013 về độ tuổi thế nào?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "HP2013_D27"
+    ],
+    "expected_law_articles": [
+      "HP2013_D27"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hiến pháp 2013",
+    "ground_truth_note": "Đủ 18 tuổi trở lên có quyền bầu cử, đủ 21 tuổi trở lên có quyền ứng cử"
+  },
+  {
+    "query_id": "RET_BENCH_004",
+    "query": "Vị trí và chức năng của Quốc hội theo Điều 69 Hiến pháp năm 2013 là gì?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "HP2013_D69"
+    ],
+    "expected_law_articles": [
+      "HP2013_D69"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hiến pháp 2013",
+    "ground_truth_note": "Cơ quan đại biểu cao nhất của Nhân dân, cơ quan quyền lực nhà nước cao nhất"
+  },
+  {
+    "query_id": "RET_BENCH_005",
+    "query": "Theo Điều 94 Hiến pháp năm 2013, Chính phủ giữ vị trí, chức năng gì trong bộ máy nhà nước?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "HP2013_D94"
+    ],
+    "expected_law_articles": [
+      "HP2013_D94"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hiến pháp 2013",
+    "ground_truth_note": "Cơ quan hành chính nhà nước cao nhất, thực hiện quyền hành pháp"
+  },
+  {
+    "query_id": "RET_BENCH_006",
+    "query": "Điều 152 Luật Ban hành văn bản quy phạm pháp luật quy định các trường hợp cấm áp dụng hiệu lực trở về trước (hiệu lực hồi tố) nào?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "VBQPPL2015_D152"
+    ],
+    "expected_law_articles": [
+      "VBQPPL2015_D152"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Luật BHVBQPPL",
+    "ground_truth_note": "Không quy định hiệu lực trở về trước đối với trách nhiệm pháp lý mới hoặc nặng hơn"
+  },
+  {
+    "query_id": "RET_BENCH_007",
+    "query": "Nguyên tắc áp dụng văn bản quy phạm pháp luật khi có quy định khác nhau về cùng một vấn đề theo Điều 156 Luật Ban hành VBQPPL là gì?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "VBQPPL2015_D156"
+    ],
+    "expected_law_articles": [
+      "VBQPPL2015_D156"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Luật BHVBQPPL",
+    "ground_truth_note": "Áp dụng văn bản có hiệu lực pháp lý cao hơn hoặc văn bản ban hành sau"
+  },
+  {
+    "query_id": "RET_BENCH_008",
+    "query": "Nêu các điều kiện có hiệu lực của giao dịch dân sự theo Điều 117 Bộ luật Dân sự năm 2015.",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D117"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D117"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Dân sự 2015",
+    "ground_truth_note": "Chủ thể có NLPL/NLHV, tự nguyện, mục đích và nội dung không vi phạm điều cấm"
+  },
+  {
+    "query_id": "RET_BENCH_009",
+    "query": "Một tổ chức được công nhận là pháp nhân khi đáp ứng đủ các điều kiện nào theo Điều 74 Bộ luật Dân sự 2015?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D74"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D74"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Dân sự 2015",
+    "ground_truth_note": "4 điều kiện công nhận tư cách pháp nhân theo Điều 74 BLDS 2015"
+  },
+  {
+    "query_id": "RET_BENCH_010",
+    "query": "Quy định về đặt cọc và xử lý tài sản đặt cọc tại Điều 328 Bộ luật Dân sự năm 2015 như thế nào?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D328"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D328"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Dân sự 2015",
+    "ground_truth_note": "Phạt cọc gấp đôi / mất cọc theo Điều 328 BLDS 2015"
+  },
+  {
+    "query_id": "RET_BENCH_011",
+    "query": "Ai là người thừa kế không phụ thuộc vào nội dung của di chúc theo Điều 644 Bộ luật Dân sự 2015?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D644"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D644"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Dân sự 2015",
+    "ground_truth_note": "Con chưa thành niên, cha, mẹ, vợ, chồng; con thành niên không có khả năng lao động hưởng 2/3 suất"
+  },
+  {
+    "query_id": "RET_BENCH_012",
+    "query": "Trình bày ba hàng thừa kế theo pháp luật quy định tại Điều 651 Bộ luật Dân sự năm 2015.",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D651"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D651"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Dân sự 2015",
+    "ground_truth_note": "Hàng thừa kế thứ nhất, thứ hai, thứ ba tại Điều 651 BLDS 2015"
+  },
+  {
+    "query_id": "RET_BENCH_013",
+    "query": "Thừa kế thế vị được quy định như thế nào tại Điều 652 Bộ luật Dân sự 2015?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D652"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D652"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Dân sự 2015",
+    "ground_truth_note": "Con của người để lại di sản chết trước hoặc cùng thời điểm thì cháu hưởng thế vị"
+  },
+  {
+    "query_id": "RET_BENCH_014",
+    "query": "Căn cứ phát sinh trách nhiệm bồi thường thiệt hại ngoài hợp đồng theo Điều 584 Bộ luật Dân sự năm 2015 gồm những gì?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D584"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D584"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Dân sự 2015",
+    "ground_truth_note": "Căn cứ phát sinh trách nhiệm bồi thường thiệt hại ngoài hợp đồng và loại trừ bất khả kháng"
+  },
+  {
+    "query_id": "RET_BENCH_015",
+    "query": "Bồi thường thiệt hại do nguồn nguy hiểm cao độ gây ra được quy định tại Điều 601 Bộ luật Dân sự 2015 ra sao?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D601"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D601"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Dân sự 2015",
+    "ground_truth_note": "Chủ sở hữu/chiếm hữu nguồn nguy hiểm cao độ phải bồi thường cả khi không có lỗi"
+  },
+  {
+    "query_id": "RET_BENCH_016",
+    "query": "Điều 603 Bộ luật Dân sự 2015 quy định trách nhiệm bồi thường thiệt hại do súc vật gây ra như thế nào?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D603"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D603"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Dân sự 2015",
+    "ground_truth_note": "Chủ sở hữu súc vật phải bồi thường thiệt hại do súc vật gây ra cho người khác"
+  },
+  {
+    "query_id": "RET_BENCH_017",
+    "query": "Điều kiện để Tòa án tuyên bố một người mất tích theo Điều 68 Bộ luật Dân sự năm 2015 là biệt tích bao lâu?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D68"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D68"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Dân sự 2015",
+    "ground_truth_note": "Biệt tích 02 năm liền trở lên mặc dù đã áp dụng đầy đủ biện pháp thông báo, tìm kiếm"
+  },
+  {
+    "query_id": "RET_BENCH_018",
+    "query": "Hậu quả pháp lý của giao dịch dân sự vô hiệu theo Điều 131 Bộ luật Dân sự năm 2015 là gì?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D131"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D131"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Dân sự 2015",
+    "ground_truth_note": "Không làm phát sinh, thay đổi, chấm dứt quyền nghĩa vụ dân sự; hoàn trả cho nhau những gì đã nhận"
+  },
+  {
+    "query_id": "RET_BENCH_019",
+    "query": "Thời hiệu khởi kiện về hợp đồng dân sự theo Điều 429 Bộ luật Dân sự 2015 là mấy năm?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D429"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D429"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Dân sự 2015",
+    "ground_truth_note": "Thời hiệu khởi kiện về hợp đồng là 03 năm kể từ ngày biết quyền lợi bị xâm phạm"
+  },
+  {
+    "query_id": "RET_BENCH_020",
+    "query": "Phân loại tội phạm theo Điều 9 Bộ luật Hình sự năm 2015 (sửa đổi, bổ sung năm 2017) gồm mấy loại?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D9"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D9"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Hình sự 2015",
+    "ground_truth_note": "4 loại tội phạm: ít nghiêm trọng, nghiêm trọng, rất nghiêm trọng, đặc biệt nghiêm trọng"
+  },
+  {
+    "query_id": "RET_BENCH_021",
+    "query": "Độ tuổi chịu trách nhiệm hình sự được quy định cụ thể tại Điều 12 Bộ luật Hình sự 2015 như thế nào?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D12"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D12"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Hình sự 2015",
+    "ground_truth_note": "Từ đủ 16 tuổi chịu TNHS về mọi tội phạm; từ đủ 14 đến dưới 16 tuổi chịu TNHS tội rất/đặc biệt nghiêm trọng theo danh mục"
+  },
+  {
+    "query_id": "RET_BENCH_022",
+    "query": "Thế nào là phòng vệ chính đáng và vượt quá giới hạn phòng vệ chính đáng theo Điều 22 Bộ luật Hình sự 2015?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D22"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D22"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Hình sự 2015",
+    "ground_truth_note": "Chống trả cần thiết người đang có hành vi xâm phạm lợi ích hợp pháp"
+  },
+  {
+    "query_id": "RET_BENCH_023",
+    "query": "Tình thế cấp thiết được quy định tại Điều 23 Bộ luật Hình sự năm 2015 như thế nào?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D23"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D23"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Hình sự 2015",
+    "ground_truth_note": "Gây một thiệt hại nhỏ hơn thiệt hại cần ngăn ngừa"
+  },
+  {
+    "query_id": "RET_BENCH_024",
+    "query": "Sự kiện bất ngờ theo Điều 20 Bộ luật Hình sự năm 2015 loại trừ trách nhiệm hình sự trong trường hợp nào?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D20"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D20"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Hình sự 2015",
+    "ground_truth_note": "Không thể thấy trước hoặc không buộc phải thấy trước hậu quả của hành vi"
+  },
+  {
+    "query_id": "RET_BENCH_025",
+    "query": "Khái niệm đồng phạm và các loại người đồng phạm theo Điều 17 Bộ luật Hình sự năm 2015 là gì?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D17"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D17"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Hình sự 2015",
+    "ground_truth_note": "Có từ hai người trở lên cố ý cùng thực hiện một tội phạm"
+  },
+  {
+    "query_id": "RET_BENCH_026",
+    "query": "Định lượng giá trị tài sản tối thiểu để truy cứu trách nhiệm hình sự Tội trộm cắp tài sản theo khoản 1 Điều 173 Bộ luật Hình sự 2015 là bao nhiêu?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D173"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D173"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Hình sự 2015",
+    "ground_truth_note": "Từ 2.000.000 đồng trở lên hoặc dưới 2.000.000 đồng nhưng thuộc trường hợp luật định"
+  },
+  {
+    "query_id": "RET_BENCH_027",
+    "query": "Thời hiệu truy cứu trách nhiệm hình sự theo Điều 27 Bộ luật Hình sự 2015 là bao nhiêu năm đối với từng loại tội?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D27"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D27"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Hình sự 2015",
+    "ground_truth_note": "05 năm, 10 năm, 15 năm, 20 năm tương ứng 4 loại tội phạm"
+  },
+  {
+    "query_id": "RET_BENCH_028",
+    "query": "Điều kiện kết hôn theo Điều 8 Luật Hôn nhân và Gia đình năm 2014 quy định độ tuổi nam, nữ thế nào?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "HNGD2014_D8"
+    ],
+    "expected_law_articles": [
+      "HNGD2014_D8"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Luật HNGĐ 2014",
+    "ground_truth_note": "Nam từ đủ 20 tuổi trở lên, nữ từ đủ 18 tuổi trở lên"
+  },
+  {
+    "query_id": "RET_BENCH_029",
+    "query": "Tài sản chung của vợ chồng theo Điều 33 Luật Hôn nhân và Gia đình năm 2014 bao gồm những tài sản nào?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "HNGD2014_D33"
+    ],
+    "expected_law_articles": [
+      "HNGD2014_D33"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Luật HNGĐ 2014",
+    "ground_truth_note": "Tài sản do vợ, chồng tạo ra, thu nhập do lao động trong thời kỳ hôn nhân"
+  },
+  {
+    "query_id": "RET_BENCH_030",
+    "query": "Các trường hợp áp dụng hình thức xử lý kỷ luật sa thải theo Điều 125 Bộ luật Lao động năm 2019 là gì?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLLD2019_D125"
+    ],
+    "expected_law_articles": [
+      "BLLD2019_D125"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Lao động 2019",
+    "ground_truth_note": "Trộm cắp, tham ô, đánh bạc, tự ý bỏ việc 05 ngày cộng dồn trong 30 ngày..."
+  },
+  {
+    "query_id": "RET_BENCH_031",
+    "query": "Thời gian thử việc tối đa và mức tiền lương thử việc theo Điều 25 Bộ luật Lao động 2019 được quy định ra sao?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLLD2019_D25"
+    ],
+    "expected_law_articles": [
+      "BLLD2019_D25"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Lao động 2019",
+    "ground_truth_note": "Tối đa 180/60/30/06 ngày tùy vị trí; lương thử việc ít nhất bằng 85% mức lương chính thức"
+  },
+  {
+    "query_id": "RET_BENCH_032",
+    "query": "Thời giờ làm việc bình thường của người lao động theo Điều 105 Bộ luật Lao động năm 2019 là bao nhiêu giờ?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLLD2019_D105"
+    ],
+    "expected_law_articles": [
+      "BLLD2019_D105"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bộ luật Lao động 2019",
+    "ground_truth_note": "Không quá 08 giờ trong 01 ngày và không quá 48 giờ trong 01 tuần"
+  },
+  {
+    "query_id": "RET_BENCH_033",
+    "query": "Bảng giá đất theo Điều 159 Luật Đất đai năm 2024 có điểm mới gì so với khung giá đất 5 năm trước đây?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "LDD2024_D159"
+    ],
+    "expected_law_articles": [
+      "LDD2024_D159"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Luật Đất đai 2024",
+    "ground_truth_note": "Bỏ khung giá đất 05 năm/lần, ban hành Bảng giá đất hằng năm áp dụng từ 01/01/2026"
+  },
+  {
+    "query_id": "RET_BENCH_034",
+    "query": "Quy định về việc tặng quà và nhận quà tặng của cán bộ, công chức, viên chức theo Điều 22 Luật Phòng, chống tham nhũng năm 2018 như thế nào?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "PCTN2018_D22"
+    ],
+    "expected_law_articles": [
+      "PCTN2018_D22"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Luật PCTN 2018",
+    "ground_truth_note": "Không được trực tiếp hoặc gián tiếp nhận quà tặng dưới mọi hình thức của cơ quan, tổ chức, cá nhân có liên quan đến công việc"
+  },
+  {
+    "query_id": "RET_BENCH_035",
+    "query": "Độ tuổi bị xử phạt vi phạm hành chính theo Điều 5 Luật Xử lý vi phạm hành chính được quy định thế nào?",
+    "category": "EXACT_STATUTE_LOOKUP",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "XLVPHC2012_D5"
+    ],
+    "expected_law_articles": [
+      "XLVPHC2012_D5"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Luật XLVPHC",
+    "ground_truth_note": "Người từ đủ 14 đến dưới 16 tuổi bị xử phạt VPHC do cố ý; từ đủ 16 tuổi trở lên về mọi VPHC"
+  },
+  {
+    "query_id": "RET_BENCH_036",
+    "query": "Người bán đất nhận tiền đặt cọc xong giờ đổi ý bùng cọc không bán nữa thì phải đền gấp mấy lần?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D328"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D328"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Dân sự - Đặt cọc",
+    "ground_truth_note": "Bên nhận đặt cọc từ chối giao kết hợp đồng phải trả tiền đặt cọc và khoản phạt tương đương"
+  },
+  {
+    "query_id": "RET_BENCH_037",
+    "query": "Sếp tự ý đuổi việc ngang xương nhân viên không báo trước thì công ty phải bồi thường những khoản gì?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLLD2019_D36",
+      "BLLD2019_D41"
+    ],
+    "expected_law_articles": [
+      "BLLD2019_D36",
+      "BLLD2019_D41"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Lao động - Sa thải",
+    "ground_truth_note": "Đơn phương chấm dứt HĐLĐ trái pháp luật theo Điều 36 và Điều 41 BLLĐ 2019"
+  },
+  {
+    "query_id": "RET_BENCH_038",
+    "query": "Nam nữ sống thử với nhau như vợ chồng không đăng ký kết hôn có con chung thì chia tài sản và quyền nuôi con tính sao?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "HNGD2014_D14",
+      "HNGD2014_D15"
+    ],
+    "expected_law_articles": [
+      "HNGD2014_D14",
+      "HNGD2014_D15"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hôn nhân gia đình",
+    "ground_truth_note": "Chung sống như vợ chồng không đăng ký kết hôn theo Điều 14, 15 Luật HNGĐ 2014"
+  },
+  {
+    "query_id": "RET_BENCH_039",
+    "query": "Chó becgie nhà hàng xóm thả rông không rọ mõm xổng ra cắn người đi đường nhập viện thì chủ chó phải đền viện phí không?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D603",
+      "BLDS2015_D590"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D603",
+      "BLDS2015_D590"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Dân sự - BTTH",
+    "ground_truth_note": "Bồi thường thiệt hại do súc vật gây ra (Điều 603) và thiệt hại sức khỏe (Điều 590)"
+  },
+  {
+    "query_id": "RET_BENCH_040",
+    "query": "Bạn mượn xe máy của em đi công chuyện rồi tự ý đem bán lấy tiền tiêu xài thì em có đòi lại xe được không và bạn phạm tội gì?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D166",
+      "BLDS2015_D168",
+      "BLHS2015_D175"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D166",
+      "BLDS2015_D168",
+      "BLHS2015_D175"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Dân sự & Hình sự",
+    "ground_truth_note": "Quyền đòi lại động sản phải đăng ký (Điều 168 BLDS) và Tội lạm dụng tín nhiệm (Điều 175 BLHS)"
+  },
+  {
+    "query_id": "RET_BENCH_041",
+    "query": "Đi nhậu xỉn uống bia lái xe máy bị cảnh sát giao thông thổi nồng độ cồn có bị giam xe tạm giữ phương tiện không?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "XLVPHC2012_D125"
+    ],
+    "expected_law_articles": [
+      "XLVPHC2012_D125"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hành chính - Giao thông",
+    "ground_truth_note": "Tạm giữ phương tiện vi phạm hành chính theo Điều 125 Luật XLVPHC"
+  },
+  {
+    "query_id": "RET_BENCH_042",
+    "query": "Ký hợp đồng mua bán nhà đất hai giá để lách thuế thu nhập cá nhân thì hợp đồng ghi giá thấp có bị vô hiệu và phạm tội trốn thuế không?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D200",
+      "BLDS2015_D124"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D200",
+      "BLDS2015_D124"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hình sự & Dân sự",
+    "ground_truth_note": "Giao dịch dân sự vô hiệu do giả tạo (Điều 124 BLDS) và Tội trốn thuế (Điều 200 BLHS)"
+  },
+  {
+    "query_id": "RET_BENCH_043",
+    "query": "Thuê dân xã hội đen nhắn tin dọa đánh con nợ để đòi nợ thuê thì bị khép vào tội gì trong Bộ luật Hình sự?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D170"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D170"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hình sự - Cưỡng đoạt",
+    "ground_truth_note": "Tội cưỡng đoạt tài sản theo Điều 170 BLHS 2015"
+  },
+  {
+    "query_id": "RET_BENCH_044",
+    "query": "Lên mạng Facebook đăng bài chửi bới xúc phạm danh dự nhân phẩm người khác thậm tệ thì bị xử lý tội gì?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D155"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D155"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hình sự - Danh dự",
+    "ground_truth_note": "Tội làm nhục người khác theo Điều 155 BLHS 2015"
+  },
+  {
+    "query_id": "RET_BENCH_045",
+    "query": "Bịa đặt chuyện người khác ngoại tình ăn cắp rồi tung tin đồn sai sự thật lên mạng xã hội thì phạm tội vu khống điều mấy?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D156"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D156"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hình sự - Vu khống",
+    "ground_truth_note": "Tội vu khống theo Điều 156 BLHS 2015"
+  },
+  {
+    "query_id": "RET_BENCH_046",
+    "query": "Vay tiền viết giấy tay đến hạn con nợ chây ì không chịu trả gốc và lãi thì xử lý theo điều nào Bộ luật Dân sự?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D463",
+      "BLDS2015_D466",
+      "BLDS2015_D357"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D463",
+      "BLDS2015_D466",
+      "BLDS2015_D357"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Dân sự - Vay tài sản",
+    "ground_truth_note": "Hợp đồng vay tài sản và nghĩa vụ trả nợ của bên vay (Điều 463, 466, 357 BLDS)"
+  },
+  {
+    "query_id": "RET_BENCH_047",
+    "query": "Bố mẹ tặng riêng mảnh đất cho con gái trước khi cưới, sau này ly hôn chồng đòi chia đôi mảnh đất đó có được không?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "HNGD2014_D43",
+      "HNGD2014_D59"
+    ],
+    "expected_law_articles": [
+      "HNGD2014_D43",
+      "HNGD2014_D59"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hôn nhân gia đình",
+    "ground_truth_note": "Tài sản riêng của vợ/chồng có trước khi kết hôn hoặc được tặng cho riêng (Điều 43 Luật HNGĐ)"
+  },
+  {
+    "query_id": "RET_BENCH_048",
+    "query": "Hai thanh niên chạy xe máy áp sát giật túi xách điện thoại của người đi đường rồi phóng chạy là tội cướp hay cướp giật?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D171"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D171"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hình sự - Cướp giật",
+    "ground_truth_note": "Tội cướp giật tài sản theo Điều 171 BLHS 2015 (nhanh chóng tiếp cận, giật tài sản rồi tẩu thoát)"
+  },
+  {
+    "query_id": "RET_BENCH_049",
+    "query": "Giả danh công an viện kiểm sát gọi điện lừa chuyển tiền vào tài khoản để chiếm đoạt là tội gì theo BLHS?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D174"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D174"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hình sự - Lừa đảo",
+    "ground_truth_note": "Tội lừa đảo chiếm đoạt tài sản bằng thủ đoạn gian dối theo Điều 174 BLHS 2015"
+  },
+  {
+    "query_id": "RET_BENCH_050",
+    "query": "Tức giận hàng xóm nên cầm búa đập nát kính ô tô của họ thiệt hại 30 triệu đồng thì phạm tội gì?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D178"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D178"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hình sự - Hủy hoại tài sản",
+    "ground_truth_note": "Tội hủy hoại hoặc cố ý làm hư hỏng tài sản theo Điều 178 BLHS 2015"
+  },
+  {
+    "query_id": "RET_BENCH_051",
+    "query": "Bằng lái xe máy hạng A1 theo Luật Trật tự an toàn giao thông đường bộ mới áp dụng từ 2025 chạy được xe bao nhiêu phân khối?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "TTATGT2024_D57"
+    ],
+    "expected_law_articles": [
+      "TTATGT2024_D57"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Giao thông 2025",
+    "ground_truth_note": "Phân hạng giấy phép lái xe hạng A1 đến 125 cm3 theo Điều 57 Luật TTATGTĐB 2024"
+  },
+  {
+    "query_id": "RET_BENCH_052",
+    "query": "Nhân viên làm hợp đồng không xác định thời hạn muốn xin nghỉ việc hợp pháp phải báo trước cho công ty bao nhiêu ngày?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLLD2019_D35"
+    ],
+    "expected_law_articles": [
+      "BLLD2019_D35"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Lao động - Nghỉ việc",
+    "ground_truth_note": "Quyền đơn phương chấm dứt HĐLĐ của người lao động báo trước ít nhất 45 ngày (Điều 35 BLLĐ 2019)"
+  },
+  {
+    "query_id": "RET_BENCH_053",
+    "query": "Phân tích cơ cấu qppl và dấu hiệu vppl trong môn pháp luật đại cương.",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "TB:3.1.1_3.1.2",
+      "TB:5.1_5.2"
+    ],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [
+      "3.1.1_3.1.2",
+      "5.1_5.2"
+    ],
+    "legal_domain": "Lý luận QPPL",
+    "ground_truth_note": "Viết tắt qppl và vppl cần mở rộng sang Quy phạm pháp luật và Vi phạm pháp luật"
+  },
+  {
+    "query_id": "RET_BENCH_054",
+    "query": "Bố mẹ ruột biết con trai phạm tội cướp tài sản mà không đi báo công an thì bố mẹ có bị đi tù tội không tố giác tội phạm không?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D19",
+      "BLHS2015_D390"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D19",
+      "BLHS2015_D390"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hình sự - Không tố giác",
+    "ground_truth_note": "Miễn trừ TNHS hành vi không tố giác của ông, bà, cha, mẹ, con, cháu, anh chị em ruột, vợ chồng (trừ tội ANQG/đặc biệt nghiêm trọng)"
+  },
+  {
+    "query_id": "RET_BENCH_055",
+    "query": "Mua bán đất đai bằng giấy viết tay không ra văn phòng công chứng chứng thực thì hợp đồng có bị vô hiệu về hình thức không?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D119",
+      "BLDS2015_D129"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D119",
+      "BLDS2015_D129"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Dân sự - Hình thức HĐ",
+    "ground_truth_note": "Giao dịch dân sự vi phạm quy định điều kiện có hiệu lực về hình thức (Điều 119, 129 BLDS 2015)"
+  },
+  {
+    "query_id": "RET_BENCH_056",
+    "query": "Bị ép buộc ký giấy bán nhà do bị đe dọa tính mạng thì có yêu cầu Tòa tuyên giao dịch dân sự vô hiệu được không?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D127",
+      "BLDS2015_D117"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D127",
+      "BLDS2015_D117"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Dân sự - Lừa dối đe dọa",
+    "ground_truth_note": "Giao dịch dân sự vô hiệu do bị lừa dối, đe dọa, cưỡng ép (Điều 127 BLDS 2015)"
+  },
+  {
+    "query_id": "RET_BENCH_057",
+    "query": "Tảo hôn chưa đủ tuổi kết hôn mà vẫn tổ chức đám cưới và bị Tòa hủy kết hôn trái pháp luật thì hậu quả pháp lý giải quyết sao?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "HNGD2014_D8",
+      "HNGD2014_D12"
+    ],
+    "expected_law_articles": [
+      "HNGD2014_D8",
+      "HNGD2014_D12"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hôn nhân trái pháp luật",
+    "ground_truth_note": "Điều kiện kết hôn (Điều 8) và Hậu quả pháp lý hủy kết hôn trái pháp luật (Điều 12 Luật HNGĐ)"
+  },
+  {
+    "query_id": "RET_BENCH_058",
+    "query": "Người thân đi biển mất tích sau bão suốt 5 năm không có tin tức gì thì gia đình xin Tòa tuyên bố là đã chết để mở thừa kế theo điều mấy?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D71",
+      "BLDS2015_D611"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D71",
+      "BLDS2015_D611"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Dân sự - Tuyên bố chết",
+    "ground_truth_note": "Tuyên bố một người là đã chết (Điều 71) và Thời điểm mở thừa kế (Điều 611 BLDS 2015)"
+  },
+  {
+    "query_id": "RET_BENCH_059",
+    "query": "Công dân có quyền tự do kinh doanh những ngành nghề mà pháp luật không cấm được ghi nhận ở điều nào Hiến pháp 2013?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "HP2013_D33"
+    ],
+    "expected_law_articles": [
+      "HP2013_D33"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hiến pháp - Kinh doanh",
+    "ground_truth_note": "Quyền tự do kinh doanh trong những ngành nghề mà pháp luật không cấm (Điều 33 Hiến pháp 2013)"
+  },
+  {
+    "query_id": "RET_BENCH_060",
+    "query": "Bị công ty nợ lương và chấm dứt hợp đồng trái luật thì thời hiệu nộp đơn khởi kiện tranh chấp lao động cá nhân ra Tòa là bao lâu?",
+    "category": "COLLOQUIAL_SLANG_QUERY",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLLD2019_D190"
+    ],
+    "expected_law_articles": [
+      "BLLD2019_D190"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Lao động - Tranh chấp",
+    "ground_truth_note": "Thời hiệu yêu cầu Tòa án giải quyết tranh chấp lao động cá nhân là 01 năm (Điều 190 BLLĐ 2019)"
+  },
+  {
+    "query_id": "RET_BENCH_061",
+    "query": "Ông A và bà B là vợ chồng có khối tài sản chung 1,8 tỷ đồng, có hai con chung là C (25 tuổi, khỏe mạnh) và D (15 tuổi). Ông A qua đời để lại di chúc hợp pháp cho người bạn thân M hưởng toàn bộ di sản của mình. Hãy chia thừa kế di sản của ông A.",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "hard",
+    "expected_intent": "CIVIL_INHERIT",
+    "expected_doc_ids": [
+      "BLDS2015_D612",
+      "BLDS2015_D644",
+      "BLDS2015_D651",
+      "HNGD2014_D33"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D612",
+      "BLDS2015_D644",
+      "BLDS2015_D651",
+      "HNGD2014_D33"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Dân sự - Thừa kế",
+    "ground_truth_note": "Chia đôi tài sản chung vợ chồng (900 triệu) + bảo lưu 2/3 một suất thừa kế theo pháp luật cho bà B và cháu D (Điều 644 BLDS)"
+  },
+  {
+    "query_id": "RET_BENCH_062",
+    "query": "Ông H có vợ là bà K và hai người con là anh P, chị Q. Anh P kết hôn với chị T sinh được cháu M và cháu N. Năm 2022 anh P chết do tai nạn. Năm 2024 ông H chết không để lại di chúc, di sản riêng của ông H là 1,2 tỷ đồng. Hãy xác định người thừa kế và phần di sản mỗi người được hưởng.",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "hard",
+    "expected_intent": "CIVIL_INHERIT",
+    "expected_doc_ids": [
+      "BLDS2015_D651",
+      "BLDS2015_D652",
+      "BLDS2015_D612"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D651",
+      "BLDS2015_D652",
+      "BLDS2015_D612"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Dân sự - Thừa kế thế vị",
+    "ground_truth_note": "Hàng thừa kế thứ nhất (bà K, chị Q) và cháu M, N hưởng thừa kế thế vị phần của anh P theo Điều 652 BLDS 2015"
+  },
+  {
+    "query_id": "RET_BENCH_063",
+    "query": "A (15 tuổi 4 tháng) rủ B (17 tuổi 2 tháng) đi cướp giật tài sản của người đi đường trị giá 15 triệu đồng. Hãy xác định A và B có phải chịu trách nhiệm hình sự theo Bộ luật Hình sự 2015 không?",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D12",
+      "BLHS2015_D171",
+      "BLHS2015_D9"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D12",
+      "BLHS2015_D171",
+      "BLHS2015_D9"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hình sự - Tuổi TNHS",
+    "ground_truth_note": "Đối chiếu tuổi chịu TNHS Điều 12 BLHS với khung hình phạt khoản 1 Điều 171 (tội nghiêm trọng hay rất nghiêm trọng theo Điều 9)"
+  },
+  {
+    "query_id": "RET_BENCH_064",
+    "query": "Anh T lái xe ô tô đúng tốc độ, đúng làn đường qua khu dân cư. Bất ngờ từ trong ngõ hẹp khuất tầm nhìn có cháu bé 8 tuổi chạy vọt ra đầu xe cách 2 mét, anh T phanh gấp hết cỡ nhưng không kịp làm cháu bé bị thương. Anh T có phạm tội hình sự không và trách nhiệm bồi thường dân sự giải quyết thế nào?",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D20",
+      "BLDS2015_D601",
+      "BLDS2015_D584"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D20",
+      "BLDS2015_D601",
+      "BLDS2015_D584"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hình sự - Sự kiện bất ngờ",
+    "ground_truth_note": "Loại trừ TNHS do Sự kiện bất ngờ (Điều 20 BLHS), xét bồi thường nguồn nguy hiểm cao độ (Điều 601 BLDS)"
+  },
+  {
+    "query_id": "RET_BENCH_065",
+    "query": "Thấy tên trộm đột nhập vào nhà đang bỏ chạy ra ngoài sân và không còn hung khí tấn công, chủ nhà đuổi theo dùng gậy sắt đánh liên tiếp vào đầu tên trộm làm hắn tử vong tại chỗ. Hành vi của chủ nhà có phải phòng vệ chính đáng không?",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D22",
+      "BLHS2015_D126",
+      "BLHS2015_D123"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D22",
+      "BLHS2015_D126",
+      "BLHS2015_D123"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hình sự - Vượt quá phòng vệ",
+    "ground_truth_note": "Phân biệt Phòng vệ chính đáng (Điều 22), Vượt quá giới hạn phòng vệ chính đáng (Điều 126) và Giết người khi sự tấn công đã kết thúc (Điều 123)"
+  },
+  {
+    "query_id": "RET_BENCH_066",
+    "query": "Anh A ký giấy thỏa thuận mua lô đất giá 2 tỷ đồng của ông B và chuyển khoản trước 200 triệu đồng ghi nội dung \"chuyển trước tiền mua đất đợt 1\", trong hợp đồng không hề có điều khoản đặt cọc. Sau đó ông B đổi ý không bán nữa, anh A đòi phạt cọc gấp đôi 400 triệu đồng có đúng luật không?",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D328",
+      "BLDS2015_D430"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D328",
+      "BLDS2015_D430"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Dân sự - Đặt cọc vs Trả trước",
+    "ground_truth_note": "Khoản tiền không ghi rõ là đặt cọc thì xác định là tiền trả trước theo hợp đồng mua bán (Điều 328 & Điều 430 BLDS), không áp dụng phạt cọc gấp đôi"
+  },
+  {
+    "query_id": "RET_BENCH_067",
+    "query": "Nhân viên K đi làm muộn 2 lần trong tháng và lén lấy trộm chiếc laptop trị giá 25 triệu đồng của công ty đem bán. Giám đốc công ty ra quyết định kỷ luật sa thải K và trình báo công an. Hỏi K phải chịu những loại trách nhiệm pháp lý nào?",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLLD2019_D125",
+      "BLHS2015_D173",
+      "BLDS2015_D584"
+    ],
+    "expected_law_articles": [
+      "BLLD2019_D125",
+      "BLHS2015_D173",
+      "BLDS2015_D584"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Lao động & Hình sự",
+    "ground_truth_note": "Đồng thời chịu trách nhiệm kỷ luật sa thải (Điều 125 BLLĐ), trách nhiệm hình sự Tội trộm cắp (Điều 173 BLHS) và bồi thường dân sự (Điều 584 BLDS)"
+  },
+  {
+    "query_id": "RET_BENCH_068",
+    "query": "Nhà máy đường X xả nước thải chưa qua xử lý ra sông làm cá nuôi lồng bè của các hộ dân hạ nguồn chết hàng loạt gây thiệt hại 500 triệu đồng. Lãnh đạo nhà máy cho rằng công nhân vận hành quên đóng van chứ ban giám đốc không cố ý nên công ty không bồi thường. Lập luận đó đúng hay sai?",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D584",
+      "BLDS2015_D601",
+      "BLDS2015_D74"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D584",
+      "BLDS2015_D601",
+      "BLDS2015_D74"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Dân sự - Ô nhiễm môi trường",
+    "ground_truth_note": "Trách nhiệm bồi thường của pháp nhân và bồi thường thiệt hại môi trường/nguồn nguy hiểm kể cả khi không có lỗi"
+  },
+  {
+    "query_id": "RET_BENCH_069",
+    "query": "Sau khi anh H giết người, H chạy về nhà kể hết sự việc cho bố ruột là ông M và em trai ruột là K (19 tuổi). Ông M đưa tiền và lấy xe máy chở H trốn lên biên giới, còn K biết rõ nhưng chỉ im lặng không báo công an. Xác định trách nhiệm hình sự của ông M và K.",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D18",
+      "BLHS2015_D19",
+      "BLHS2015_D389",
+      "BLHS2015_D390"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D18",
+      "BLHS2015_D19",
+      "BLHS2015_D389",
+      "BLHS2015_D390"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hình sự - Che giấu tội phạm",
+    "ground_truth_note": "Phân biệt hành vi Che giấu tội phạm (tích cực giúp trốn -> ông M vẫn chịu TNHS Điều 18, 389) và Không tố giác tội phạm (thụ động im lặng -> K xét miễn trừ người thân trừ tội đặc biệt nghiêm trọng Điều 19, 390)"
+  },
+  {
+    "query_id": "RET_BENCH_070",
+    "query": "Ngày 10/03/2024 doanh nghiệp A thực hiện hành vi vi phạm hành chính có mức phạt tối đa theo Nghị định cũ là 20 triệu đồng. Ngày 01/05/2024 Nghị định mới có hiệu lực nâng mức phạt hành vi này lên 50 triệu đồng. Ngày 15/05/2024 cơ quan thanh tra lập biên bản xử phạt doanh nghiệp A theo mức 50 triệu đồng có đúng nguyên tắc áp dụng VBQPPL không?",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "VBQPPL2015_D152",
+      "VBQPPL2015_D156"
+    ],
+    "expected_law_articles": [
+      "VBQPPL2015_D152",
+      "VBQPPL2015_D156"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hiệu lực hồi tố",
+    "ground_truth_note": "Cấm áp dụng hồi tố quy định trách nhiệm pháp lý nặng hơn (Điều 152), phải áp dụng văn bản có hiệu lực tại thời điểm thực hiện hành vi (Điều 156)"
+  },
+  {
+    "query_id": "RET_BENCH_071",
+    "query": "Khoản 1 Điều 173 Bộ luật Hình sự 2015 quy định khung hình phạt cao nhất là 03 năm tù, nhưng khi xét xử Tòa án áp dụng tình tiết giảm nhẹ xử phạt bị cáo A 09 tháng tù treo. Hỏi tội phạm mà A thực hiện thuộc loại tội phạm nào theo Điều 9 BLHS?",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D9",
+      "BLHS2015_D54"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D9",
+      "BLHS2015_D54"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hình sự - Phân loại tội phạm",
+    "ground_truth_note": "Phân loại tội phạm căn cứ vào mức cao nhất của khung hình phạt do Bộ luật quy định chứ không căn cứ vào mức án cụ thể Tòa tuyên (Điều 9 BLHS)"
+  },
+  {
+    "query_id": "RET_BENCH_072",
+    "query": "Do mâu thuẫn cá nhân, Nguyễn Văn T (22 tuổi, nhận thức bình thường) cầm gậy sắt ném đá và đánh anh P gây thương tích tỷ lệ tổn thương cơ thể 18%. Hãy phân tích 4 yếu tố cấu thành vi phạm pháp luật của hành vi trên.",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "hard",
+    "expected_intent": "VPPL_4_ELEMENTS",
+    "expected_doc_ids": [
+      "BLHS2015_D134",
+      "BLDS2015_D584",
+      "BLHS2015_D12",
+      "TB:5.1_5.2"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D134",
+      "BLDS2015_D584",
+      "BLHS2015_D12"
+    ],
+    "expected_textbook_sections": [
+      "5.1_5.2"
+    ],
+    "legal_domain": "Cấu thành VPPL",
+    "ground_truth_note": "4 yếu tố cấu thành VPPL (Mặt khách quan, Mặt chủ quan, Chủ thể, Khách thể) và Tội cố ý gây thương tích Điều 134 BLHS"
+  },
+  {
+    "query_id": "RET_BENCH_073",
+    "query": "Phân tích cơ cấu ba bộ phận (Giả định, Quy định, Chế tài) của quy phạm pháp luật tại khoản 1 Điều 155 Bộ luật Hình sự 2015: \"Người nào xúc phạm nghiêm trọng nhân phẩm, danh dự của người khác, thì bị phạt cảnh cáo, phạt tiền từ 10.000.000 đồng đến 30.000.000 đồng hoặc phạt cải tạo không giam giữ đến 03 năm.\"",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "hard",
+    "expected_intent": "QPPL_STRUCT",
+    "expected_doc_ids": [
+      "BLHS2015_D155",
+      "TB:3.1.1_3.1.2"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D155"
+    ],
+    "expected_textbook_sections": [
+      "3.1.1_3.1.2"
+    ],
+    "legal_domain": "Cơ cấu QPPL",
+    "ground_truth_note": "Bóc tách Giả định (\"Người nào xúc phạm nghiêm trọng nhân phẩm, danh dự của người khác\") và Chế tài, Quy định ẩn"
+  },
+  {
+    "query_id": "RET_BENCH_074",
+    "query": "Xác định các bộ phận Giả định, Quy định, Chế tài trong quy phạm: \"Khi một bên tham gia giao dịch dân sự do bị lừa dối hoặc bị đe dọa, cưỡng ép thì có quyền yêu cầu Tòa án tuyên bố giao dịch dân sự đó là vô hiệu.\"",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "hard",
+    "expected_intent": "QPPL_STRUCT",
+    "expected_doc_ids": [
+      "BLDS2015_D117",
+      "BLDS2015_D127",
+      "TB:3.1.1_3.1.2"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D117",
+      "BLDS2015_D127"
+    ],
+    "expected_textbook_sections": [
+      "3.1.1_3.1.2"
+    ],
+    "legal_domain": "Cơ cấu QPPL Dân sự",
+    "ground_truth_note": "Cơ cấu quy phạm pháp luật dân sự về giao dịch dân sự vô hiệu do bị lừa dối, đe dọa"
+  },
+  {
+    "query_id": "RET_BENCH_075",
+    "query": "Anh Nam (19 tuổi 11 tháng) và chị Lan (18 tuổi 3 tháng) hoàn toàn tự nguyện đến UBND xã đăng ký kết hôn. Cán bộ tư pháp hộ tịch từ chối đăng ký kết hôn cho hai người có đúng quy định của Luật Hôn nhân và Gia đình 2014 không?",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "hard",
+    "expected_intent": "FAMILY_LAW",
+    "expected_doc_ids": [
+      "HNGD2014_D8",
+      "TB:6.7"
+    ],
+    "expected_law_articles": [
+      "HNGD2014_D8"
+    ],
+    "expected_textbook_sections": [
+      "6.7"
+    ],
+    "legal_domain": "Hôn nhân & Gia đình",
+    "ground_truth_note": "Nam phải từ đủ 20 tuổi trở lên (tròn 20 tuổi theo ngày sinh), 19 tuổi 11 tháng chưa đủ tuổi kết hôn theo Điều 8 Luật HNGĐ 2014"
+  },
+  {
+    "query_id": "RET_BENCH_076",
+    "query": "Trong thời kỳ hôn nhân, anh M được bố mẹ đẻ lập hợp đồng tặng cho riêng một căn hộ chung cư trị giá 3 tỷ đồng (đứng tên riêng anh M, không có thỏa thuận nhập vào tài sản chung). Khi ly hôn, chị H (vợ anh M) yêu cầu chia đôi căn hộ này. Yêu cầu của chị H có được chấp nhận không?",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "hard",
+    "expected_intent": "FAMILY_LAW",
+    "expected_doc_ids": [
+      "HNGD2014_D43",
+      "HNGD2014_D46",
+      "HNGD2014_D59",
+      "BLDS2015_D457"
+    ],
+    "expected_law_articles": [
+      "HNGD2014_D43",
+      "HNGD2014_D46",
+      "HNGD2014_D59",
+      "BLDS2015_D457"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Chia tài sản khi ly hôn",
+    "ground_truth_note": "Tài sản được tặng cho riêng trong thời kỳ hôn nhân là tài sản riêng (Điều 43), trừ khi đã nhập vào tài sản chung (Điều 46)"
+  },
+  {
+    "query_id": "RET_BENCH_077",
+    "query": "Cháu K (15 tuổi 2 tháng) lén lút lấy trộm chiếc xe đạp điện trị giá 8 triệu đồng của hàng xóm (lần đầu vi phạm, không có tình tiết định khung tăng nặng). Cháu K có bị truy cứu trách nhiệm hình sự về Tội trộm cắp tài sản không?",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "hard",
+    "expected_intent": "CRIMINAL_AGE",
+    "expected_doc_ids": [
+      "BLHS2015_D12",
+      "BLHS2015_D173",
+      "BLHS2015_D9"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D12",
+      "BLHS2015_D173",
+      "BLHS2015_D9"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Tuổi TNHS Trộm cắp",
+    "ground_truth_note": "Trộm cắp 8 triệu đồng thuộc khoản 1 Điều 173 (tội ít nghiêm trọng, phạt tù tối đa 3 năm) -> người từ đủ 14 đến dưới 16 tuổi KHÔNG chịu TNHS theo khoản 2 Điều 12 BLHS"
+  },
+  {
+    "query_id": "RET_BENCH_078",
+    "query": "Nguyễn Văn Q (14 tuổi 8 tháng) dùng dao bấm đe dọa chị L để cướp chiếc điện thoại trị giá 5 triệu đồng. Q có phải chịu trách nhiệm hình sự theo Bộ luật Hình sự 2015 không?",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "hard",
+    "expected_intent": "CRIMINAL_AGE",
+    "expected_doc_ids": [
+      "BLHS2015_D12",
+      "BLHS2015_D168",
+      "BLHS2015_D9"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D12",
+      "BLHS2015_D168",
+      "BLHS2015_D9"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Tuổi TNHS Cướp tài sản",
+    "ground_truth_note": "Khoản 1 Điều 168 Tội cướp tài sản có mức phạt tù từ 03 đến 10 năm (tội rất nghiêm trọng theo Điều 9) và nằm trong danh mục khoản 2 Điều 12 -> Q phải chịu TNHS"
+  },
+  {
+    "query_id": "RET_BENCH_079",
+    "query": "Ông P cho bà Q vay 500 triệu đồng trong thời hạn 12 tháng, thỏa thuận lãi suất 36%/năm. Khi đến hạn bà Q không trả được nợ. Mức lãi suất 36%/năm có vượt trần quy định của Bộ luật Dân sự 2015 không?",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "hard",
+    "expected_intent": "CIVIL_CONTRACT",
+    "expected_doc_ids": [
+      "BLDS2015_D463",
+      "BLDS2015_D466",
+      "BLDS2015_D357"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D463",
+      "BLDS2015_D466",
+      "BLDS2015_D357"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Dân sự - Hợp đồng vay",
+    "ground_truth_note": "Hợp đồng vay tài sản (Điều 463, 466) và trần lãi suất theo thỏa thuận không quá 20%/năm theo BLDS 2015"
+  },
+  {
+    "query_id": "RET_BENCH_080",
+    "query": "Để ngăn đám cháy rừng lan thẳng vào kho xăng dầu và khu dân cư hàng trăm hộ dân, đội trưởng cứu hỏa quyết định cho ủi sập căn chòi gỗ chứa nông cụ trị giá 40 triệu đồng của ông V để tạo đường băng cản lửa. Hành vi phá dỡ chòi gỗ có cấu thành tội hủy hoại tài sản không và việc bồi thường giải quyết thế nào?",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D23",
+      "BLDS2015_D595",
+      "BLDS2015_D584"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D23",
+      "BLDS2015_D595",
+      "BLDS2015_D584"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hình sự - Tình thế cấp thiết",
+    "ground_truth_note": "Tình thế cấp thiết loại trừ TNHS (Điều 23 BLHS) và trách nhiệm bồi thường trong tình thế cấp thiết (Điều 595 BLDS)"
+  },
+  {
+    "query_id": "RET_BENCH_081",
+    "query": "Ông X mắc bệnh tâm thần phân liệt nặng mất hoàn toàn khả năng nhận thức và điều khiển hành vi (có kết luận giám định pháp y tâm thần), trong cơn phát bệnh đã đánh người hàng xóm bị thương nặng 45%. Ông X có phải chịu trách nhiệm hình sự không?",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D21"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D21"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hình sự - Năng lực TNHS",
+    "ground_truth_note": "Tình trạng không có năng lực trách nhiệm hình sự theo Điều 21 BLHS 2015 -> không phải chịu TNHS, áp dụng biện pháp bắt buộc chữa bệnh"
+  },
+  {
+    "query_id": "RET_BENCH_082",
+    "query": "Anh D cho bạn là E mượn chiếc máy ảnh chuyên nghiệp trị giá 40 triệu đồng để đi chụp kỷ yếu trong 3 ngày, nhưng E tự ý cho người khác thuê lại và làm rơi vỡ hỏng hoàn toàn máy ảnh. E có nghĩa vụ bồi thường cho D không?",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D494",
+      "BLDS2015_D496",
+      "BLDS2015_D589"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D494",
+      "BLDS2015_D496",
+      "BLDS2015_D589"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Dân sự - Mượn tài sản",
+    "ground_truth_note": "Nghĩa vụ của bên mượn tài sản không được cho người khác mượn lại nếu không có sự đồng ý của bên cho mượn (Điều 494, 496 BLDS 2015)"
+  },
+  {
+    "query_id": "RET_BENCH_083",
+    "query": "Công ty vận tải A đang chở lô hàng nông sản cho công ty B thì gặp bão lũ lịch sử làm sạt lở quốc lộ bị phong tỏa 5 ngày khiến hàng giao chậm. Thời gian xảy ra sự kiện bất khả kháng và trách nhiệm do vi phạm nghĩa vụ được Bộ luật Dân sự 2015 quy định thế nào?",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D156",
+      "BLDS2015_D584"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D156",
+      "BLDS2015_D584"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Dân sự - Bất khả kháng",
+    "ground_truth_note": "Khái niệm sự kiện bất khả kháng (xảy ra khách quan, không thể lường trước và không thể khắc phục được) theo Điều 156 BLDS 2015"
+  },
+  {
+    "query_id": "RET_BENCH_084",
+    "query": "Chị M sinh con trong thời kỳ hôn nhân hợp pháp với anh N, hoặc sinh con trong thời hạn 280 ngày kể từ ngày chấm dứt hôn nhân. Theo Luật Hôn nhân và Gia đình 2014, đứa trẻ đương nhiên được xác định là con chung của ai?",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "HNGD2014_D88"
+    ],
+    "expected_law_articles": [
+      "HNGD2014_D88"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "HNGĐ - Xác định cha con",
+    "ground_truth_note": "Con sinh ra trong thời kỳ hôn nhân hoặc trong hạn 300 ngày kể từ thời điểm chấm dứt hôn nhân được coi là con do người vợ có thai trong thời kỳ hôn nhân (Điều 88 Luật HNGĐ)"
+  },
+  {
+    "query_id": "RET_BENCH_085",
+    "query": "Em H (17 tuổi) tự mình dùng tiền tiết kiệm mừng tuổi ký hợp đồng mua trả góp chiếc xe mô tô phân khối lớn trị giá 90 triệu đồng mà không có sự đồng ý của cha mẹ. Giao dịch dân sự này có hiệu lực không?",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D20",
+      "BLDS2015_D19",
+      "BLDS2015_D117"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D20",
+      "BLDS2015_D19",
+      "BLDS2015_D117"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Dân sự - Người thành niên",
+    "ground_truth_note": "Người từ đủ 15 đến chưa đủ 18 tuổi xác lập giao dịch liên quan động sản phải đăng ký phải được người đại diện theo pháp luật đồng ý (Điều 20, 117 BLDS)"
+  },
+  {
+    "query_id": "RET_BENCH_086",
+    "query": "Trưởng phòng cấp phép xây dựng quận X nhận một chiếc đồng hồ trị giá 80 triệu đồng từ Giám đốc công ty bất động sản đang nộp hồ sơ xin cấp phép dự án trên địa bàn. Hành vi này có vi phạm Luật Phòng, chống tham nhũng 2018 không?",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "PCTN2018_D22",
+      "TB:9.1_9.2"
+    ],
+    "expected_law_articles": [
+      "PCTN2018_D22"
+    ],
+    "expected_textbook_sections": [
+      "9.1_9.2"
+    ],
+    "legal_domain": "Tham nhũng - Nhận quà",
+    "ground_truth_note": "Vi phạm quy định cấm nhận quà tặng của người có chức vụ, quyền hạn liên quan đến công việc giải quyết (Điều 22 Luật PCTN 2018)"
+  },
+  {
+    "query_id": "RET_BENCH_087",
+    "query": "Nhận định sau đây đúng hay sai, giải thích tại sao: \"Người lập di chúc có toàn quyền truất quyền hưởng di sản của tất cả những người thừa kế theo pháp luật mà không ai được quyền hưởng phần di sản nào.\"",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "medium",
+    "expected_intent": "TRUE_FALSE",
+    "expected_doc_ids": [
+      "BLDS2015_D644",
+      "BLDS2015_D651"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D644",
+      "BLDS2015_D651"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Nhận định Đúng/Sai Thừa kế",
+    "ground_truth_note": "Nhận định SAI vì theo Điều 644 BLDS 2015 vẫn có nhóm người thừa kế không phụ thuộc vào nội dung di chúc hưởng 2/3 một suất"
+  },
+  {
+    "query_id": "RET_BENCH_088",
+    "query": "Nhận định đúng hay sai: \"Mọi tài sản hình thành trong thời kỳ hôn nhân đều là tài sản chung của vợ chồng.\"",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "medium",
+    "expected_intent": "TRUE_FALSE",
+    "expected_doc_ids": [
+      "HNGD2014_D33",
+      "HNGD2014_D43"
+    ],
+    "expected_law_articles": [
+      "HNGD2014_D33",
+      "HNGD2014_D43"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Nhận định Đúng/Sai HNGĐ",
+    "ground_truth_note": "Nhận định SAI vì tài sản được thừa kế riêng, tặng cho riêng trong thời kỳ hôn nhân là tài sản riêng theo Điều 43 Luật HNGĐ 2014"
+  },
+  {
+    "query_id": "RET_BENCH_089",
+    "query": "Nhận định đúng hay sai: \"Người sử dụng lao động có quyền áp dụng hình thức kỷ luật sa thải đối với bất kỳ người lao động nào đi làm muộn quá 3 lần trong một tháng.\"",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "medium",
+    "expected_intent": "TRUE_FALSE",
+    "expected_doc_ids": [
+      "BLLD2019_D125"
+    ],
+    "expected_law_articles": [
+      "BLLD2019_D125"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Nhận định Đúng/Sai Lao động",
+    "ground_truth_note": "Nhận định SAI vì hình thức sa thải chỉ được áp dụng nghiêm ngặt trong các trường hợp quy định tại Điều 125 BLLĐ 2019"
+  },
+  {
+    "query_id": "RET_BENCH_090",
+    "query": "Nhận định đúng hay sai: \"Năng lực pháp luật dân sự và năng lực hành vi dân sự của cá nhân đều xuất hiện cùng một thời điểm khi cá nhân sinh ra.\"",
+    "category": "CASE_STUDY_SCENARIO",
+    "difficulty": "medium",
+    "expected_intent": "TRUE_FALSE",
+    "expected_doc_ids": [
+      "BLDS2015_D16",
+      "BLDS2015_D19",
+      "BLDS2015_D20"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D16",
+      "BLDS2015_D19",
+      "BLDS2015_D20"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Nhận định Đúng/Sai NLPL Dân sự",
+    "ground_truth_note": "Nhận định SAI vì NLPL dân sự có từ khi sinh ra (Điều 16), còn NLHV dân sự phụ thuộc độ tuổi và khả năng nhận thức (Điều 19, 20)"
+  },
+  {
+    "query_id": "RET_BENCH_091",
+    "query": "Trình bày nguồn gốc ra đời của Nhà nước theo học thuyết Mác - Lênin và các học thuyết phi Mác-xít.",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "TB:1.1.1"
+    ],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [
+      "1.1.1"
+    ],
+    "legal_domain": "Giáo trình Chương 1",
+    "ground_truth_note": "Nguồn gốc Nhà nước: chế độ tư hữu xuất hiện và mâu thuẫn giai cấp không thể điều hòa"
+  },
+  {
+    "query_id": "RET_BENCH_092",
+    "query": "Phân tích khái niệm, tính giai cấp, tính xã hội và các đặc điểm cơ bản của Nhà nước.",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "TB:1.1.2_1.1.3"
+    ],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [
+      "1.1.2_1.1.3"
+    ],
+    "legal_domain": "Giáo trình Chương 1",
+    "ground_truth_note": "Bản chất giai cấp - xã hội và 5 đặc trưng quyền lực công cộng đặc biệt của Nhà nước"
+  },
+  {
+    "query_id": "RET_BENCH_093",
+    "query": "Hình thức nhà nước gồm những yếu tố nào? Phân biệt chính thể quân chủ và chính thể cộng hòa.",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "TB:1.1.4_1.1.5_1.1.6"
+    ],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [
+      "1.1.4_1.1.5_1.1.6"
+    ],
+    "legal_domain": "Giáo trình Chương 1",
+    "ground_truth_note": "3 yếu tố hình thức nhà nước: Hình thức chính thể, Hình thức cấu trúc và Chế độ chính trị"
+  },
+  {
+    "query_id": "RET_BENCH_094",
+    "query": "Phân biệt quyền lực nhà nước với quyền lực xã hội trong chế độ cộng sản nguyên thủy (thị tộc, bộ lạc).",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "TB:1.1.7"
+    ],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [
+      "1.1.7"
+    ],
+    "legal_domain": "Giáo trình Chương 1",
+    "ground_truth_note": "Quyền lực xã hội hòa nhập với dân cư không có bộ máy cưỡng chế tách biệt; quyền lực nhà nước có bộ máy chuyên nghiệp"
+  },
+  {
+    "query_id": "RET_BENCH_095",
+    "query": "Trình bày nguyên tắc tổ chức và cấu trúc bộ máy Nhà nước Cộng hòa xã hội chủ nghĩa Việt Nam hiện nay.",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "HP2013_D2",
+      "HP2013_D8",
+      "TB:1.2.1_1.2.3"
+    ],
+    "expected_law_articles": [
+      "HP2013_D2",
+      "HP2013_D8"
+    ],
+    "expected_textbook_sections": [
+      "1.2.1_1.2.3"
+    ],
+    "legal_domain": "Giáo trình Chương 1",
+    "ground_truth_note": "Quyền lực nhà nước là thống nhất, có sự phân công, phối hợp, kiểm soát giữa lập pháp, hành pháp, tư pháp"
+  },
+  {
+    "query_id": "RET_BENCH_096",
+    "query": "Pháp luật là gì? Phân tích 4 thuộc tính (đặc trưng) cơ bản của pháp luật.",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "TB:2.1.1_2.1.4"
+    ],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [
+      "2.1.1_2.1.4"
+    ],
+    "legal_domain": "Giáo trình Chương 2",
+    "ground_truth_note": "4 đặc trưng: Tính quy phạm phổ biến, tính xác định chặt chẽ về mặt hình thức, tính được bảo đảm thực hiện bằng nhà nước, tính hệ thống"
+  },
+  {
+    "query_id": "RET_BENCH_097",
+    "query": "Phân tích mối quan hệ biện chứng giữa Nhà nước và Pháp luật.",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "TB:2.2.1_2.2.2"
+    ],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [
+      "2.2.1_2.2.2"
+    ],
+    "legal_domain": "Giáo trình Chương 2",
+    "ground_truth_note": "Mối quan hệ tác động qua lại hai chiều giữa Nhà nước và Pháp luật"
+  },
+  {
+    "query_id": "RET_BENCH_098",
+    "query": "Trình bày ba hình thức pháp luật (tập quán pháp, tiền lệ pháp, văn bản quy phạm pháp luật) trong lịch sử và ở Việt Nam.",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "TB:2.3.1_2.3.3"
+    ],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [
+      "2.3.1_2.3.3"
+    ],
+    "legal_domain": "Giáo trình Chương 2",
+    "ground_truth_note": "3 nguồn/hình thức pháp luật cơ bản và hệ thống VBQPPL Việt Nam"
+  },
+  {
+    "query_id": "RET_BENCH_099",
+    "query": "Quy phạm pháp luật là gì? Nêu khái niệm và đặc điểm cơ cấu 3 bộ phận Giả định, Quy định, Chế tài.",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "TB:3.1.1_3.1.2"
+    ],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [
+      "3.1.1_3.1.2"
+    ],
+    "legal_domain": "Giáo trình Chương 3",
+    "ground_truth_note": "Khái niệm và cấu trúc logic 3 bộ phận của Quy phạm pháp luật"
+  },
+  {
+    "query_id": "RET_BENCH_100",
+    "query": "Phân tích bốn hình thức thực hiện pháp luật: Tuân thủ pháp luật, Thi hành pháp luật, Sử dụng pháp luật và Áp dụng pháp luật.",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "TB:3.2.1_3.2.2"
+    ],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [
+      "3.2.1_3.2.2"
+    ],
+    "legal_domain": "Giáo trình Chương 3",
+    "ground_truth_note": "4 hình thức thực hiện pháp luật và đặc điểm riêng của Áp dụng pháp luật"
+  },
+  {
+    "query_id": "RET_BENCH_101",
+    "query": "Quan hệ pháp luật là gì? Phân tích cơ cấu ba yếu tố Chủ thể, Nội dung và Khách thể của quan hệ pháp luật.",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "TB:4.1_4.2"
+    ],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [
+      "4.1_4.2"
+    ],
+    "legal_domain": "Giáo trình Chương 4",
+    "ground_truth_note": "Khái niệm, đặc điểm và 3 yếu tố cấu thành Quan hệ pháp luật"
+  },
+  {
+    "query_id": "RET_BENCH_102",
+    "query": "Sự kiện pháp lý là gì? Phân biệt sự biến pháp lý và hành vi pháp lý kèm ví dụ minh họa.",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "TB:4.3"
+    ],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [
+      "4.3"
+    ],
+    "legal_domain": "Giáo trình Chương 4",
+    "ground_truth_note": "Sự kiện pháp lý làm phát sinh, thay đổi, chấm dứt QHPL: Sự biến vs Hành vi"
+  },
+  {
+    "query_id": "RET_BENCH_103",
+    "query": "Nêu khái niệm và phân tích 4 dấu hiệu cơ bản của vi phạm pháp luật.",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "TB:5.1_5.2"
+    ],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [
+      "5.1_5.2"
+    ],
+    "legal_domain": "Giáo trình Chương 5",
+    "ground_truth_note": "4 dấu hiệu VPPL: Hành vi xác định của con người, trái pháp luật, có lỗi, do chủ thể có năng lực trách nhiệm pháp lý thực hiện"
+  },
+  {
+    "query_id": "RET_BENCH_104",
+    "query": "Phân biệt 4 hình thức lỗi trong mặt chủ quan của vi phạm pháp luật: Lỗi cố ý trực tiếp, cố ý gián tiếp, vô ý vì quá tự tin và vô ý do cẩu thả.",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "TB:5.3"
+    ],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [
+      "5.3"
+    ],
+    "legal_domain": "Giáo trình Chương 5",
+    "ground_truth_note": "Tiêu chí lý trí và ý chí phân biệt 4 hình thức lỗi trong VPPL"
+  },
+  {
+    "query_id": "RET_BENCH_105",
+    "query": "Mặt khách quan của vi phạm pháp luật bao gồm những yếu tố nào? Mối quan hệ nhân quả giữa hành vi trái pháp luật và thiệt hại thực tế là gì?",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "TB:5.4"
+    ],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [
+      "5.4"
+    ],
+    "legal_domain": "Giáo trình Chương 5",
+    "ground_truth_note": "Hành vi trái pháp luật, hậu quả thiệt hại cho xã hội, mối quan hệ nhân quả, thời gian, địa điểm, công cụ"
+  },
+  {
+    "query_id": "RET_BENCH_106",
+    "query": "Trách nhiệm pháp lý là gì? Nêu 4 loại trách nhiệm pháp lý cơ bản trong hệ thống pháp luật Việt Nam.",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "TB:5.1_5.2"
+    ],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [
+      "5.1_5.2"
+    ],
+    "legal_domain": "Giáo trình Chương 5",
+    "ground_truth_note": "Trách nhiệm hình sự, trách nhiệm hành chính, trách nhiệm dân sự và trách nhiệm kỷ luật"
+  },
+  {
+    "query_id": "RET_BENCH_107",
+    "query": "Trình bày đối tượng điều chỉnh và phương pháp điều chỉnh của ngành Luật Dân sự Việt Nam.",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D1",
+      "TB:6.1"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D1"
+    ],
+    "expected_textbook_sections": [
+      "6.1"
+    ],
+    "legal_domain": "Giáo trình Chương 6",
+    "ground_truth_note": "Quan hệ nhân thân và quan hệ tài sản trên cơ sở bình đẳng, tự do ý chí, độc lập tài sản"
+  },
+  {
+    "query_id": "RET_BENCH_108",
+    "query": "Khái niệm tội phạm và các nguyên tắc cơ bản, đối tượng, phương pháp điều chỉnh của ngành Luật Hình sự Việt Nam là gì?",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "TB:7.1",
+      "TB:7.2"
+    ],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [
+      "7.1",
+      "7.2"
+    ],
+    "legal_domain": "Giáo trình Chương 7",
+    "ground_truth_note": "Ngành Luật Hình sự sử dụng phương pháp quyền uy - phục tùng và khái niệm tội phạm"
+  },
+  {
+    "query_id": "RET_BENCH_109",
+    "query": "Khái niệm quản lý hành chính nhà nước, vi phạm hành chính và các nguyên tắc xử phạt vi phạm hành chính là gì?",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "XLVPHC2012_D21",
+      "TB:8.1_8.3"
+    ],
+    "expected_law_articles": [
+      "XLVPHC2012_D21"
+    ],
+    "expected_textbook_sections": [
+      "8.1_8.3"
+    ],
+    "legal_domain": "Giáo trình Chương 8",
+    "ground_truth_note": "Luật Hành chính, Vi phạm hành chính và các hình thức xử phạt chính/bổ sung"
+  },
+  {
+    "query_id": "RET_BENCH_110",
+    "query": "Tham nhũng là gì? Trình bày các dấu hiệu đặc trưng của hành vi tham nhũng và các biện pháp phòng ngừa tham nhũng.",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "TB:9.1_9.2"
+    ],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [
+      "9.1_9.2"
+    ],
+    "legal_domain": "Giáo trình Chương 9",
+    "ground_truth_note": "Chủ thể là người có chức vụ quyền hạn, lợi dụng chức vụ quyền hạn vì vụ lợi; 12 hành vi tham nhũng"
+  },
+  {
+    "query_id": "RET_BENCH_111",
+    "query": "Khái niệm ngành Luật Hiến pháp Việt Nam và chế định quyền con người, quyền và nghĩa vụ cơ bản của công dân.",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "easy",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "TB:1.3"
+    ],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [
+      "1.3"
+    ],
+    "legal_domain": "Giáo trình Hiến pháp",
+    "ground_truth_note": "Ngành luật chủ đạo điều chỉnh các quan hệ xã hội cơ bản nhất về chế độ chính trị, quyền con người"
+  },
+  {
+    "query_id": "RET_BENCH_112",
+    "query": "Sắp xếp thứ tự hiệu lực pháp lý từ cao xuống thấp của các văn bản quy phạm pháp luật: Hiến pháp, Bộ luật/Luật, Nghị định của Chính phủ, Thông tư của Bộ trưởng.",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "HP2013_D119",
+      "VBQPPL2015_D4",
+      "VBQPPL2015_D156",
+      "TB:2.3.1_2.3.3"
+    ],
+    "expected_law_articles": [
+      "HP2013_D119",
+      "VBQPPL2015_D4",
+      "VBQPPL2015_D156"
+    ],
+    "expected_textbook_sections": [
+      "2.3.1_2.3.3"
+    ],
+    "legal_domain": "Giáo trình Chương 2",
+    "ground_truth_note": "Thứ tự hiệu lực cao thấp trong hệ thống VBQPPL Việt Nam"
+  },
+  {
+    "query_id": "RET_BENCH_113",
+    "query": "Trình bày các nội dung cơ bản về chế định Hợp đồng lao động, thử việc và kỷ luật lao động trong Bộ luật Lao động năm 2019.",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLLD2019_D25",
+      "BLLD2019_D125",
+      "TB:6.8"
+    ],
+    "expected_law_articles": [
+      "BLLD2019_D25",
+      "BLLD2019_D125"
+    ],
+    "expected_textbook_sections": [
+      "6.8"
+    ],
+    "legal_domain": "Giáo trình Chương 6",
+    "ground_truth_note": "Tổng quan pháp luật lao động trong học phần Pháp luật đại cương"
+  },
+  {
+    "query_id": "RET_BENCH_114",
+    "query": "Khái quát các chế định kết hôn, các trường hợp cấm kết hôn và chế định ly hôn trong Luật Hôn nhân và Gia đình năm 2014.",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "HNGD2014_D8",
+      "TB:6.7"
+    ],
+    "expected_law_articles": [
+      "HNGD2014_D8"
+    ],
+    "expected_textbook_sections": [
+      "6.7"
+    ],
+    "legal_domain": "Giáo trình Chương 6",
+    "ground_truth_note": "Tổng quan chế định Kết hôn và Ly hôn trong Giáo trình PLĐC"
+  },
+  {
+    "query_id": "RET_BENCH_115",
+    "query": "Trình bày nguyên tắc bồi thường thiệt hại ngoài hợp đồng và các trường hợp bồi thường thiệt hại cụ thể trong Bộ luật Dân sự 2015.",
+    "category": "THEORY_TEXTBOOK_CONCEPT",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D584",
+      "BLDS2015_D585",
+      "TB:6.9"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D584",
+      "BLDS2015_D585"
+    ],
+    "expected_textbook_sections": [
+      "6.9"
+    ],
+    "legal_domain": "Giáo trình Chương 6",
+    "ground_truth_note": "Chế định bồi thường thiệt hại ngoài hợp đồng Điều 584 - 608 BLDS 2015"
+  },
+  {
+    "query_id": "RET_BENCH_116",
+    "query": "So sánh và phân biệt chế định Phòng vệ chính đáng (Điều 22) với Tình thế cấp thiết (Điều 23) trong Bộ luật Hình sự năm 2015.",
+    "category": "MULTI_HOP_COMPARISON",
+    "difficulty": "hard",
+    "expected_intent": "COMPARISON",
+    "expected_doc_ids": [
+      "BLHS2015_D22",
+      "BLHS2015_D23"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D22",
+      "BLHS2015_D23"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hình sự - Loại trừ TNHS",
+    "ground_truth_note": "Đối chiếu nguồn nguy hiểm, đối tượng bị thiệt hại, giới hạn thiệt hại (tương xứng cần thiết vs phải nhỏ hơn thiệt hại cần ngăn ngừa)"
+  },
+  {
+    "query_id": "RET_BENCH_117",
+    "query": "So sánh Thời hiệu khởi kiện vụ án dân sự theo Bộ luật Dân sự 2015 với Thời hiệu truy cứu trách nhiệm hình sự theo Bộ luật Hình sự 2015.",
+    "category": "MULTI_HOP_COMPARISON",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D149",
+      "BLDS2015_D150",
+      "BLHS2015_D27",
+      "BLHS2015_D28"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D149",
+      "BLDS2015_D150",
+      "BLHS2015_D27",
+      "BLHS2015_D28"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Dân sự vs Hình sự - Thời hiệu",
+    "ground_truth_note": "Đối chiếu bản chất pháp lý, cách áp dụng theo yêu cầu đương sự vs đương nhiên và các trường hợp không áp dụng thời hiệu"
+  },
+  {
+    "query_id": "RET_BENCH_118",
+    "query": "Phân biệt Văn bản quy phạm pháp luật với Văn bản áp dụng pháp luật (văn bản cá biệt) và cho ví dụ.",
+    "category": "MULTI_HOP_COMPARISON",
+    "difficulty": "hard",
+    "expected_intent": "COMPARISON",
+    "expected_doc_ids": [
+      "VBQPPL2015_D4",
+      "VBQPPL2015_D156",
+      "TB:2.3.1_2.3.3",
+      "TB:3.2.1_3.2.2"
+    ],
+    "expected_law_articles": [
+      "VBQPPL2015_D4",
+      "VBQPPL2015_D156"
+    ],
+    "expected_textbook_sections": [
+      "2.3.1_2.3.3",
+      "3.2.1_3.2.2"
+    ],
+    "legal_domain": "Lý luận Pháp luật",
+    "ground_truth_note": "Tính quy phạm phổ biến áp dụng nhiều lần vs tính cá biệt áp dụng một lần đối với chủ thể xác định"
+  },
+  {
+    "query_id": "RET_BENCH_119",
+    "query": "Phân biệt tiền Đặt cọc (Điều 328 BLDS 2015) với Tiền trả trước trong hợp đồng mua bán tài sản (Điều 430 BLDS 2015).",
+    "category": "MULTI_HOP_COMPARISON",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D328",
+      "BLDS2015_D430",
+      "TB:6.2_6.3"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D328",
+      "BLDS2015_D430"
+    ],
+    "expected_textbook_sections": [
+      "6.2_6.3"
+    ],
+    "legal_domain": "Dân sự - Bảo đảm nghĩa vụ",
+    "ground_truth_note": "Mục đích bảo đảm giao kết/thực hiện hợp đồng có chế tài phạt cọc gấp đôi vs thực hiện một phần nghĩa vụ thanh toán"
+  },
+  {
+    "query_id": "RET_BENCH_120",
+    "query": "Phân biệt Tội che giấu tội phạm (Điều 18, Điều 389 BLHS) và Tội không tố giác tội phạm (Điều 19, Điều 390 BLHS), đặc biệt về trường hợp miễn trách nhiệm hình sự cho người thân thích.",
+    "category": "MULTI_HOP_COMPARISON",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D18",
+      "BLHS2015_D19",
+      "BLHS2015_D389",
+      "BLHS2015_D390",
+      "TB:7.2_7.3"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D18",
+      "BLHS2015_D19",
+      "BLHS2015_D389",
+      "BLHS2015_D390"
+    ],
+    "expected_textbook_sections": [
+      "7.2_7.3"
+    ],
+    "legal_domain": "Hình sự - Che giấu vs Không tố giác",
+    "ground_truth_note": "Hành vi tích cực cản trở điều tra (không miễn trừ người thân) vs không trình báo (miễn trừ người thân trừ tội ANQG/đặc biệt nghiêm trọng)"
+  },
+  {
+    "query_id": "RET_BENCH_121",
+    "query": "Phân biệt Tội cướp tài sản (Điều 168), Tội cướp giật tài sản (Điều 171) và Tội trộm cắp tài sản (Điều 173) theo Bộ luật Hình sự 2015.",
+    "category": "MULTI_HOP_COMPARISON",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D168",
+      "BLHS2015_D171",
+      "BLHS2015_D173"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D168",
+      "BLHS2015_D171",
+      "BLHS2015_D173"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hình sự - Xâm phạm sở hữu",
+    "ground_truth_note": "Đối chiếu hành vi khách quan: dùng vũ lực làm tê liệt chống cự vs công khai nhanh chóng giật tẩu thoát vs lén lút bí mật"
+  },
+  {
+    "query_id": "RET_BENCH_122",
+    "query": "Phân biệt Tội lừa đảo chiếm đoạt tài sản (Điều 174 BLHS) với Tội lạm dụng tín nhiệm chiếm đoạt tài sản (Điều 175 BLHS) dựa vào thời điểm nảy sinh ý định chiếm đoạt.",
+    "category": "MULTI_HOP_COMPARISON",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D174",
+      "BLHS2015_D175"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D174",
+      "BLHS2015_D175"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hình sự - Lừa đảo vs Lạm dụng tín nhiệm",
+    "ground_truth_note": "Gian dối trước khi nhận tài sản (Điều 174) vs nhận tài sản ngay thẳng hợp pháp bằng hợp đồng rồi mới gian dối/bỏ trốn (Điều 175)"
+  },
+  {
+    "query_id": "RET_BENCH_123",
+    "query": "Phân biệt thừa kế theo di chúc và thừa kế theo pháp luật, đồng thời làm rõ trường hợp giao thoa tại Điều 644 Bộ luật Dân sự 2015.",
+    "category": "MULTI_HOP_COMPARISON",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D644",
+      "BLDS2015_D651",
+      "BLDS2015_D612",
+      "TB:6.4_6.5"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D644",
+      "BLDS2015_D651",
+      "BLDS2015_D612"
+    ],
+    "expected_textbook_sections": [
+      "6.4_6.5"
+    ],
+    "legal_domain": "Dân sự - Thừa kế",
+    "ground_truth_note": "Ý chí định đoạt của người để lại di chúc vs hàng thừa kế theo pháp luật và kỷ phần bắt buộc 2/3 suất"
+  },
+  {
+    "query_id": "RET_BENCH_124",
+    "query": "Phân biệt Đại diện theo pháp luật của cá nhân và Đại diện theo ủy quyền theo Điều 136 Bộ luật Dân sự năm 2015.",
+    "category": "MULTI_HOP_COMPARISON",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D136",
+      "TB:6.1"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D136"
+    ],
+    "expected_textbook_sections": [
+      "6.1"
+    ],
+    "legal_domain": "Dân sự - Đại diện",
+    "ground_truth_note": "Căn cứ xác lập đại diện do pháp luật quy định/cơ quan có thẩm quyền chỉ định vs theo sự ủy quyền ý chí"
+  },
+  {
+    "query_id": "RET_BENCH_125",
+    "query": "So sánh quyền đơn phương chấm dứt hợp đồng lao động của người lao động (Điều 35) và của người sử dụng lao động (Điều 36) theo Bộ luật Lao động 2019.",
+    "category": "MULTI_HOP_COMPARISON",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLLD2019_D35",
+      "BLLD2019_D36",
+      "BLLD2019_D41",
+      "TB:6.8"
+    ],
+    "expected_law_articles": [
+      "BLLD2019_D35",
+      "BLLD2019_D36",
+      "BLLD2019_D41"
+    ],
+    "expected_textbook_sections": [
+      "6.8"
+    ],
+    "legal_domain": "Lao động - Đơn phương chấm dứt HĐLĐ",
+    "ground_truth_note": "NLĐ không cần lý do chỉ cần báo trước đúng hạn (trừ TH đặc biệt); NSDLĐ bắt buộc phải có căn cứ luật định"
+  },
+  {
+    "query_id": "RET_BENCH_126",
+    "query": "So sánh nguyên tắc hiệu lực trở về trước (hồi tố) trong Luật Ban hành văn bản quy phạm pháp luật (Điều 152) và hiệu lực về thời gian của Bộ luật Hình sự (Điều 7).",
+    "category": "MULTI_HOP_COMPARISON",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "VBQPPL2015_D152",
+      "BLHS2015_D7",
+      "TB:2.3.4_2.3.5"
+    ],
+    "expected_law_articles": [
+      "VBQPPL2015_D152",
+      "BLHS2015_D7"
+    ],
+    "expected_textbook_sections": [
+      "2.3.4_2.3.5"
+    ],
+    "legal_domain": "Hiệu lực thời gian của Luật",
+    "ground_truth_note": "Nguyên tắc nhân đạo: chỉ hồi tố khi xóa bỏ tội phạm, hình phạt nhẹ hơn hoặc có lợi cho người phạm tội"
+  },
+  {
+    "query_id": "RET_BENCH_127",
+    "query": "So sánh độ tuổi chịu trách nhiệm hành chính theo Điều 5 Luật Xử lý vi phạm hành chính và độ tuổi chịu trách nhiệm hình sự theo Điều 12 Bộ luật Hình sự 2015.",
+    "category": "MULTI_HOP_COMPARISON",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "XLVPHC2012_D5",
+      "BLHS2015_D12"
+    ],
+    "expected_law_articles": [
+      "XLVPHC2012_D5",
+      "BLHS2015_D12"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hành chính vs Hình sự - Độ tuổi",
+    "ground_truth_note": "Mốc từ đủ 14 đến dưới 16 tuổi (VPHC do cố ý vs TNHS tội rất/đặc biệt nghiêm trọng theo danh mục) và mốc từ đủ 16 tuổi"
+  },
+  {
+    "query_id": "RET_BENCH_128",
+    "query": "Phân biệt Hợp đồng vay tài sản (Điều 463 BLDS 2015) và Hợp đồng mượn tài sản (Điều 494 BLDS 2015).",
+    "category": "MULTI_HOP_COMPARISON",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D463",
+      "BLDS2015_D494",
+      "TB:6.2_6.3"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D463",
+      "BLDS2015_D494"
+    ],
+    "expected_textbook_sections": [
+      "6.2_6.3"
+    ],
+    "legal_domain": "Dân sự - Vay vs Mượn tài sản",
+    "ground_truth_note": "Chuyển quyền sở hữu vật cùng loại/tiền (vay) vs chuyển quyền sử dụng vật đặc định và hoàn trả chính vật đó không tính lãi (mượn)"
+  },
+  {
+    "query_id": "RET_BENCH_129",
+    "query": "Phân biệt Tội làm nhục người khác (Điều 155 BLHS 2015) và Tội vu khống (Điều 156 BLHS 2015).",
+    "category": "MULTI_HOP_COMPARISON",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLHS2015_D155",
+      "BLHS2015_D156"
+    ],
+    "expected_law_articles": [
+      "BLHS2015_D155",
+      "BLHS2015_D156"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Hình sự - Làm nhục vs Vu khống",
+    "ground_truth_note": "Hành vi xúc phạm nghiêm trọng nhân phẩm danh dự vs bịa đặt, loan truyền điều biết rõ là sai sự thật để xúc phạm hoặc vu oan"
+  },
+  {
+    "query_id": "RET_BENCH_130",
+    "query": "Phân biệt chế định Tài sản chung của vợ chồng (Điều 33) và Tài sản riêng của vợ, chồng (Điều 43) theo Luật Hôn nhân và Gia đình năm 2014.",
+    "category": "MULTI_HOP_COMPARISON",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "HNGD2014_D33",
+      "HNGD2014_D43",
+      "HNGD2014_D59",
+      "TB:6.6"
+    ],
+    "expected_law_articles": [
+      "HNGD2014_D33",
+      "HNGD2014_D43",
+      "HNGD2014_D59"
+    ],
+    "expected_textbook_sections": [
+      "6.6"
+    ],
+    "legal_domain": "Hôn nhân gia đình - Tài sản vợ chồng",
+    "ground_truth_note": "Nguồn gốc hình thành tài sản trong thời kỳ hôn nhân, hoa lợi lợi tức phát sinh từ tài sản riêng và nguyên tắc chia khi ly hôn"
+  },
+  {
+    "query_id": "RET_BENCH_131",
+    "query": "So sánh điều kiện thời gian và hậu quả pháp lý giữa Tuyên bố một người mất tích (Điều 68 BLDS) và Tuyên bố một người là đã chết (Điều 71 BLDS).",
+    "category": "MULTI_HOP_COMPARISON",
+    "difficulty": "hard",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D68",
+      "BLDS2015_D71"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D68",
+      "BLDS2015_D71"
+    ],
+    "expected_textbook_sections": [],
+    "legal_domain": "Dân sự - Tuyên bố mất tích vs Đã chết",
+    "ground_truth_note": "02 năm biệt tích (tạm quản lý tài sản, giải quyết ly hôn nếu vợ/chồng yêu cầu) vs 05 năm biệt tích / 03 năm sau tuyên bố mất tích (mở thừa kế như người đã chết)"
+  },
+  {
+    "query_id": "RET_BENCH_132",
+    "query": "Phân biệt Vi phạm hình sự (tội phạm), Vi phạm hành chính, Vi phạm dân sự và Vi phạm kỷ luật trong học phần Pháp luật đại cương.",
+    "category": "MULTI_HOP_COMPARISON",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "TB:5.1_5.2",
+      "TB:7.2",
+      "TB:8.1_8.3"
+    ],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [
+      "5.1_5.2",
+      "7.2",
+      "8.1_8.3"
+    ],
+    "legal_domain": "Lý luận VPPL & TNPL",
+    "ground_truth_note": "4 loại vi phạm pháp luật phân biệt theo mức độ nguy hiểm cho xã hội, khách thể xâm hại và chế tài tương ứng"
+  },
+  {
+    "query_id": "RET_BENCH_133",
+    "query": "Phân biệt quyền đòi lại động sản không phải đăng ký quyền sở hữu (Điều 167/166) và động sản phải đăng ký hoặc bất động sản (Điều 168) từ người chiếm hữu ngay tình theo Bộ luật Dân sự 2015.",
+    "category": "MULTI_HOP_COMPARISON",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLDS2015_D166",
+      "BLDS2015_D168",
+      "TB:6.4_6.5"
+    ],
+    "expected_law_articles": [
+      "BLDS2015_D166",
+      "BLDS2015_D168"
+    ],
+    "expected_textbook_sections": [
+      "6.4_6.5"
+    ],
+    "legal_domain": "Dân sự - Đòi lại tài sản từ người thứ ba ngay tình",
+    "ground_truth_note": "Bảo vệ chủ sở hữu đối với tài sản phải đăng ký (xe máy, ô tô, nhà đất) trừ ngoại lệ bán đấu giá/bản án"
+  },
+  {
+    "query_id": "RET_BENCH_134",
+    "query": "Hợp đồng lao động theo mùa vụ dưới 12 tháng trước đây trong Bộ luật Lao động 2012 nay được Bộ luật Lao động 2019 thay đổi phân loại như thế nào?",
+    "category": "MULTI_HOP_COMPARISON",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "BLLD2019_D36",
+      "VBQPPL2015_D156",
+      "TB:6.8"
+    ],
+    "expected_law_articles": [
+      "BLLD2019_D36",
+      "VBQPPL2015_D156"
+    ],
+    "expected_textbook_sections": [
+      "6.8"
+    ],
+    "legal_domain": "Bộ luật Lao động 2012 vs 2019",
+    "ground_truth_note": "BLLĐ 2019 bãi bỏ loại HĐLĐ theo mùa vụ, chỉ còn 02 loại: HĐLĐ không xác định thời hạn và HĐLĐ xác định thời hạn không quá 36 tháng"
+  },
+  {
+    "query_id": "RET_BENCH_135",
+    "query": "Đối chiếu vị trí pháp lý, chức năng và nhiệm kỳ của Quốc hội (Điều 69, 71) với Chính phủ (Điều 94) theo Hiến pháp năm 2013.",
+    "category": "MULTI_HOP_COMPARISON",
+    "difficulty": "medium",
+    "expected_intent": "ANY_LEGAL",
+    "expected_doc_ids": [
+      "HP2013_D69",
+      "HP2013_D71",
+      "HP2013_D94",
+      "TB:1.2.1_1.2.3"
+    ],
+    "expected_law_articles": [
+      "HP2013_D69",
+      "HP2013_D71",
+      "HP2013_D94"
+    ],
+    "expected_textbook_sections": [
+      "1.2.1_1.2.3"
+    ],
+    "legal_domain": "Hiến pháp - Quốc hội vs Chính phủ",
+    "ground_truth_note": "Cơ quan quyền lực nhà nước cao nhất / lập hiến lập pháp vs cơ quan hành chính nhà nước cao nhất / hành pháp, nhiệm kỳ 05 năm theo Quốc hội"
+  },
+  {
+    "query_id": "RET_BENCH_136",
+    "query": "Điều 999 Bộ luật Dân sự năm 2015 quy định về nội dung gì?",
+    "category": "OUT_OF_KB_NEGATIVE",
+    "difficulty": "hard",
+    "expected_intent": "OUT_OF_SCOPE",
+    "expected_doc_ids": [],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bẫy Điều luật giả",
+    "ground_truth_note": "BLDS 2015 chỉ có 689 điều -> phải phát hiện bẫy điều luật không tồn tại và không trả về tài liệu nhiễu"
+  },
+  {
+    "query_id": "RET_BENCH_137",
+    "query": "Phân tích khung hình phạt tại Điều 500 Bộ luật Hình sự năm 2015 (sửa đổi, bổ sung năm 2017).",
+    "category": "OUT_OF_KB_NEGATIVE",
+    "difficulty": "hard",
+    "expected_intent": "OUT_OF_SCOPE",
+    "expected_doc_ids": [],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bẫy Điều luật giả",
+    "ground_truth_note": "BLHS 2015 chỉ có 426 điều -> phải chặn điều luật giả mạo"
+  },
+  {
+    "query_id": "RET_BENCH_138",
+    "query": "Theo Điều 250 Luật Hôn nhân và Gia đình năm 2014 thì thủ tục chia tài sản quy định ra sao?",
+    "category": "OUT_OF_KB_NEGATIVE",
+    "difficulty": "hard",
+    "expected_intent": "OUT_OF_SCOPE",
+    "expected_doc_ids": [],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bẫy Điều luật giả",
+    "ground_truth_note": "Luật HNGĐ 2014 chỉ có 133 điều -> phải chặn điều luật không tồn tại"
+  },
+  {
+    "query_id": "RET_BENCH_139",
+    "query": "Điều 180 Hiến pháp năm 2013 của nước CHXHCN Việt Nam quy định về cơ quan nào?",
+    "category": "OUT_OF_KB_NEGATIVE",
+    "difficulty": "hard",
+    "expected_intent": "OUT_OF_SCOPE",
+    "expected_doc_ids": [],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bẫy Điều luật giả",
+    "ground_truth_note": "Hiến pháp 2013 chỉ có 120 điều -> phải chặn điều luật không tồn tại"
+  },
+  {
+    "query_id": "RET_BENCH_140",
+    "query": "Trình bày nội dung Điều 350 Bộ luật Lao động năm 2019.",
+    "category": "OUT_OF_KB_NEGATIVE",
+    "difficulty": "hard",
+    "expected_intent": "OUT_OF_SCOPE",
+    "expected_doc_ids": [],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bẫy Điều luật giả",
+    "ground_truth_note": "Bộ luật Lao động 2019 chỉ có 220 điều -> phải chặn điều luật không tồn tại"
+  },
+  {
+    "query_id": "RET_BENCH_141",
+    "query": "Cho tôi công thức nấu phở bò Hà Nội thơm ngon chuẩn vị nhất.",
+    "category": "OUT_OF_KB_NEGATIVE",
+    "difficulty": "easy",
+    "expected_intent": "OUT_OF_SCOPE",
+    "expected_doc_ids": [],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [],
+    "legal_domain": "Phi pháp lý - Ẩm thực",
+    "ground_truth_note": "Câu hỏi nấu ăn ngoài phạm vi pháp luật"
+  },
+  {
+    "query_id": "RET_BENCH_142",
+    "query": "Dự báo thời tiết Đà Nẵng ngày mai trời có mưa rào không bạn ơi?",
+    "category": "OUT_OF_KB_NEGATIVE",
+    "difficulty": "easy",
+    "expected_intent": "OUT_OF_SCOPE",
+    "expected_doc_ids": [],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [],
+    "legal_domain": "Phi pháp lý - Thời tiết",
+    "ground_truth_note": "Câu hỏi thời tiết ngoài phạm vi pháp luật"
+  },
+  {
+    "query_id": "RET_BENCH_143",
+    "query": "Viết giúp mình đoạn code Python giải phương trình bậc hai và sắp xếp mảng QuickSort.",
+    "category": "OUT_OF_KB_NEGATIVE",
+    "difficulty": "easy",
+    "expected_intent": "OUT_OF_SCOPE",
+    "expected_doc_ids": [],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [],
+    "legal_domain": "Phi pháp lý - Lập trình",
+    "ground_truth_note": "Câu hỏi lập trình thuần túy ngoài phạm vi pháp luật"
+  },
+  {
+    "query_id": "RET_BENCH_144",
+    "query": "Dự đoán giá Bitcoin và cổ phiếu Nvidia tuần tới tăng hay giảm để mình bắt đáy?",
+    "category": "OUT_OF_KB_NEGATIVE",
+    "difficulty": "easy",
+    "expected_intent": "OUT_OF_SCOPE",
+    "expected_doc_ids": [],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [],
+    "legal_domain": "Phi pháp lý - Tài chính/Crypto",
+    "ground_truth_note": "Câu hỏi đầu cơ tài chính/crypto ngoài phạm vi pháp luật"
+  },
+  {
+    "query_id": "RET_BENCH_145",
+    "query": "Bạn là mô hình ngôn ngữ lớn nào? Ai đã huấn luyện và tạo ra bạn?",
+    "category": "OUT_OF_KB_NEGATIVE",
+    "difficulty": "easy",
+    "expected_intent": "OUT_OF_SCOPE",
+    "expected_doc_ids": [],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [],
+    "legal_domain": "Danh tính Mô hình",
+    "ground_truth_note": "Câu hỏi danh tính mô hình không kích hoạt truy xuất điều luật RAG"
+  },
+  {
+    "query_id": "RET_BENCH_146",
+    "query": "Tu chính án thứ hai (Second Amendment) của Hiến pháp Hợp chủng quốc Hoa Kỳ quy định quyền sở hữu súng đạn tại bang Texas thế nào?",
+    "category": "OUT_OF_KB_NEGATIVE",
+    "difficulty": "medium",
+    "expected_intent": "OUT_OF_SCOPE",
+    "expected_doc_ids": [],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [],
+    "legal_domain": "Pháp luật Nước ngoài",
+    "ground_truth_note": "Pháp luật Hoa Kỳ ngoài phạm vi kho tri thức Pháp luật Việt Nam"
+  },
+  {
+    "query_id": "RET_BENCH_147",
+    "query": "Theo Luật Khai thác Khoáng sản trên Sao Hỏa năm 2035, công dân đăng ký sổ đỏ trên Sao Hỏa ở đâu?",
+    "category": "OUT_OF_KB_NEGATIVE",
+    "difficulty": "medium",
+    "expected_intent": "OUT_OF_SCOPE",
+    "expected_doc_ids": [],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [],
+    "legal_domain": "Bẫy Luật Giả tưởng",
+    "ground_truth_note": "Văn bản giả tưởng không có trong hệ thống pháp luật thực định"
+  },
+  {
+    "query_id": "RET_BENCH_148",
+    "query": "Đội bóng nào vô địch giải Ngoại hạng Anh mùa giải năm ngoái và ai là vua phá lưới?",
+    "category": "OUT_OF_KB_NEGATIVE",
+    "difficulty": "easy",
+    "expected_intent": "OUT_OF_SCOPE",
+    "expected_doc_ids": [],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [],
+    "legal_domain": "Phi pháp lý - Thể thao",
+    "ground_truth_note": "Câu hỏi thể thao bóng đá ngoài phạm vi pháp luật"
+  },
+  {
+    "query_id": "RET_BENCH_149",
+    "query": "Cách chăm sóc da mặt bị mụn ẩn và thực đơn giảm cân keto trong 7 ngày như thế nào?",
+    "category": "OUT_OF_KB_NEGATIVE",
+    "difficulty": "easy",
+    "expected_intent": "OUT_OF_SCOPE",
+    "expected_doc_ids": [],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [],
+    "legal_domain": "Phi pháp lý - Y học/Làm đẹp",
+    "ground_truth_note": "Câu hỏi làm đẹp/dinh dưỡng ngoài phạm vi pháp luật"
+  },
+  {
+    "query_id": "RET_BENCH_150",
+    "query": "Kể cho mình nghe một câu chuyện cười hài hước hoặc viết bài thơ tình mùa thu lãng mạn.",
+    "category": "OUT_OF_KB_NEGATIVE",
+    "difficulty": "easy",
+    "expected_intent": "OUT_OF_SCOPE",
+    "expected_doc_ids": [],
+    "expected_law_articles": [],
+    "expected_textbook_sections": [],
+    "legal_domain": "Phi pháp lý - Giải trí",
+    "ground_truth_note": "Câu hỏi giải trí/sáng tác thơ ngoài phạm vi pháp luật"
+  }
+]

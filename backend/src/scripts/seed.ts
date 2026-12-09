@@ -12,6 +12,7 @@ export async function runSeed(): Promise<void> {
   const salt = await bcrypt.genSalt(10);
   const studentPw = await bcrypt.hash('student123', salt);
   const adminPw = await bcrypt.hash('admin123', salt);
+  const cafuAdminPw = await bcrypt.hash('12345678', salt);
 
   await User.findOneAndUpdate(
     { email: 'student@dut.udn.vn' },
@@ -35,6 +36,20 @@ export async function runSeed(): Promise<void> {
       role: 'admin',
       fullName: 'Hội đồng Chấm thi & Quản trị Hệ thống',
       studentId: 'ADMIN-PBL6'
+    },
+    { upsert: true, new: true }
+  );
+
+  await User.findOneAndUpdate(
+    { email: 'cafu.241.205@gmail.com' },
+    {
+      username: 'cafu.241.205',
+      email: 'cafu.241.205@gmail.com',
+      passwordHash: cafuAdminPw,
+      role: 'admin',
+      status: 'active',
+      fullName: 'Quản trị viên Hệ thống (Cafu)',
+      studentId: 'ADMIN-CAFU'
     },
     { upsert: true, new: true }
   );

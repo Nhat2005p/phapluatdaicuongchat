@@ -362,12 +362,23 @@ export class KnowledgeCrawlController {
         query.$or = [{ title: searchRegex }, { content: searchRegex }, { chunkId: searchRegex }];
       }
 
-      const chunks = await KnowledgeChunk.find(query).sort({ updatedAt: -1 }).limit(100);
-      const totalCount = await KnowledgeChunk.countDocuments();
+      const pageNum = Math.max(1, parseInt(String(req.query.page || '1'), 10) || 1);
+      const limitNum = Math.min(200, Math.max(1, parseInt(String(req.query.limit || '100'), 10) || 100));
+      const skip = (pageNum - 1) * limitNum;
+
+      const [filteredTotal, totalCount, chunks] = await Promise.all([
+        KnowledgeChunk.countDocuments(query),
+        KnowledgeChunk.countDocuments(),
+        KnowledgeChunk.find(query).sort({ updatedAt: -1 }).skip(skip).limit(limitNum)
+      ]);
 
       res.json({
         success: true,
         count: chunks.length,
+        total: filteredTotal,
+        page: pageNum,
+        limit: limitNum,
+        totalPages: Math.max(1, Math.ceil(filteredTotal / limitNum)),
         totalInVectorDb: totalCount,
         chunks
       });

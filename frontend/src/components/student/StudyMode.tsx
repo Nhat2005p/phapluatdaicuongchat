@@ -340,7 +340,7 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                 }
               }
             }
-          } catch {}
+          } catch { }
         }
       }
 
@@ -351,7 +351,7 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
         setMessages(loadedSessions[0].messages);
         try {
           localStorage.setItem(storageKey, JSON.stringify(loadedSessions));
-        } catch {}
+        } catch { }
       }
     } catch (e) {
       console.warn('Lỗi đọc chat sessions từ localStorage:', e);
@@ -421,7 +421,7 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
 
       try {
         localStorage.setItem(storageKey, JSON.stringify(merged));
-      } catch {}
+      } catch { }
 
       return merged;
     });
@@ -461,7 +461,7 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
     setSessions(updated);
     try {
       localStorage.setItem(storageKey, JSON.stringify(updated));
-    } catch {}
+    } catch { }
 
     if (activeSessionId === id) {
       if (updated.length > 0) {
@@ -481,11 +481,11 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
     setMessages([]);
     try {
       localStorage.removeItem(storageKey);
-    } catch {}
+    } catch { }
     try {
       await api.clearHistory();
       setHistory([]);
-    } catch {}
+    } catch { }
   };
 
   // Close dropdown on click outside or Escape
@@ -705,16 +705,16 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
               updatedList = prevSessions.map((s) =>
                 s.id === currentSessionId
                   ? {
-                      ...s,
-                      updatedAt: Date.now(),
-                      messages: finalMessages
-                    }
+                    ...s,
+                    updatedAt: Date.now(),
+                    messages: finalMessages
+                  }
                   : s
               );
             }
             try {
               localStorage.setItem(storageKey, JSON.stringify(updatedList));
-            } catch {}
+            } catch { }
             return updatedList;
           });
         };
@@ -888,7 +888,7 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
         }
         if (part.startsWith('`') && part.endsWith('`')) {
           return (
-            <code key={i} className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-xs font-mono text-indigo-700 dark:text-indigo-300 border border-slate-200 dark:border-slate-700">
+            <code key={i} className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-xs font-mono text-blue-700 dark:text-blue-300 border border-slate-200 dark:border-slate-700">
               {part.slice(1, -1)}
             </code>
           );
@@ -910,8 +910,8 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
     const VN_UPPER = 'A-ZÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴĐ';
     const VN_LOWER = 'a-zàáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ';
 
-    // Pre-clean any OCR shifted 'đ' and unwrap mid-sentence single line breaks
-    const cleanedText = rawText.replace(
+    // Pre-clean Unicode NFC (khử lỗi tách dấu tổ hợp KÊ´T, Điê`u) và OCR shifted 'đ'
+    const cleanedText = (rawText || '').normalize('NFC').replace(
       new RegExp(`([${VN_LOWER}${VN_UPPER}])([đĐ])\\s+([${VN_LOWER}]+)`, 'g'),
       '$1 $2$3'
     );
@@ -971,8 +971,8 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
         // 1. Standard Markdown H3
         if (trimmed.startsWith('### ')) {
           elements.push(
-            <h3 key={idx} className="font-display text-base font-bold text-indigo-600 dark:text-indigo-400 mt-5 mb-2 flex items-center gap-2">
-              <span className="w-1.5 h-4 bg-gradient-to-b from-indigo-600 to-blue-500 rounded-full inline-block shadow-2xs"></span>
+            <h3 key={idx} className="font-display text-base font-bold text-blue-600 dark:text-blue-400 mt-5 mb-2 flex items-center gap-2">
+              <span className="w-1.5 h-4 bg-gradient-to-b from-blue-600 to-blue-500 rounded-full inline-block shadow-2xs"></span>
               {renderFormattedInline(trimmed.replace('### ', ''))}
             </h3>
           );
@@ -983,7 +983,7 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
         if (trimmed.startsWith('## ')) {
           elements.push(
             <h2 key={idx} className="font-display text-lg font-bold text-[#111827] dark:text-white mt-6 mb-3 border-b border-black/[0.08] dark:border-white/10 pb-2 flex items-center gap-2">
-              <span className="w-2 h-4.5 bg-indigo-600 dark:bg-indigo-400 rounded-full inline-block shadow-2xs"></span>
+              <span className="w-2 h-4.5 bg-blue-600 dark:bg-blue-400 rounded-full inline-block shadow-2xs"></span>
               {renderFormattedInline(trimmed.replace('## ', ''))}
             </h2>
           );
@@ -998,7 +998,7 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
           elements.push(
             <div key={idx} className="pt-3.5 pb-1.5 border-b border-black/[0.08] dark:border-white/10 mt-5 first:mt-1 mb-2">
               <div className="flex items-center gap-2.5">
-                <span className="px-2.5 py-0.5 rounded-lg bg-slate-900 dark:bg-indigo-600 text-white font-bold text-xs font-mono tracking-wider shadow-xs shrink-0">
+                <span className="px-2.5 py-0.5 rounded-lg bg-slate-900 dark:bg-blue-600 text-white font-bold text-xs font-mono tracking-wider shadow-xs shrink-0">
                   MỤC {roman}
                 </span>
                 <h3 className="font-display font-bold text-[15.5px] sm:text-[16.5px] text-[#111827] dark:text-white tracking-tight uppercase">
@@ -1019,7 +1019,7 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
           const extraText = numSectionMatch[3];
           elements.push(
             <div key={idx} className="flex items-start gap-2.5 mt-4 mb-2">
-              <span className="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-bold text-xs flex items-center justify-center shrink-0 border border-indigo-200 dark:border-indigo-800 shadow-2xs font-mono mt-0.5">
+              <span className="w-6 h-6 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 font-bold text-xs flex items-center justify-center shrink-0 border border-blue-200 dark:border-blue-800 shadow-2xs font-mono mt-0.5">
                 {num}
               </span>
               <div className="flex-1 min-w-0">
@@ -1050,7 +1050,7 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
             const rest = content.substring(colonIdx + 1).trim();
             elements.push(
               <div key={idx} className="flex items-start gap-2.5 mt-3.5 mb-2">
-                <span className="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-bold text-xs flex items-center justify-center shrink-0 border border-indigo-200 dark:border-indigo-800 shadow-2xs font-mono mt-0.5">
+                <span className="w-6 h-6 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 font-bold text-xs flex items-center justify-center shrink-0 border border-blue-200 dark:border-blue-800 shadow-2xs font-mono mt-0.5">
                   {num}
                 </span>
                 <div className="flex-1 min-w-0 text-[15px] leading-[1.78] font-chat text-[#374151] dark:text-[#cbd5e1]">
@@ -1064,7 +1064,7 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
           } else if (content.length <= 85 && !/[.?!]$/.test(content)) {
             elements.push(
               <div key={idx} className="flex items-start gap-2.5 mt-4 mb-2">
-                <span className="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-bold text-xs flex items-center justify-center shrink-0 border border-indigo-200 dark:border-indigo-800 shadow-2xs font-mono mt-0.5">
+                <span className="w-6 h-6 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 font-bold text-xs flex items-center justify-center shrink-0 border border-blue-200 dark:border-blue-800 shadow-2xs font-mono mt-0.5">
                   {num}
                 </span>
                 <div className="flex-1 min-w-0">
@@ -1077,7 +1077,7 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
           } else {
             elements.push(
               <div key={idx} className="flex items-start gap-2.5 my-2.5">
-                <span className="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-bold text-xs flex items-center justify-center shrink-0 border border-indigo-200 dark:border-indigo-800 shadow-2xs font-mono mt-0.5">
+                <span className="w-6 h-6 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 font-bold text-xs flex items-center justify-center shrink-0 border border-blue-200 dark:border-blue-800 shadow-2xs font-mono mt-0.5">
                   {num}
                 </span>
                 <div className="flex-1 min-w-0 text-[15px] leading-[1.78] font-chat text-[#374151] dark:text-[#d1d5db]">
@@ -1106,7 +1106,7 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
             const rest = rawBullet.substring(colonIdx + 1).trim();
             elements.push(
               <div key={idx} className="flex items-start gap-2.5 my-2 pl-1 group">
-                <span className="w-2 h-2 rounded-full bg-indigo-600 dark:bg-indigo-400 shrink-0 mt-2.5 ring-4 ring-indigo-500/15 group-hover:scale-125 transition-transform duration-200"></span>
+                <span className="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400 shrink-0 mt-2.5 ring-4 ring-blue-500/15 group-hover:scale-125 transition-transform duration-200"></span>
                 <div className="flex-1 text-[15px] leading-[1.78] font-chat text-[#374151] dark:text-[#d1d5db]">
                   <strong className="font-semibold text-[#111827] dark:text-amber-200 mr-1.5">
                     {renderFormattedInline(label)}:
@@ -1118,7 +1118,7 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
           } else {
             elements.push(
               <div key={idx} className="flex items-start gap-2.5 my-2 pl-1 group">
-                <span className="w-2 h-2 rounded-full bg-indigo-600 dark:bg-indigo-400 shrink-0 mt-2.5 ring-4 ring-indigo-500/15 group-hover:scale-125 transition-transform duration-200"></span>
+                <span className="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400 shrink-0 mt-2.5 ring-4 ring-blue-500/15 group-hover:scale-125 transition-transform duration-200"></span>
                 <div className="flex-1 text-[15px] leading-[1.78] font-chat text-[#374151] dark:text-[#d1d5db]">
                   {renderFormattedInline(rawBullet)}
                 </div>
@@ -1139,7 +1139,7 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
             const rest = rawSubBullet.substring(colonIdx + 1).trim();
             elements.push(
               <div key={idx} className="flex items-start gap-2.5 my-1.5 pl-6 group">
-                <span className="w-1.5 h-1.5 rounded-full bg-indigo-500/70 shrink-0 mt-2.5"></span>
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-500/70 shrink-0 mt-2.5"></span>
                 <div className="flex-1 text-[14.5px] leading-[1.7] font-chat text-[#4b5563] dark:text-[#cbd5e1]">
                   <strong className="font-medium text-[#1f2937] dark:text-slate-200 mr-1.5">
                     {renderFormattedInline(label)}:
@@ -1151,7 +1151,7 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
           } else {
             elements.push(
               <div key={idx} className="flex items-start gap-2.5 my-1.5 pl-6 group">
-                <span className="w-1.5 h-1.5 rounded-full bg-indigo-500/70 shrink-0 mt-2.5"></span>
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-500/70 shrink-0 mt-2.5"></span>
                 <div className="flex-1 text-[14.5px] leading-[1.7] font-chat text-[#4b5563] dark:text-[#cbd5e1]">
                   {renderFormattedInline(rawSubBullet)}
                 </div>
@@ -1206,8 +1206,8 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
           </thead>
           <tbody className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
             {bodyRows.map((row, rIdx) => (
-              <tr 
-                key={rIdx} 
+              <tr
+                key={rIdx}
                 className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors odd:bg-white dark:odd:bg-[#121319] even:bg-[#faf8f5]/60 dark:even:bg-[#181818]/60"
               >
                 {row.map((cell, cIdx) => (
@@ -1254,12 +1254,12 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                 type="button"
                 onClick={() => setIsSidebarOpen((prev) => !prev)}
                 title={isSidebarOpen ? 'Thu gọn thanh bên' : 'Mở lịch sử đoạn chat'}
-                className="p-1.5 rounded-xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-white/5 text-[#72706b] hover:text-[#27251e] dark:hover:text-white hover:border-indigo-500/50 shadow-xs hover:shadow-sm transition-all flex items-center gap-1.5 text-xs font-medium cursor-pointer shrink-0"
+                className="p-1.5 rounded-xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-white/5 text-[#72706b] hover:text-[#27251e] dark:hover:text-white hover:border-blue-500/50 shadow-xs hover:shadow-sm transition-all flex items-center gap-1.5 text-xs font-medium cursor-pointer shrink-0"
               >
                 {isSidebarOpen ? (
-                  <PanelLeftClose className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                  <PanelLeftClose className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 ) : (
-                  <PanelLeft className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                  <PanelLeft className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 )}
                 {!isSidebarOpen && (
                   <span className="hidden sm:inline">Lịch sử ({sessions.length})</span>
@@ -1269,17 +1269,17 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
               <button
                 type="button"
                 onClick={handleNewChat}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl bg-white/80 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 border border-black/10 dark:border-white/10 hover:border-indigo-500/50 text-[#27251e] dark:text-[#f8fafc] shadow-xs hover:shadow-sm transition-all shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl bg-white/80 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 border border-black/10 dark:border-white/10 hover:border-blue-500/50 text-[#27251e] dark:text-[#f8fafc] shadow-xs hover:shadow-sm transition-all shrink-0 cursor-pointer"
               >
-                <SquarePen className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                <SquarePen className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                 <span className="hidden sm:inline">Đoạn chat mới</span>
               </button>
 
               <span className="text-xs text-black/20 dark:text-white/20 hidden md:inline">•</span>
-              
+
               {/* Active session title indicator */}
               <div className="hidden md:flex items-center gap-1.5 text-xs text-[#72706b] dark:text-[#94a3b8] font-medium truncate max-w-[280px]">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500  shrink-0"></span>
                 <span className="truncate">
                   {activeSessionId
                     ? sessions.find((s) => s.id === activeSessionId)?.title || 'Đoạn chat hiện tại'
@@ -1290,15 +1290,15 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
 
             <div className="flex items-center gap-3 shrink-0">
               {isAuthenticated && (
-                <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs">
+                <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 text-xs">
                   <span className="text-[#72706b] dark:text-[#94a3b8] hidden sm:inline">Hạn mức:</span>
                   {isUnlimited ? (
-                    <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                    <span className="font-semibold text-blue-600 dark:text-blue-400">
                       ∞ Không giới hạn
                     </span>
                   ) : (
                     <>
-                      <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                      <span className="font-semibold text-blue-600 dark:text-blue-400">
                         {remainingQuestions}
                       </span>
                       <span className="text-[#92918b] dark:text-[#64748b]">/{totalQuestions} câu</span>
@@ -1317,15 +1317,15 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
             {messages.length === 0 && (
               <div className="relative py-8 md:py-12 text-center space-y-8 animate-fadeIn overflow-hidden">
                 {/* Magic UI Ambient Background Glow Mesh */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-gradient-to-tr from-indigo-500/15 via-blue-500/10 to-transparent blur-3xl pointer-events-none animate-float-orb"></div>
-                <div className="absolute top-1/3 left-1/3 w-64 h-64 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none animate-float-orb-slow"></div>
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-gradient-to-tr from-blue-500/15 via-blue-500/10 to-transparent blur-3xl pointer-events-none "></div>
+                <div className="absolute top-1/3 left-1/3 w-64 h-64 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none "></div>
 
                 <div className="relative z-10 space-y-3">
-                  <div className="relative w-16 h-16 rounded-2xl bg-slate-900 dark:bg-indigo-600 text-white flex items-center justify-center mx-auto shadow-xl shadow-slate-900/20 dark:shadow-indigo-500/30 transition-all duration-300 hover:scale-110 hover:rotate-3 cursor-pointer group">
+                  <div className="relative w-16 h-16 rounded-2xl bg-slate-900 dark:bg-blue-600 text-white flex items-center justify-center mx-auto shadow-xl shadow-slate-900/20 dark:shadow-blue-500/30 transition-all duration-300 hover:scale-110 hover:rotate-3 cursor-pointer group">
                     <Scale className="w-8 h-8 transition-transform group-hover:scale-110" />
                     <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-indigo-600"></span>
+                      <span className=" absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-blue-600"></span>
                     </span>
                   </div>
                   <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#27251e] dark:text-white">
@@ -1346,26 +1346,26 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                         setActiveCategoryId(cat.id);
                         setIsDropdownOpen(true);
                       }}
-                      className="group relative p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:border-indigo-500/50 hover:bg-white dark:hover:bg-slate-900 backdrop-blur-sm transition-all duration-300 text-left shadow-xs hover:shadow-lg hover:shadow-indigo-500/10 hover:-translate-y-1 cursor-pointer flex flex-col justify-between overflow-hidden card-spotlight"
+                      className="group relative p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:border-blue-500/50 hover:bg-white dark:hover:bg-slate-900 backdrop-blur-sm transition-all duration-300 text-left shadow-xs hover:shadow-lg hover:shadow-blue-500/10 hover:-translate-y-1 cursor-pointer flex flex-col justify-between overflow-hidden card-spotlight"
                     >
-                      <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-bl from-indigo-500/10 via-blue-500/5 to-transparent rounded-bl-full pointer-events-none group-hover:from-indigo-500/20 transition-all duration-500"></div>
+                      <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-bl from-blue-500/10 via-blue-500/5 to-transparent rounded-bl-full pointer-events-none group-hover:from-blue-500/20 transition-all duration-500"></div>
                       <div>
                         <div className="flex items-center justify-between mb-2.5">
-                          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#faf8f5] to-[#f0ede6] dark:from-white/10 dark:to-white/5 border border-black/5 dark:border-white/10 text-[#27251e] dark:text-white flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600 transition-all duration-300 shadow-2xs group-hover:rotate-6">
+                          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#faf8f5] to-[#f0ede6] dark:from-white/10 dark:to-white/5 border border-black/5 dark:border-white/10 text-[#27251e] dark:text-white flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 transition-all duration-300 shadow-2xs group-hover:rotate-6">
                             {renderCategoryIcon(cat.iconName, 'w-4 h-4')}
                           </div>
-                          <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-600/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600 transition-all duration-300">
+                          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-600/10 text-blue-700 dark:text-blue-300 border border-blue-500/20 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 transition-all duration-300">
                             {cat.badge}
                           </span>
                         </div>
-                        <h4 className="text-xs font-semibold text-[#27251e] dark:text-white group-hover:text-indigo-600 dark:text-indigo-400 transition-colors">
+                        <h4 className="text-xs font-semibold text-[#27251e] dark:text-white group-hover:text-blue-600 dark:text-blue-400 transition-colors">
                           {cat.name}
                         </h4>
-                        <p className="text-[11px] text-[#72706b] dark:text-[#94a3b8] line-clamp-2 mt-1 leading-relaxed">
+                        <p className="text-xs text-[#72706b] dark:text-[#94a3b8] line-clamp-2 mt-1 leading-relaxed">
                           {cat.description}
                         </p>
                       </div>
-                      <div className="pt-2 mt-2 border-t border-black/[0.06] dark:border-white/[0.06] flex items-center justify-between text-[11px] text-[#92918b] dark:text-[#64748b] group-hover:text-indigo-600 dark:text-indigo-400">
+                      <div className="pt-2 mt-2 border-t border-black/[0.06] dark:border-white/[0.06] flex items-center justify-between text-xs text-[#92918b] dark:text-[#64748b] group-hover:text-blue-600 dark:text-blue-400">
                         <span>{cat.questions.length} câu hỏi mẫu</span>
                         <span className="font-semibold group-hover:translate-x-1 transition-transform flex items-center gap-0.5">
                           Chọn dạng →
@@ -1390,7 +1390,7 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                 ) : (
                   /* Assistant Bubble (Modern Glassmorphic Card & Verified Shield) */
                   <div className="flex gap-3 sm:gap-4 w-full animate-fadeIn">
-                    <div className="w-8 h-8 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-md shadow-indigo-500/20">
+                    <div className="w-8 h-8 rounded-xl bg-slate-900 dark:bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-md shadow-blue-500/20">
                       <Scale className="w-4 h-4" />
                     </div>
 
@@ -1400,7 +1400,7 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                         <div className="relative overflow-hidden p-3 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-transparent dark:from-emerald-500/15 dark:to-transparent border border-emerald-500/30 flex flex-wrap items-center justify-between gap-2 shadow-xs backdrop-blur-sm">
                           <div className="flex items-center gap-2 text-xs font-semibold text-emerald-800 dark:text-emerald-400">
                             <span className="relative flex h-2 w-2">
-                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                              <span className=" absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                             </span>
                             <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
@@ -1418,24 +1418,24 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                       <div className="font-chat text-[15px] sm:text-[15.5px] text-[#24272f] dark:text-[#f3f4f6] leading-[1.78] bg-white/98 dark:bg-[#181a22]/98 backdrop-blur-md p-6 sm:p-7 rounded-3xl border border-black/[0.06] dark:border-white/[0.08] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.25)] space-y-3.5 relative">
                         {formatMarkdown(msg.content)}
                         {typingMessageId === msg.id && (
-                          <span className="inline-block w-2 h-4.5 bg-indigo-600 dark:bg-indigo-400 rounded-xs animate-pulse ml-1 align-middle" />
+                          <span className="inline-block w-2 h-4.5 bg-blue-600 dark:bg-blue-400 rounded-xs  ml-1 align-middle" />
                         )}
                       </div>
 
                       {/* Mini Live Status Pill while Typing Animation is Active */}
                       {typingMessageId === msg.id && (
-                        <div className="flex items-center justify-between text-xs text-indigo-600 dark:text-indigo-400 px-3 py-1.5 bg-indigo-50/80 dark:bg-indigo-950/40 rounded-xl border border-indigo-200/60 dark:border-indigo-800/60 animate-fadeIn">
+                        <div className="flex items-center justify-between text-xs text-blue-600 dark:text-blue-400 px-3 py-1.5 bg-blue-50/80 dark:bg-blue-950/40 rounded-xl border border-blue-200/60 dark:border-blue-800/60 animate-fadeIn">
                           <span className="flex items-center gap-2 font-medium">
                             <span className="relative flex h-2 w-2">
-                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
-                              <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-600"></span>
+                              <span className=" absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                              <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-600"></span>
                             </span>
                             <span>Trợ lý AI đang gõ câu trả lời theo thời gian thực...</span>
                           </span>
                           <button
                             type="button"
                             onClick={() => handleSkipTyping(msg.id, msg.data?.response || msg.content)}
-                            className="text-[11px] font-bold underline hover:text-indigo-800 dark:hover:text-indigo-200 cursor-pointer transition-colors"
+                            className="text-xs font-bold underline hover:text-blue-800 dark:hover:text-blue-200 cursor-pointer transition-colors"
                           >
                             Hiện toàn bộ ngay ↵
                           </button>
@@ -1453,10 +1453,10 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                                 ...{ [msg.id]: !prev[msg.id] }
                               }))
                             }
-                            className="flex items-center justify-between w-full p-3 rounded-2xl bg-white/80 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 border border-black/[0.07] dark:border-white/[0.08] text-xs font-medium text-[#27251e] dark:text-[#e2e8f0] transition-all shadow-xs hover:border-indigo-500/40 cursor-pointer"
+                            className="flex items-center justify-between w-full p-3 rounded-2xl bg-white/80 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 border border-black/[0.07] dark:border-white/[0.08] text-xs font-medium text-[#27251e] dark:text-[#e2e8f0] transition-all shadow-xs hover:border-blue-500/40 cursor-pointer"
                           >
                             <span className="flex items-center gap-2">
-                              <BookMarked className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                              <BookMarked className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                               <span>
                                 Toàn văn {msg.data.retrievedArticles.length} Điều luật được trích dẫn (Bấm để xem chi tiết)
                               </span>
@@ -1473,11 +1473,11 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                               {msg.data.retrievedArticles.map((art, aIdx) => (
                                 <div key={aIdx} className="p-3.5 rounded-2xl bg-white/60 dark:bg-white/[0.03] border border-black/[0.07] dark:border-white/[0.08] text-xs space-y-1.5 shadow-xs">
                                   <div className="font-semibold text-[#27251e] dark:text-white flex items-center justify-between">
-                                    <span className="text-indigo-600 dark:text-indigo-400">{art.lawCode} — Điều {art.articleNumber}: {art.title}</span>
-                                    <span className="text-[10px] text-[#92918b] font-mono px-2 py-0.5 rounded-md bg-black/[0.04] dark:bg-white/[0.06]">{art.articleId}</span>
+                                    <span className="text-blue-600 dark:text-blue-400">{art.lawCode} — Điều {art.articleNumber}: {art.title}</span>
+                                    <span className="text-xs text-[#92918b] font-mono px-2 py-0.5 rounded-md bg-black/[0.04] dark:bg-white/[0.06]">{art.articleId}</span>
                                   </div>
                                   {art.contentRaw && (
-                                    <p className="text-[11px] text-[#72706b] dark:text-[#94a3b8] font-mono whitespace-pre-line bg-[#faf8f5] dark:bg-black/30 p-3 rounded-xl border border-black/[0.05] dark:border-white/[0.05] leading-relaxed">
+                                    <p className="text-xs text-[#72706b] dark:text-[#94a3b8] font-mono whitespace-pre-line bg-[#faf8f5] dark:bg-black/30 p-3 rounded-xl border border-black/[0.05] dark:border-white/[0.05] leading-relaxed">
                                       {art.contentRaw}
                                     </p>
                                   )}
@@ -1505,11 +1505,10 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                             }))
                           }
                           title="Đánh giá tốt"
-                          className={`p-1.5 rounded-lg border border-transparent transition-all cursor-pointer active:scale-95 ${
-                            feedbackMap[msg.id] === 'up'
-                              ? 'text-emerald-600 bg-emerald-500/10 border-emerald-500/30 shadow-xs'
-                              : 'hover:bg-white dark:hover:bg-white/10 hover:text-[#27251e] dark:hover:text-white hover:border-black/10 dark:hover:border-white/10'
-                          }`}
+                          className={`p-1.5 rounded-lg border border-transparent transition-all cursor-pointer active:scale-95 ${feedbackMap[msg.id] === 'up'
+                            ? 'text-emerald-600 bg-emerald-500/10 border-emerald-500/30 shadow-xs'
+                            : 'hover:bg-white dark:hover:bg-white/10 hover:text-[#27251e] dark:hover:text-white hover:border-black/10 dark:hover:border-white/10'
+                            }`}
                         >
                           <ThumbsUp className="w-4 h-4" />
                         </button>
@@ -1521,22 +1520,20 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                             }))
                           }
                           title="Chưa hài lòng"
-                          className={`p-1.5 rounded-lg border border-transparent transition-all cursor-pointer active:scale-95 ${
-                            feedbackMap[msg.id] === 'down'
-                              ? 'text-rose-600 bg-rose-500/10 border-rose-500/30 shadow-xs'
-                              : 'hover:bg-white dark:hover:bg-white/10 hover:text-[#27251e] dark:hover:text-white hover:border-black/10 dark:hover:border-white/10'
-                          }`}
+                          className={`p-1.5 rounded-lg border border-transparent transition-all cursor-pointer active:scale-95 ${feedbackMap[msg.id] === 'down'
+                            ? 'text-rose-600 bg-rose-500/10 border-rose-500/30 shadow-xs'
+                            : 'hover:bg-white dark:hover:bg-white/10 hover:text-[#27251e] dark:hover:text-white hover:border-black/10 dark:hover:border-white/10'
+                            }`}
                         >
                           <ThumbsDown className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => handleSpeak(msg.id, msg.content)}
                           title="Đọc phát âm"
-                          className={`p-1.5 rounded-lg border border-transparent transition-all cursor-pointer active:scale-95 ${
-                            speakingId === msg.id
-                              ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-600/15 border-indigo-500/30 animate-pulse'
-                              : 'hover:bg-white dark:hover:bg-white/10 hover:text-[#27251e] dark:hover:text-white hover:border-black/10 dark:hover:border-white/10'
-                          }`}
+                          className={`p-1.5 rounded-lg border border-transparent transition-all cursor-pointer active:scale-95 ${speakingId === msg.id
+                            ? 'text-blue-600 dark:text-blue-400 bg-blue-600/15 border-blue-500/30 animate-pulse'
+                            : 'hover:bg-white dark:hover:bg-white/10 hover:text-[#27251e] dark:hover:text-white hover:border-black/10 dark:hover:border-white/10'
+                            }`}
                         >
                           {speakingId === msg.id ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
                         </button>
@@ -1564,23 +1561,23 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
             {/* Typing / Thinking Indicator - Modern Magic Pulse */}
             {isLoading && (
               <div className="flex gap-3 sm:gap-4 w-full animate-fadeIn">
-                <div className="w-8 h-8 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/20 animate-pulse">
+                <div className="w-8 h-8 rounded-xl bg-slate-900 dark:bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-500/20 ">
                   <Scale className="w-4 h-4" />
                 </div>
                 <div className="flex-1 space-y-2 py-1 bg-white/70 dark:bg-white/[0.03] p-4 rounded-2xl border border-black/[0.06] dark:border-white/10 backdrop-blur-md shadow-xs">
                   <div className="flex items-center justify-between text-xs text-[#72706b] dark:text-[#94a3b8] font-medium">
                     <div className="flex items-center gap-2">
-                      <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 animate-spin" />
+                      <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 animate-spin" />
                       <span className="font-semibold text-slate-800 dark:text-slate-200">AI đang phân tích & đối soát cơ sở dữ liệu pháp luật...</span>
                     </div>
-                    <span className="text-[11px] font-mono text-indigo-500 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded-full border border-indigo-200/50 dark:border-indigo-800/50">
+                    <span className="text-xs font-mono text-blue-500 bg-blue-50 dark:bg-blue-950/40 px-2 py-0.5 rounded-full border border-blue-200/50 dark:border-blue-800/50">
                       Local RAG &bull; Barem BGD&ĐT
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 py-1">
-                    <span className="w-2 h-2 rounded-full bg-indigo-600 animate-bounce"></span>
-                    <span className="w-2 h-2 rounded-full bg-indigo-600 animate-bounce [animation-delay:0.2s]"></span>
-                    <span className="w-2 h-2 rounded-full bg-indigo-600 animate-bounce [animation-delay:0.4s]"></span>
+                    <span className="w-2 h-2 rounded-full bg-blue-600 animate-bounce"></span>
+                    <span className="w-2 h-2 rounded-full bg-blue-600 animate-bounce [animation-delay:0.2s]"></span>
+                    <span className="w-2 h-2 rounded-full bg-blue-600 animate-bounce [animation-delay:0.4s]"></span>
                     <span className="text-xs text-slate-500 dark:text-slate-400 italic ml-2">
                       Đang truy xuất Điều luật & Cấu trúc Barem tương thích...
                     </span>
@@ -1607,11 +1604,11 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
             {/* Unauthenticated Alert inside input */}
             {!isAuthenticated && (
               <div className="p-3 rounded-2xl bg-white/80 dark:bg-[#181922]/90 backdrop-blur-md border border-black/[0.08] dark:border-white/[0.08] text-center text-xs text-[#72706b] dark:text-[#94a3b8] flex items-center justify-center gap-2 shadow-xs">
-                <Lock className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                <Lock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                 <span>Vui lòng đăng nhập để gửi câu hỏi và nhận bài giải chi tiết.</span>
                 <button
                   onClick={() => onOpenAuth?.('login')}
-                  className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer ml-1"
+                  className="font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer ml-1"
                 >
                   Đăng nhập ngay
                 </button>
@@ -1619,7 +1616,7 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
             )}
 
             {/* 21st.dev Style Floating Island Input Container */}
-            <div className="relative rounded-2xl sm:rounded-3xl border border-black/[0.1] dark:border-white/[0.12] bg-white/95 dark:bg-[#181922]/95 backdrop-blur-2xl p-2 pl-3 sm:pl-3.5 pr-2 flex items-end gap-2 shadow-[0_12px_40px_rgba(0,0,0,0.08)] dark:shadow-[0_16px_48px_rgba(0,0,0,0.4)] focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/15 focus-within:shadow-[0_16px_48px_rgba(99,102,241,0.15)] transition-all duration-300">
+            <div className="relative rounded-2xl sm:rounded-3xl border border-black/[0.1] dark:border-white/[0.12] bg-white/95 dark:bg-[#181922]/95 backdrop-blur-2xl p-2 pl-3 sm:pl-3.5 pr-2 flex items-end gap-2 shadow-[0_12px_40px_rgba(0,0,0,0.08)] dark:shadow-[0_16px_48px_rgba(0,0,0,0.4)] focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/15 focus-within:shadow-[0_16px_48px_rgba(99,102,241,0.15)] transition-all duration-300">
               {/* Quick Prompts Menu (+) */}
               <button
                 type="button"
@@ -1640,19 +1637,18 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                     }
                     setIsDropdownOpen((prev) => !prev);
                   }}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer select-none border active:scale-95 ${
-                    isDropdownOpen
-                      ? 'bg-[#27251e] text-[#faf8f5] border-[#27251e] shadow-md dark:bg-white dark:text-[#121319]'
-                      : selectedCategoryId
-                      ? 'bg-slate-900 dark:bg-indigo-600 text-white border-transparent shadow-sm shadow-indigo-500/25'
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer select-none border active:scale-95 ${isDropdownOpen
+                    ? 'bg-[#27251e] text-[#faf8f5] border-[#27251e] shadow-md dark:bg-white dark:text-[#121319]'
+                    : selectedCategoryId
+                      ? 'bg-slate-900 dark:bg-blue-600 text-white border-transparent shadow-sm shadow-blue-500/25'
                       : 'bg-black/[0.04] dark:bg-white/[0.06] text-[#27251e] dark:text-white border-transparent hover:bg-black/[0.08] dark:hover:bg-white/10'
-                  }`}
+                    }`}
                   title={selectedCategory ? `Đang chọn: ${selectedCategory.name} (Bắt buộc trả lời theo dạng này)` : 'Phần chung: Tự động trả lời mọi dạng bài'}
                 >
                   {selectedCategory ? (
                     renderCategoryIcon(selectedCategory.iconName, 'w-3.5 h-3.5')
                   ) : (
-                    <Scale className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                    <Scale className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                   )}
                   <span className="max-w-[85px] sm:max-w-[130px] truncate">
                     {selectedCategory ? selectedCategory.shortName : 'Phần chung'}
@@ -1671,25 +1667,25 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                     style={{ filter: 'drop-shadow(0 20px 45px rgba(0, 0, 0, 0.12))' }}
                   >
                     {/* Glowing Magic UI Rotating Border Beam */}
-                    <div className="relative rounded-[28px] p-[1.5px] magic-border-beam overflow-hidden shadow-2xl">
+                    <div className="relative rounded-[28px] p-[1.5px]  overflow-hidden shadow-2xl">
                       {/* Inner Glassmorphism Modal Body - Clean Synchronized White Theme */}
                       <div className="relative bg-white/98 dark:bg-[#121319]/96 backdrop-blur-2xl text-[#1e2029] dark:text-[#faf8f5] rounded-[27px] overflow-hidden flex flex-col max-h-[min(510px,calc(100vh-140px))] border border-black/[0.07] dark:border-white/10 shadow-lg">
                         {/* Ambient Glow Orbs inside Modal */}
-                        <div className="absolute -top-16 -left-16 w-48 h-48 rounded-full bg-indigo-600/10 dark:bg-indigo-600/25 blur-3xl pointer-events-none animate-float-orb"></div>
-                        <div className="absolute -bottom-16 -right-16 w-48 h-48 rounded-full bg-blue-500/10 dark:bg-blue-500/20 blur-3xl pointer-events-none animate-float-orb-slow"></div>
+                        <div className="absolute -top-16 -left-16 w-48 h-48 rounded-full bg-blue-600/10 dark:bg-blue-600/25 blur-3xl pointer-events-none "></div>
+                        <div className="absolute -bottom-16 -right-16 w-48 h-48 rounded-full bg-blue-500/10 dark:bg-blue-500/20 blur-3xl pointer-events-none "></div>
 
                         {/* Header: Title, Live Status Badge, Selected Pill & Close */}
                         <div className="relative z-10 px-4 py-3 border-b border-black/[0.06] dark:border-white/10 bg-[#faf8f5]/90 dark:bg-white/[0.03] flex items-center justify-between text-xs shrink-0">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-6 h-6 rounded-lg bg-slate-900 dark:bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 animate-pulse">
+                            <div className="w-6 h-6 rounded-lg bg-slate-900 dark:bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20 ">
                               <Scale className="w-3.5 h-3.5" />
                             </div>
                             <div className="flex items-center gap-2">
                               <span className="text-xs font-bold tracking-wide text-[#1e2029] dark:text-white">
                                 Barem & Dạng Đề Thi
                               </span>
-                              <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 flex items-center gap-1.5 shadow-2xs">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+                              <span className="text-xs px-2 py-0.5 rounded-full font-medium bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 flex items-center gap-1.5 shadow-2xs">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 "></span>
                                 Bộ GD&ĐT
                               </span>
                             </div>
@@ -1697,12 +1693,12 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
 
                           <div className="flex items-center gap-2">
                             {selectedCategoryId && (
-                              <div className="flex items-center gap-1.5 bg-indigo-600/10 dark:bg-indigo-600/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 px-2.5 py-0.5 rounded-full text-[11px] font-medium shadow-xs">
+                              <div className="flex items-center gap-1.5 bg-blue-600/10 dark:bg-blue-600/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 px-2.5 py-0.5 rounded-full text-xs font-medium shadow-xs">
                                 <span>Đang chọn: <strong>{selectedCategory?.shortName}</strong></span>
                                 <button
                                   type="button"
                                   onClick={() => setSelectedCategoryId(null)}
-                                  className="text-[11px] text-indigo-700 dark:text-indigo-300 hover:text-indigo-900 dark:hover:text-white transition-colors cursor-pointer ml-0.5"
+                                  className="text-xs text-blue-700 dark:text-blue-300 hover:text-blue-900 dark:hover:text-white transition-colors cursor-pointer ml-0.5"
                                   title="Bỏ chọn dạng này"
                                 >
                                   ✕
@@ -1724,9 +1720,9 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                         <div className="relative z-10 grid grid-cols-1 sm:grid-cols-12 flex-1 min-h-0 overflow-hidden">
                           {/* Left Column: 5 Main Categories (Clean Synchronized Light Tabs) */}
                           <div className="sm:col-span-5 p-2.5 space-y-1.5 bg-[#f7f5f1] dark:bg-black/30 border-b sm:border-b-0 sm:border-r border-black/[0.06] dark:border-white/10 overflow-y-auto">
-                            <div className="px-2 py-1 text-[10px] font-semibold text-[#72706b] dark:text-[#94a3b8] uppercase tracking-wider flex items-center justify-between">
+                            <div className="px-2 py-1 text-xs font-semibold text-[#72706b] dark:text-[#94a3b8] uppercase tracking-wider flex items-center justify-between">
                               <span>Danh mục dạng bài</span>
-                              <span className="text-[10px] font-mono text-[#9ca3af]">5 dạng + Phần chung</span>
+                              <span className="text-xs font-mono text-[#9ca3af]">5 dạng + Phần chung</span>
                             </div>
 
                             {/* Nút 0: Phần chung (Tự động nhận diện mọi dạng đề) */}
@@ -1736,19 +1732,17 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                                 setSelectedCategoryId(null);
                                 setIsDropdownOpen(false);
                               }}
-                              className={`relative overflow-hidden w-full text-left px-3 py-2.5 rounded-2xl flex items-center justify-between transition-all duration-300 cursor-pointer group ${
-                                selectedCategoryId === null
-                                  ? 'bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 text-white font-semibold shadow-md shadow-emerald-500/30 ring-1 ring-emerald-300/50'
-                                  : 'text-[#4b5563] dark:text-[#cbd5e1] hover:bg-white dark:hover:bg-white/[0.07] hover:text-[#111827] dark:hover:text-white hover:shadow-2xs hover:translate-x-1'
-                              }`}
+                              className={`relative overflow-hidden w-full text-left px-3 py-2.5 rounded-2xl flex items-center justify-between transition-all duration-300 cursor-pointer group ${selectedCategoryId === null
+                                ? 'bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 text-white font-semibold shadow-md shadow-emerald-500/30 ring-1 ring-emerald-300/50'
+                                : 'text-[#4b5563] dark:text-[#cbd5e1] hover:bg-white dark:hover:bg-white/[0.07] hover:text-[#111827] dark:hover:text-white hover:shadow-2xs hover:translate-x-1'
+                                }`}
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
                                 <div
-                                  className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-110 duration-200 ${
-                                    selectedCategoryId === null
-                                      ? 'bg-white/25 text-white shadow-xs'
-                                      : 'bg-white dark:bg-white/5 text-emerald-600 border border-black/[0.06] dark:border-white/10 shadow-2xs'
-                                  }`}
+                                  className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-110 duration-200 ${selectedCategoryId === null
+                                    ? 'bg-white/25 text-white shadow-xs'
+                                    : 'bg-white dark:bg-white/5 text-emerald-600 border border-black/[0.06] dark:border-white/10 shadow-2xs'
+                                    }`}
                                 >
                                   <Scale className="w-3.5 h-3.5" />
                                 </div>
@@ -1756,17 +1750,16 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                                   <div className="text-xs font-semibold truncate flex items-center gap-1.5">
                                     <span>0. Phần chung (Tự do)</span>
                                     {selectedCategoryId === null && (
-                                      <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0 animate-ping"></span>
+                                      <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0 "></span>
                                     )}
                                   </div>
-                                  <div className={`text-[10px] truncate ${selectedCategoryId === null ? 'text-white/90' : 'text-[#72706b] dark:text-[#94a3b8]'}`}>
+                                  <div className={`text-xs truncate ${selectedCategoryId === null ? 'text-white/90' : 'text-[#72706b] dark:text-[#94a3b8]'}`}>
                                     Trả lời linh hoạt mọi dạng đề
                                   </div>
                                 </div>
                               </div>
-                              <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
-                                selectedCategoryId === null ? 'bg-white/20 text-white' : 'bg-black/5 dark:bg-white/10 text-[#6b7280] dark:text-[#94a3b8]'
-                              }`}>
+                              <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${selectedCategoryId === null ? 'bg-white/20 text-white' : 'bg-black/5 dark:bg-white/10 text-[#6b7280] dark:text-[#94a3b8]'
+                                }`}>
                                 Đa năng
                               </span>
                             </button>
@@ -1780,24 +1773,22 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                                   onClick={() => {
                                     setActiveCategoryId(cat.id);
                                   }}
-                                  className={`relative overflow-hidden w-full text-left px-3 py-2.5 rounded-2xl flex items-center justify-between transition-all duration-300 cursor-pointer group ${
-                                    isActive
-                                      ? 'bg-slate-900 dark:bg-indigo-600 text-white font-semibold shadow-md shadow-indigo-500/25'
-                                      : 'text-[#4b5563] dark:text-[#cbd5e1] hover:bg-white dark:hover:bg-white/[0.07] hover:text-[#111827] dark:hover:text-white hover:shadow-2xs hover:translate-x-1'
-                                  } ${isSelected && !isActive ? 'border-l-3 border-indigo-600' : ''}`}
+                                  className={`relative overflow-hidden w-full text-left px-3 py-2.5 rounded-2xl flex items-center justify-between transition-all duration-300 cursor-pointer group ${isActive
+                                    ? 'bg-slate-900 dark:bg-blue-600 text-white font-semibold shadow-md shadow-blue-500/25'
+                                    : 'text-[#4b5563] dark:text-[#cbd5e1] hover:bg-white dark:hover:bg-white/[0.07] hover:text-[#111827] dark:hover:text-white hover:shadow-2xs hover:translate-x-1'
+                                    } ${isSelected && !isActive ? 'border-l-3 border-blue-600' : ''}`}
                                 >
                                   {isActive && (
                                     <span className="absolute inset-0 -translate-x-full animate-shimmer-sweep pointer-events-none"></span>
                                   )}
                                   <div className="flex items-center gap-2.5 min-w-0">
                                     <div
-                                      className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-110 duration-200 ${
-                                        isActive
-                                          ? 'bg-white/25 text-white shadow-xs'
-                                          : isSelected
-                                          ? 'bg-indigo-600/15 text-[#d97706] border border-indigo-500/40'
+                                      className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-110 duration-200 ${isActive
+                                        ? 'bg-white/25 text-white shadow-xs'
+                                        : isSelected
+                                          ? 'bg-blue-600/15 text-[#d97706] border border-blue-500/40'
                                           : 'bg-white dark:bg-white/5 text-[#6b7280] dark:text-[#94a3b8] border border-black/[0.06] dark:border-white/10 shadow-2xs'
-                                      }`}
+                                        }`}
                                     >
                                       {renderCategoryIcon(cat.iconName, 'w-3.5 h-3.5')}
                                     </div>
@@ -1805,18 +1796,17 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                                       <div className="text-xs font-semibold truncate flex items-center gap-1.5">
                                         <span>{idx + 1}. {cat.shortName}</span>
                                         {isSelected && (
-                                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 animate-ping"></span>
+                                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 "></span>
                                         )}
                                       </div>
-                                      <div className={`text-[10px] truncate ${isActive ? 'text-white/90 font-normal' : 'text-[#72706b] dark:text-[#94a3b8]'}`}>
+                                      <div className={`text-xs truncate ${isActive ? 'text-white/90 font-normal' : 'text-[#72706b] dark:text-[#94a3b8]'}`}>
                                         {cat.badge} • {cat.questions.length} câu
                                       </div>
                                     </div>
                                   </div>
                                   <ChevronRight
-                                    className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
-                                      isActive ? 'text-white translate-x-0.5' : 'text-[#9ca3af] group-hover:text-[#111827] dark:group-hover:text-white group-hover:translate-x-1'
-                                    }`}
+                                    className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${isActive ? 'text-white translate-x-0.5' : 'text-[#9ca3af] group-hover:text-[#111827] dark:group-hover:text-white group-hover:translate-x-1'
+                                      }`}
                                   />
                                 </button>
                               );
@@ -1830,10 +1820,10 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                               <div className="flex items-center justify-between pb-2.5 border-b border-black/[0.06] dark:border-white/10">
                                 <div className="min-w-0 pr-2">
                                   <div className="text-xs font-bold text-[#111827] dark:text-white flex items-center gap-1.5">
-                                    <span className="text-indigo-600 dark:text-indigo-400">{renderCategoryIcon(activeCategory.iconName, 'w-3.5 h-3.5')}</span>
+                                    <span className="text-blue-600 dark:text-blue-400">{renderCategoryIcon(activeCategory.iconName, 'w-3.5 h-3.5')}</span>
                                     <span className="truncate">{activeCategory.name}</span>
                                   </div>
-                                  <div className="text-[11px] text-[#6b7280] dark:text-[#94a3b8] mt-0.5 line-clamp-1 leading-relaxed">
+                                  <div className="text-xs text-[#6b7280] dark:text-[#94a3b8] mt-0.5 line-clamp-1 leading-relaxed">
                                     {activeCategory.description}
                                   </div>
                                 </div>
@@ -1843,7 +1833,7 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                                     setSelectedCategoryId(activeCategory.id);
                                     setIsDropdownOpen(false);
                                   }}
-                                  className="relative group overflow-hidden px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm transition-all cursor-pointer active:scale-95 flex items-center gap-1.5 shrink-0"
+                                  className="relative group overflow-hidden px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition-all cursor-pointer active:scale-95 flex items-center gap-1.5 shrink-0"
                                 >
                                   <span>Chọn dạng này</span>
                                   <Check className="w-3.5 h-3.5 transition-transform group-hover:scale-110" />
@@ -1855,28 +1845,28 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                               <button
                                 type="button"
                                 onClick={() => handleSelectQuestionOrTemplate(activeCategory.template, activeCategory.id)}
-                                className="relative overflow-hidden w-full text-left p-3.5 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-800/60 hover:border-indigo-500 hover:shadow-md hover:shadow-indigo-500/10 transition-all duration-300 cursor-pointer group card-spotlight"
+                                className="relative overflow-hidden w-full text-left p-3.5 rounded-2xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800/60 hover:border-blue-500 hover:shadow-md hover:shadow-blue-500/10 transition-all duration-300 cursor-pointer group card-spotlight"
                               >
                                 <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-1000 pointer-events-none"></span>
                                 <div className="flex items-center justify-between text-xs font-bold text-[#1e2029] dark:text-[#faf8f5]">
                                   <span className="flex items-center gap-1.5">
-                                    <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 group-hover:rotate-45 transition-transform duration-300" />
+                                    <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 group-hover:rotate-45 transition-transform duration-300" />
                                     <span>Khung sườn chuẩn Barem GD&ĐT</span>
                                   </span>
-                                  <span className="text-[10px] text-indigo-700 dark:text-indigo-300 bg-indigo-600/15 dark:bg-indigo-600/20 px-2 py-0.5 rounded-full border border-indigo-500/30 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-200">
+                                  <span className="text-xs text-blue-700 dark:text-blue-300 bg-blue-600/15 dark:bg-blue-600/20 px-2 py-0.5 rounded-full border border-blue-500/30 group-hover:bg-blue-600 group-hover:text-white transition-all duration-200">
                                     Điền mẫu ↵
                                   </span>
                                 </div>
-                                <p className="text-[11px] text-[#4b5563] dark:text-[#cbd5e1] mt-1.5 line-clamp-2 font-mono italic leading-relaxed group-hover:text-[#111827] dark:group-hover:text-white transition-colors">
+                                <p className="text-xs text-[#4b5563] dark:text-[#cbd5e1] mt-1.5 line-clamp-2 font-mono italic leading-relaxed group-hover:text-[#111827] dark:group-hover:text-white transition-colors">
                                   {activeCategory.template}
                                 </p>
                               </button>
 
                               {/* Exam Sample Questions (Clean White Cards) */}
                               <div>
-                                <div className="text-[10px] font-semibold text-[#72706b] dark:text-[#94a3b8] uppercase tracking-wider mb-2 flex items-center justify-between">
+                                <div className="text-xs font-semibold text-[#72706b] dark:text-[#94a3b8] uppercase tracking-wider mb-2 flex items-center justify-between">
                                   <span>Đề thi & Câu hỏi mẫu ({activeCategory.questions.length})</span>
-                                  <span className="text-[10px] font-normal text-[#9ca3af]">Nhấp để điền nhanh</span>
+                                  <span className="text-xs font-normal text-[#9ca3af]">Nhấp để điền nhanh</span>
                                 </div>
                                 <div className="max-h-[175px] overflow-y-auto space-y-1.5 pr-1">
                                   {activeCategory.questions.map((q) => (
@@ -1884,19 +1874,19 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                                       key={q.id}
                                       type="button"
                                       onClick={() => handleSelectQuestionOrTemplate(q.prompt, activeCategory.id)}
-                                      className="relative w-full text-left p-2.5 rounded-xl bg-[#faf8f5] hover:bg-white dark:bg-white/[0.03] dark:hover:bg-white/[0.08] border border-black/[0.06] hover:border-indigo-500/50 dark:border-white/5 dark:hover:border-indigo-500/40 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 cursor-pointer group card-spotlight"
+                                      className="relative w-full text-left p-2.5 rounded-xl bg-[#faf8f5] hover:bg-white dark:bg-white/[0.03] dark:hover:bg-white/[0.08] border border-black/[0.06] hover:border-blue-500/50 dark:border-white/5 dark:hover:border-blue-500/40 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 cursor-pointer group card-spotlight"
                                     >
                                       <div className="flex items-center justify-between text-xs text-[#111827] dark:text-[#faf8f5]">
-                                        <span className="font-semibold line-clamp-1 flex-1 pr-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                                        <span className="font-semibold line-clamp-1 flex-1 pr-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                                           {q.title}
                                         </span>
                                         {q.tag && (
-                                          <span className="text-[10px] px-2 py-0.5 rounded-md bg-white dark:bg-white/5 text-[#6b7280] dark:text-[#94a3b8] group-hover:text-[#d97706] dark:group-hover:text-white group-hover:bg-indigo-600/10 font-mono shrink-0 border border-black/[0.08] dark:border-white/10 transition-colors">
+                                          <span className="text-xs px-2 py-0.5 rounded-md bg-white dark:bg-white/5 text-[#6b7280] dark:text-[#94a3b8] group-hover:text-[#d97706] dark:group-hover:text-white group-hover:bg-blue-600/10 font-mono shrink-0 border border-black/[0.08] dark:border-white/10 transition-colors">
                                             {q.tag}
                                           </span>
                                         )}
                                       </div>
-                                      <p className="text-[11px] text-[#6b7280] dark:text-[#94a3b8] group-hover:text-[#374151] dark:group-hover:text-[#cbd5e1] mt-0.5 line-clamp-2 leading-relaxed transition-colors">
+                                      <p className="text-xs text-[#6b7280] dark:text-[#94a3b8] group-hover:text-[#374151] dark:group-hover:text-[#cbd5e1] mt-0.5 line-clamp-2 leading-relaxed transition-colors">
                                         {q.prompt}
                                       </p>
                                     </button>
@@ -1906,11 +1896,11 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                             </div>
 
                             {/* Footer Tip */}
-                            <div className="pt-2.5 border-t border-black/[0.06] dark:border-white/10 text-[10px] text-[#72706b] dark:text-[#94a3b8] flex items-center justify-between select-none">
+                            <div className="pt-2.5 border-t border-black/[0.06] dark:border-white/10 text-xs text-[#72706b] dark:text-[#94a3b8] flex items-center justify-between select-none">
                               <span className="flex items-center gap-1.5">
                                 <span>💡 Bấm vào câu hỏi để tự động điền vào ô chat</span>
                               </span>
-                              <span className="font-mono text-indigo-700 dark:text-indigo-300 bg-indigo-600/10 px-1.5 py-0.5 rounded border border-indigo-500/25 font-semibold">
+                              <span className="font-mono text-blue-700 dark:text-blue-300 bg-blue-600/10 px-1.5 py-0.5 rounded border border-blue-500/25 font-semibold">
                                 Enter để gửi
                               </span>
                             </div>
@@ -1945,11 +1935,10 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                   type="button"
                   onClick={toggleSpeechRecognition}
                   title={isListening ? 'Đang lắng nghe giọng nói...' : 'Nhập bằng giọng nói'}
-                  className={`p-2 rounded-xl transition-all cursor-pointer active:scale-95 flex items-center justify-center ${
-                    isListening
-                      ? 'text-rose-600 bg-rose-500/15 ring-2 ring-rose-500/30'
-                      : 'text-[#92918b] hover:text-[#27251e] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
-                  }`}
+                  className={`p-2 rounded-xl transition-all cursor-pointer active:scale-95 flex items-center justify-center ${isListening
+                    ? 'text-rose-600 bg-rose-500/15 ring-2 ring-rose-500/30'
+                    : 'text-[#92918b] hover:text-[#27251e] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
+                    }`}
                 >
                   {isListening ? (
                     <div className="flex items-center gap-0.5 h-4 px-0.5">
@@ -1978,7 +1967,7 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
                     type="button"
                     onClick={() => handleSend()}
                     disabled={!query.trim() || !isAuthenticated}
-                    className="relative overflow-hidden w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white flex items-center justify-center transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-indigo-500/25 active:scale-95 disabled:opacity-20 disabled:cursor-not-allowed disabled:hover:scale-100 shadow-sm cursor-pointer group"
+                    className="relative overflow-hidden w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white flex items-center justify-center transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-blue-500/25 active:scale-95 disabled:opacity-20 disabled:cursor-not-allowed disabled:hover:scale-100 shadow-sm cursor-pointer group"
                   >
                     <ArrowUp className="w-5 h-5 transition-transform group-hover:-translate-y-0.5 group-hover:scale-110" />
                     <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 pointer-events-none"></span>
@@ -1988,12 +1977,12 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
             </div>
 
             {/* Disclaimer Footer */}
-            <div className="text-center text-[11px] text-[#92918b] dark:text-[#64748b] tracking-wide select-none">
+            <div className="text-center text-xs text-[#92918b] dark:text-[#64748b] tracking-wide select-none">
               Chatbot có thể mắc lỗi. Hãy kiểm tra các quy định điều luật quan trọng trong giáo trình Bộ GD&ĐT.
             </div>
           </div>
         </div>
-    </div>
+      </div>
 
       {/* History Drawer */}
       <HistoryDrawer

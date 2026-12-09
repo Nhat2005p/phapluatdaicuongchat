@@ -1,10 +1,129 @@
 import { Request, Response } from 'express';
+import fs from 'fs';
+import path from 'path';
 import { User } from '../models/User.js';
 import { QueryHistory } from '../models/QueryHistory.js';
 import { LawArticle } from '../models/LawArticle.js';
 import { TextbookPrinciple } from '../models/TextbookPrinciple.js';
 import { PersistenceService } from '../services/persistenceService.js';
 import { QuotaService } from '../services/quotaService.js';
+import { RetrievalEvaluationService } from '../services/retrievalEvaluationService.js';
+
+const PROJECT_ROOT = fs.existsSync(path.join(process.cwd(), 'data'))
+  ? process.cwd()
+  : path.resolve(process.cwd(), '..');
+
+interface DatasetCacheBundle {
+  mtimeMs: number;
+  samples: any[];
+  byId: Map<string, any>;
+  splits: Record<string, number>;
+  intents: Array<{ code: string; count: number }>;
+  taxonomies: Array<{ group: string; count: number }>;
+  taskTypes: Array<{ type: string; count: number }>;
+  canonicalCount: number;
+}
+
+let datasetCache: DatasetCacheBundle | null = null;
+let llmFinetuneCache: DatasetCacheBundle | null = null;
+
+function buildDatasetBundleFromPath(filePath: string, prevCache: DatasetCacheBundle | null): DatasetCacheBundle {
+  if (!fs.existsSync(filePath)) {
+    return {
+      mtimeMs: 0,
+      samples: [],
+      byId: new Map(),
+      splits: { train: 0, validation: 0, test: 0 },
+      intents: [],
+      taxonomies: [],
+      taskTypes: [],
+      canonicalCount: 0
+    };
+  }
+
+  const stat = fs.statSync(filePath);
+  if (prevCache && prevCache.mtimeMs === stat.mtimeMs) {
+    return prevCache;
+  }
+
+  const raw = fs.readFileSync(filePath, 'utf-8');
+  const parsed: any[] = JSON.parse(raw);
+  const byId = new Map<string, any>();
+  const splitCounts: Record<string, number> = { train: 0, validation: 0, test: 0 };
+  const intentMap = new Map<string, number>();
+  const taxMap = new Map<string, number>();
+  const taskMap = new Map<string, number>();
+  let canonicalCount = 0;
+
+  for (const item of parsed) {
+    if (item.sample_id) {
+      byId.set(String(item.sample_id), item);
+    }
+    const sp = String(item.split || 'train').toLowerCase();
+    splitCounts[sp] = (splitCounts[sp] || 0) + 1;
+
+    const ic = String(item.intent_code || 'GENERAL_THEORY');
+    intentMap.set(ic, (intentMap.get(ic) || 0) + 1);
+
+    const tg = String(item.taxonomy_group || 'UNCLASSIFIED');
+    taxMap.set(tg, (taxMap.get(tg) || 0) + 1);
+
+    if (item.task_type) {
+      const tt = String(item.task_type);
+      taskMap.set(tt, (taskMap.get(tt) || 0) + 1);
+    }
+
+    if (item.is_canonical) {
+      canonicalCount++;
+    }
+  }
+
+  const intents = Array.from(intentMap.entries())
+    .map(([code, count]) => ({ code, count }))
+    .sort((a, b) => b.count - a.count);
+
+  const taxonomies = Array.from(taxMap.entries())
+    .map(([group, count]) => ({ group, count }))
+    .sort((a, b) => b.count - a.count);
+
+  const taskTypes = Array.from(taskMap.entries())
+    .map(([type, count]) => ({ type, count }))
+    .sort((a, b) => b.count - a.count);
+
+  return {
+    mtimeMs: stat.mtimeMs,
+    samples: parsed,
+    byId,
+    splits: splitCounts,
+    intents,
+    taxonomies,
+    taskTypes,
+    canonicalCount
+  };
+}
+
+function loadMasterDatasetCache(): DatasetCacheBundle {
+  const masterPath = path.join(PROJECT_ROOT, 'data', 'processed', 'sft_vietlaw_master.json');
+  datasetCache = buildDatasetBundleFromPath(masterPath, datasetCache);
+  return datasetCache;
+}
+
+function loadLlmFinetuneCache(): DatasetCacheBundle {
+  const ftPath = path.join(PROJECT_ROOT, 'data', 'datasets', 'llm_finetune_dataset.json');
+  llmFinetuneCache = buildDatasetBundleFromPath(ftPath, llmFinetuneCache);
+  return llmFinetuneCache;
+}
+
+function loadTextbookChunksList(): any[] {
+  const tbPath = path.join(PROJECT_ROOT, 'data', 'rag', 'textbook_chunks.json');
+  if (!fs.existsSync(tbPath)) return [];
+  try {
+    const data = JSON.parse(fs.readFileSync(tbPath, 'utf-8'));
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
 
 let systemQuotaConfig = {
   defaultNewUserQuota: 30,
@@ -298,9 +417,9 @@ export class AdminController {
           },
           training: {
             status: 'READY',
-            datasetSamples: 500,
+            datasetSamples: loadMasterDatasetCache().samples.length || 21349,
             baseModel: 'Qwen2.5-3B-Instruct',
-            fineTunedCheckpoint: 'vietlaw_lora_adapter (LoRA r=16, alpha=16)',
+            fineTunedCheckpoint: 'vietlaw_lora_adapter (LoRA r=16, alpha=32)',
             quantization: '5-bit GGUF (Q5_K_M)',
             targetHardware: 'Local CPU (AVX2) / GPU CUDA'
           },
@@ -449,6 +568,338 @@ export class AdminController {
             ]
           }
         }
+      });
+    } catch (err: any) {
+      res.status(500).json({ success: false, message: err.message });
+    }
+  }
+
+  /**
+   * Thống kê tổng quan toàn bộ Kho Dataset Huấn luyện SFT & RAG (Chỉ dành cho Admin)
+   */
+  public static async getDatasetStats(req: Request, res: Response): Promise<void> {
+    try {
+      const cache = loadMasterDatasetCache();
+      const ftCache = loadLlmFinetuneCache();
+      const tbChunks = loadTextbookChunksList();
+      const lawCount = await LawArticle.countDocuments();
+
+      const readJsonIfExists = (relPath: string) => {
+        const full = path.join(PROJECT_ROOT, relPath);
+        if (!fs.existsSync(full)) return null;
+        try {
+          return JSON.parse(fs.readFileSync(full, 'utf-8'));
+        } catch {
+          return null;
+        }
+      };
+
+      const qaReport = readJsonIfExists('data/processed/sft_vietlaw_QA_report.json');
+      const ftReport = readJsonIfExists('data/datasets/llm_finetune_report.json');
+      const retEvalReport = RetrievalEvaluationService.loadLatestEvalReport();
+      const retDataset = RetrievalEvaluationService.loadBenchmarkDataset();
+
+      const candidateFiles = [
+        { name: 'llm_finetune_dataset.json', rel: 'data/datasets/llm_finetune_dataset.json', role: 'Bộ 1: Dataset Fine-tune LLM (QLoRA Context-Aware)' },
+        { name: 'llm_finetune_train.jsonl', rel: 'data/datasets/llm_finetune_train.jsonl', role: 'Bộ 1: Tập Huấn luyện LLM (Train 80%)' },
+        { name: 'llm_finetune_val.jsonl', rel: 'data/datasets/llm_finetune_val.jsonl', role: 'Bộ 1: Tập Kiểm định LLM (Val 10%)' },
+        { name: 'llm_finetune_test.jsonl', rel: 'data/datasets/llm_finetune_test.jsonl', role: 'Bộ 1: Tập Đánh giá LLM (Test 10%)' },
+        { name: 'retrieval_test_dataset.json', rel: 'data/datasets/retrieval_test_dataset.json', role: 'Bộ 2: Dataset Test Phần Retrieval (Ground-Truth)' },
+        { name: 'retrieval_eval_report.json', rel: 'data/datasets/retrieval_eval_report.json', role: 'Bộ 2: Báo cáo Thực nghiệm Hit@K / MRR / nDCG' },
+        { name: 'sft_vietlaw_master.json', rel: 'data/processed/sft_vietlaw_master.json', role: 'Kho Master SFT Tổng hợp (21.349 mẫu)' },
+        { name: 'textbook_chunks.json', rel: 'data/rag/textbook_chunks.json', role: 'Kho Chunks Giáo trình PLĐC (RAG)' }
+      ];
+
+      const files = candidateFiles
+        .map((f) => {
+          const full = path.join(PROJECT_ROOT, f.rel);
+          if (!fs.existsSync(full)) return null;
+          const st = fs.statSync(full);
+          return {
+            name: f.name,
+            relativePath: f.rel,
+            role: f.role,
+            sizeMB: Number((st.size / (1024 * 1024)).toFixed(2)),
+            updatedAt: st.mtime
+          };
+        })
+        .filter(Boolean);
+
+      res.json({
+        success: true,
+        stats: {
+          datasetName: qaReport?.dataset_name || 'sft_vietlaw_master',
+          version: qaReport?.version || 'v2_clean_grounded',
+          totalSamples: cache.samples.length,
+          canonicalCount: cache.canonicalCount,
+          augmentedCount: Math.max(0, cache.samples.length - cache.canonicalCount),
+          splits: cache.splits,
+          intents: cache.intents,
+          taxonomies: cache.taxonomies,
+          ragTextbookChunksCount: tbChunks.length,
+          statutoryLawsCount: lawCount,
+          qaChecks: qaReport?.qa_checks || null,
+          qaTimestamp: qaReport?.timestamp || null,
+          llmFinetune: {
+            datasetName: ftReport?.dataset_name || 'VietLaw-LLM-QLoRA-Finetune-v1',
+            targetModel: ftReport?.target_model || 'Qwen/Qwen2.5-3B-Instruct (QLoRA 4-bit)',
+            totalSamples: ftCache.samples.length,
+            splits: ftCache.splits,
+            intents: ftCache.intents,
+            taxonomies: ftCache.taxonomies,
+            taskTypes: ftCache.taskTypes,
+            avgTokensPerSample: ftReport?.avg_tokens_per_sample || 420,
+            qualityAssurance: ftReport?.quality_assurance || null
+          },
+          retrievalBenchmark: retEvalReport
+            ? {
+                benchmarkName: retEvalReport.benchmark_name,
+                version: retEvalReport.version,
+                evaluatedAt: retEvalReport.evaluated_at,
+                totalQueries: retEvalReport.total_queries,
+                positiveQueries: retEvalReport.positive_queries,
+                negativeQueries: retEvalReport.negative_queries,
+                metrics: retEvalReport.metrics,
+                byCategory: retEvalReport.by_category
+              }
+            : {
+                benchmarkName: 'VietLaw-IR-Benchmark-v1',
+                totalQueries: retDataset.length,
+                positiveQueries: retDataset.filter((x) => x.category !== 'OUT_OF_KB_NEGATIVE').length,
+                negativeQueries: retDataset.filter((x) => x.category === 'OUT_OF_KB_NEGATIVE').length,
+                metrics: null,
+                byCategory: []
+              },
+          files
+        }
+      });
+    } catch (err: any) {
+      res.status(500).json({ success: false, message: err.message });
+    }
+  }
+
+  /**
+   * Truy vấn danh sách mẫu Dataset có phân trang, tìm kiếm & lọc đa chiều (Hỗ trợ 4 nguồn: llm_finetune, retrieval_test, sft_master, rag_textbook)
+   */
+  public static async getDatasetSamples(req: Request, res: Response): Promise<void> {
+    try {
+      const source = String(req.query.source || 'llm_finetune').trim();
+      const search = String(req.query.search || '').trim().toLowerCase();
+      const splitFilter = String(req.query.split || 'all').trim().toLowerCase();
+      const intentFilter = String(req.query.intent || '').trim();
+      const taxonomyFilter = String(req.query.taxonomy || '').trim();
+      const taskTypeFilter = String(req.query.taskType || '').trim();
+      const categoryFilter = String(req.query.category || '').trim();
+      const evalStatusFilter = String(req.query.evalStatus || '').trim().toUpperCase();
+      const canonicalFilter = String(req.query.canonical || 'all').trim().toLowerCase();
+
+      const page = Math.max(1, parseInt(String(req.query.page || '1'), 10) || 1);
+      const limit = Math.min(200, Math.max(5, parseInt(String(req.query.limit || '20'), 10) || 20));
+
+      if (source === 'rag_textbook') {
+        const allChunks = loadTextbookChunksList();
+        const filteredChunks = allChunks.filter((ch) => {
+          if (!search) return true;
+          const hay = `${ch.id || ''} ${ch.chapterTitle || ''} ${ch.sectionCode || ''} ${ch.sectionTitle || ''} ${ch.summary || ''} ${ch.content || ''} ${(ch.legalBasis || []).join(' ')}`.toLowerCase();
+          return hay.includes(search);
+        });
+
+        const total = filteredChunks.length;
+        const totalPages = Math.max(1, Math.ceil(total / limit));
+        const safePage = Math.min(page, totalPages);
+        const start = (safePage - 1) * limit;
+        const items = filteredChunks.slice(start, start + limit);
+
+        res.json({
+          success: true,
+          source,
+          total,
+          page: safePage,
+          limit,
+          totalPages,
+          items
+        });
+        return;
+      }
+
+      if (source === 'retrieval_test') {
+        const evalReport = RetrievalEvaluationService.loadLatestEvalReport();
+        const rawCases =
+          evalReport && Array.isArray(evalReport.results) && evalReport.results.length > 0
+            ? evalReport.results
+            : RetrievalEvaluationService.loadBenchmarkDataset();
+
+        const filteredRet = rawCases.filter((rc: any) => {
+          if (categoryFilter && categoryFilter !== 'ALL' && String(rc.category || '') !== categoryFilter) {
+            return false;
+          }
+          if (evalStatusFilter && evalStatusFilter !== 'ALL' && String(rc.status || '').toUpperCase() !== evalStatusFilter) {
+            return false;
+          }
+          if (search) {
+            const hay = `${rc.query_id || ''} ${rc.query || ''} ${rc.category || ''} ${rc.legal_domain || ''} ${(rc.expected_doc_ids || []).join(' ')} ${(rc.retrieved_top5 || []).join(' ')} ${rc.ground_truth_note || ''}`.toLowerCase();
+            if (!hay.includes(search)) return false;
+          }
+          return true;
+        });
+
+        const total = filteredRet.length;
+        const totalPages = Math.max(1, Math.ceil(total / limit));
+        const safePage = Math.min(page, totalPages);
+        const start = (safePage - 1) * limit;
+        const items = filteredRet.slice(start, start + limit);
+
+        res.json({
+          success: true,
+          source: 'retrieval_test',
+          total,
+          page: safePage,
+          limit,
+          totalPages,
+          items
+        });
+        return;
+      }
+
+      const activeCache = source === 'llm_finetune' ? loadLlmFinetuneCache() : loadMasterDatasetCache();
+      const filtered = activeCache.samples.filter((item) => {
+        if (splitFilter && splitFilter !== 'all' && String(item.split || 'train').toLowerCase() !== splitFilter) {
+          return false;
+        }
+        if (intentFilter && intentFilter !== 'ALL' && String(item.intent_code || '') !== intentFilter) {
+          return false;
+        }
+        if (taxonomyFilter && taxonomyFilter !== 'ALL' && String(item.taxonomy_group || '') !== taxonomyFilter) {
+          return false;
+        }
+        if (taskTypeFilter && taskTypeFilter !== 'ALL' && String(item.task_type || '') !== taskTypeFilter) {
+          return false;
+        }
+        if (canonicalFilter === 'canonical' && !item.is_canonical) {
+          return false;
+        }
+        if (canonicalFilter === 'augmented' && item.is_canonical) {
+          return false;
+        }
+        if (search) {
+          const sid = String(item.sample_id || '').toLowerCase();
+          const inst = String(item.instruction || '').toLowerCase();
+          const inp = String(item.input || '').toLowerCase();
+          const out = String(item.output || '').toLowerCase();
+          const ctx = String(item.context || '').toLowerCase();
+          const ic = String(item.intent_code || '').toLowerCase();
+          const tg = String(item.taxonomy_group || '').toLowerCase();
+          if (
+            !sid.includes(search) &&
+            !inst.includes(search) &&
+            !inp.includes(search) &&
+            !out.includes(search) &&
+            !ctx.includes(search) &&
+            !ic.includes(search) &&
+            !tg.includes(search)
+          ) {
+            return false;
+          }
+        }
+        return true;
+      });
+
+      const total = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(total / limit));
+      const safePage = Math.min(page, totalPages);
+      const start = (safePage - 1) * limit;
+
+      const items = filtered.slice(start, start + limit).map((item) => {
+        const instruction = String(item.instruction || '');
+        const input = String(item.input || '');
+        const output = String(item.output || '');
+        const context = String(item.context || '');
+        const totalChars = instruction.length + input.length + output.length + context.length;
+        const questionText = input && input !== instruction ? `${instruction}\n${input}`.trim() : instruction || input;
+
+        return {
+          sample_id: item.sample_id,
+          source_sample_id: item.source_sample_id || null,
+          intent_code: item.intent_code || 'GENERAL_THEORY',
+          taxonomy_group: item.taxonomy_group || 'UNCLASSIFIED',
+          task_type: item.task_type || '',
+          split: item.split || 'train',
+          is_canonical: Boolean(item.is_canonical),
+          corpus_role: item.corpus_role || '',
+          instruction,
+          questionPreview: questionText.slice(0, 260),
+          contextPreview: context.slice(0, 200),
+          outputPreview: output.slice(0, 280),
+          hasContext: Boolean(context.trim()),
+          hasMessages: Array.isArray(item.messages) && item.messages.length > 0,
+          charCount: totalChars,
+          approxTokens: Math.max(1, Math.round(totalChars / 3.4))
+        };
+      });
+
+      res.json({
+        success: true,
+        source: source === 'llm_finetune' ? 'llm_finetune' : 'sft_master',
+        total,
+        page: safePage,
+        limit,
+        totalPages,
+        items
+      });
+    } catch (err: any) {
+      res.status(500).json({ success: false, message: err.message });
+    }
+  }
+
+  /**
+   * Xem toàn văn chi tiết 1 mẫu Dataset cụ thể (Fine-tune LLM, Retrieval Test hoặc Master SFT)
+   */
+  public static async getDatasetSampleDetail(req: Request, res: Response): Promise<void> {
+    try {
+      const sampleId = decodeURIComponent(String(req.params.sampleId || '').trim());
+
+      if (sampleId.startsWith('RET_BENCH_')) {
+        const evalReport = RetrievalEvaluationService.loadLatestEvalReport();
+        const fromEval = evalReport?.results?.find((r) => r.query_id === sampleId);
+        if (fromEval) {
+          res.json({ success: true, sample: { _isRetrievalSample: true, ...fromEval } });
+          return;
+        }
+        const fromRaw = RetrievalEvaluationService.loadBenchmarkDataset().find((r) => r.query_id === sampleId);
+        if (fromRaw) {
+          res.json({ success: true, sample: { _isRetrievalSample: true, ...fromRaw } });
+          return;
+        }
+      }
+
+      const ftCache = loadLlmFinetuneCache();
+      if (ftCache.byId.has(sampleId)) {
+        res.json({ success: true, sample: ftCache.byId.get(sampleId) });
+        return;
+      }
+
+      const cache = loadMasterDatasetCache();
+      const found = cache.byId.get(sampleId);
+      if (!found) {
+        res.status(404).json({ success: false, message: `Không tìm thấy mẫu dataset "${sampleId}".` });
+        return;
+      }
+      res.json({ success: true, sample: found });
+    } catch (err: any) {
+      res.status(500).json({ success: false, message: err.message });
+    }
+  }
+
+  /**
+   * Chạy đánh giá thực nghiệm trực tiếp (Live Evaluation) trên Bộ Dataset Test Phần Retrieval
+   */
+  public static async evaluateRetrievalBenchmark(req: Request, res: Response): Promise<void> {
+    try {
+      const report = await RetrievalEvaluationService.runBenchmarkEvaluation(undefined, true);
+      res.json({
+        success: true,
+        message: `Đã hoàn tất chấm điểm thực nghiệm ${report.total_queries} ca kiểm thử Retrieval.`,
+        report
       });
     } catch (err: any) {
       res.status(500).json({ success: false, message: err.message });

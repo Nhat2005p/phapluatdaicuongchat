@@ -38,9 +38,11 @@ import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { Input } from '../ui/Input';
 import { Modal } from '../ui/Modal';
+import { Pagination } from '../ui/Pagination';
 import { useToast } from '../ui/Toast';
 import { QuickTooltip } from '../ui/Tooltip';
 import { api } from '../../services/api';
+import { getUrlIntParam, getUrlParam, updateUrlQueryParams } from '../../utils/urlRouter';
 import {
   SystemSettingsData,
   PricingPlanItem,
@@ -89,7 +91,10 @@ export const SystemSettingsServicesView: React.FC = () => {
   const { toast } = useToast();
   const [activeSubTab, setActiveSubTab] = useState<
     'pricing' | 'transactions' | 'api_keys' | 'auto_crawl' | 'contact'
-  >('pricing');
+  >(() => {
+    const t = getUrlParam('tab');
+    return t === 'transactions' || t === 'api_keys' || t === 'auto_crawl' || t === 'contact' ? t : 'pricing';
+  });
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -121,6 +126,19 @@ export const SystemSettingsServicesView: React.FC = () => {
     successRate: 100
   });
   const [txSearch, setTxSearch] = useState('');
+  const [txPage, setTxPage] = useState<number>(() => (getUrlParam('tab') === 'transactions' ? getUrlIntParam('page', 1) : 1));
+  const [txPageSize, setTxPageSize] = useState<number>(8);
+  const [apiKeysPage, setApiKeysPage] = useState<number>(() => (getUrlParam('tab') === 'api_keys' ? getUrlIntParam('page', 1) : 1));
+  const [apiKeysPageSize, setApiKeysPageSize] = useState<number>(8);
+
+  useEffect(() => {
+    const activePage =
+      activeSubTab === 'transactions' ? txPage : activeSubTab === 'api_keys' ? apiKeysPage : null;
+    updateUrlQueryParams({
+      tab: activeSubTab,
+      page: activePage
+    });
+  }, [activeSubTab, txPage, apiKeysPage]);
 
   // API Keys State
   const [apiKeys, setApiKeys] = useState<PartnerApiKeyItem[]>([]);
@@ -280,6 +298,19 @@ export const SystemSettingsServicesView: React.FC = () => {
     );
   });
 
+  useEffect(() => {
+    setTxPage(1);
+  }, [txSearch]);
+
+  const paginatedTransactions = filteredTransactions.slice(
+    (txPage - 1) * txPageSize,
+    txPage * txPageSize
+  );
+  const paginatedApiKeys = apiKeys.slice(
+    (apiKeysPage - 1) * apiKeysPageSize,
+    apiKeysPage * apiKeysPageSize
+  );
+
   // Features list by package tier
   const getPlanFeatures = (planId: string) => {
     switch (planId) {
@@ -316,118 +347,118 @@ export const SystemSettingsServicesView: React.FC = () => {
         {/* Card 1: Gói Cước Phát Hành */}
         <div
           onMouseMove={handleCardMouseMove}
-          className="card-spotlight p-4 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm hover:border-emerald-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-500/10 transition-all duration-300 relative overflow-hidden group"
+          className="card-spotlight p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-blue-300 dark:hover:border-blue-700 hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-500/10 transition-all duration-300 relative overflow-hidden group"
         >
           <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-1000 pointer-events-none" />
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Gói Cước Phát Hành</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20 group-hover:scale-110 transition-transform">
+          <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider">Gói Cước Phát Hành</span>
+            <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center border border-slate-200 dark:border-slate-700 group-hover:scale-110 transition-transform">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-white font-display">
+            <span className="text-2xl font-black text-slate-900 dark:text-white font-display">
               <AnimatedNumber value={settings.pricingPlans.length} />
             </span>
-            <span className="text-[10px] font-bold text-emerald-400 flex items-center bg-emerald-500/10 px-1.5 py-0.5 rounded-full border border-emerald-500/20">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping mr-1" />
+            <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 flex items-center bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400  mr-1" />
               Hoạt động
             </span>
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">Basic • Pro • VIP</div>
+          <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">Basic • Pro • VIP</div>
         </div>
 
         {/* Card 2: Tổng Doanh Thu Tích Lũy */}
         <div
           onMouseMove={handleCardMouseMove}
-          className="card-spotlight p-4 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm hover:border-cyan-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 relative overflow-hidden group"
+          className="card-spotlight p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-cyan-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 relative overflow-hidden group"
         >
           <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-1000 pointer-events-none" />
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Doanh Thu Tích Lũy</span>
-            <div className="w-8 h-8 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center border border-cyan-500/20 group-hover:scale-110 transition-transform">
+          <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider">Doanh Thu Tích Lũy</span>
+            <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 flex items-center justify-center border border-blue-200 dark:border-blue-800 group-hover:scale-110 transition-transform">
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-black text-cyan-400 font-display">
+            <span className="text-2xl font-black text-blue-700 dark:text-blue-300 font-display">
               <AnimatedNumber
                 value={txSummary.totalRevenue}
                 formatFn={(v) => Math.round(v).toLocaleString('vi-VN')}
               />
             </span>
-            <span className="text-xs text-slate-400 font-bold">đ</span>
+            <span className="text-xs text-slate-600 dark:text-slate-400 font-bold">đ</span>
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">VietQR & Ví điện tử</div>
+          <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">VietQR & Ví điện tử</div>
         </div>
 
         {/* Card 3: Giao Dịch Thành Công */}
         <div
           onMouseMove={handleCardMouseMove}
-          className="card-spotlight p-4 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm hover:border-sky-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-sky-500/10 transition-all duration-300 relative overflow-hidden group"
+          className="card-spotlight p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-blue-300 dark:hover:border-blue-700 hover:-translate-y-1 hover:shadow-lg hover:shadow-sky-500/10 transition-all duration-300 relative overflow-hidden group"
         >
           <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-1000 pointer-events-none" />
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Giao Dịch Đã Khớp</span>
-            <div className="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center border border-sky-500/20 group-hover:scale-110 transition-transform">
+          <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider">Giao Dịch Đã Khớp</span>
+            <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center border border-slate-200 dark:border-slate-700 group-hover:scale-110 transition-transform">
               <Receipt className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-sky-400 font-display">
+            <span className="text-2xl font-black text-slate-900 dark:text-white font-display">
               <AnimatedNumber value={txSummary.completedCount} />
             </span>
-            <span className="text-[10px] font-bold text-sky-300 bg-sky-500/10 px-1.5 py-0.5 rounded-full border border-sky-500/20">
+            <span className="text-xs font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 px-1.5 py-0.5 rounded-full border border-blue-200 dark:border-blue-800">
               {txSummary.successRate}% Thành công
             </span>
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">{txSummary.totalCount} lượt đăng ký</div>
+          <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">{txSummary.totalCount} lượt đăng ký</div>
         </div>
 
         {/* Card 4: Khóa API Đối Tác Live */}
         <div
           onMouseMove={handleCardMouseMove}
-          className="card-spotlight p-4 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm hover:border-purple-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-300 relative overflow-hidden group"
+          className="card-spotlight p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-blue-300 dark:hover:border-blue-700 hover:-translate-y-1 hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-300 relative overflow-hidden group"
         >
           <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-1000 pointer-events-none" />
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Khóa API Đối Tác</span>
-            <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center border border-purple-500/20 group-hover:scale-110 transition-transform">
+          <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider">Khóa API Đối Tác</span>
+            <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center border border-slate-200 dark:border-slate-700 group-hover:scale-110 transition-transform">
               <Key className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-purple-400 font-display">
+            <span className="text-2xl font-black text-slate-900 dark:text-white font-display">
               <AnimatedNumber value={apiKeys.length} />
             </span>
-            <span className="text-[10px] font-bold text-purple-300 bg-purple-500/10 px-1.5 py-0.5 rounded-full border border-purple-500/20">
+            <span className="text-xs font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 px-1.5 py-0.5 rounded-full border border-blue-200 dark:border-blue-800">
               Live Gateway
             </span>
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">Trường học & Doanh nghiệp</div>
+          <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">Trường học & Doanh nghiệp</div>
         </div>
 
         {/* Card 5: Lịch trình Auto-Crawl & Cron */}
         <div
           onMouseMove={handleCardMouseMove}
-          className="card-spotlight p-4 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm hover:border-amber-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-amber-500/10 transition-all duration-300 relative overflow-hidden group col-span-2 sm:col-span-1"
+          className="card-spotlight p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-blue-300 dark:hover:border-blue-700 hover:-translate-y-1 hover:shadow-lg hover:shadow-amber-500/10 transition-all duration-300 relative overflow-hidden group col-span-2 sm:col-span-1"
         >
           <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-1000 pointer-events-none" />
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Lịch Trình Cron</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center border border-amber-500/20 group-hover:scale-110 transition-transform">
+          <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider">Lịch Trình Cron</span>
+            <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center border border-slate-200 dark:border-slate-700 group-hover:scale-110 transition-transform">
               <Clock className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-amber-400 font-display font-mono">
+            <span className="text-2xl font-black text-slate-900 dark:text-white font-display font-mono">
               {settings.autoCrawl.executionTime}
             </span>
-            <span className="text-[10px] font-bold text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded-full border border-amber-500/20">
+            <span className="text-xs font-bold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 px-1.5 py-0.5 rounded-full border border-amber-200 dark:border-amber-800">
               {settings.autoCrawl.frequency === 'weekly' ? 'Hàng tuần' : 'Hàng ngày'}
             </span>
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">
+          <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             {settings.autoCrawl.enabled ? 'Đang chạy tự động' : 'Tạm dừng'}
           </div>
         </div>
@@ -436,16 +467,16 @@ export const SystemSettingsServicesView: React.FC = () => {
       {/* ======================================================== */}
       {/* MAGIC UI POLISHED SUB-TABS SELECTOR                     */}
       {/* ======================================================== */}
-      <div className="relative rounded-2xl p-[1.5px] magic-border-beam overflow-hidden shadow-md">
-        <div className="relative rounded-[15px] flex flex-wrap items-center justify-between gap-3 p-3 bg-slate-950/95 border border-slate-800/90 backdrop-blur-md">
+      <div className="relative rounded-2xl p-[1.5px]  overflow-hidden shadow-md">
+        <div className="relative rounded-[15px] flex flex-wrap items-center justify-between gap-3 p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 backdrop-blur-md">
           <div className="flex flex-wrap items-center gap-2">
             {/* Tab 1: Auto Crawl */}
             <button
               onClick={() => setActiveSubTab('auto_crawl')}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-300 cursor-pointer ${
                 activeSubTab === 'auto_crawl'
-                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 shadow-sm shadow-emerald-500/20 scale-[1.02]'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shadow-sm shadow-emerald-500/20 scale-[1.02]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent'
               }`}
             >
               <Clock className="w-3.5 h-3.5" />
@@ -457,13 +488,13 @@ export const SystemSettingsServicesView: React.FC = () => {
               onClick={() => setActiveSubTab('pricing')}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-300 cursor-pointer ${
                 activeSubTab === 'pricing'
-                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 shadow-sm shadow-emerald-500/20 scale-[1.02]'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shadow-sm shadow-emerald-500/20 scale-[1.02]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent'
               }`}
             >
               <DollarSign className="w-3.5 h-3.5" />
               <span>Bảng giá & Gói cước</span>
-              <span className="ml-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              <span className="ml-0.5 px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                 <AnimatedNumber value={settings.pricingPlans.length} />
               </span>
             </button>
@@ -473,13 +504,13 @@ export const SystemSettingsServicesView: React.FC = () => {
               onClick={() => setActiveSubTab('transactions')}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-300 cursor-pointer ${
                 activeSubTab === 'transactions'
-                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 shadow-sm shadow-emerald-500/20 scale-[1.02]'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shadow-sm shadow-emerald-500/20 scale-[1.02]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent'
               }`}
             >
               <Receipt className="w-3.5 h-3.5" />
               <span>Tra cứu Giao dịch & Doanh thu</span>
-              <span className="ml-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+              <span className="ml-0.5 px-2 py-0.5 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                 <AnimatedNumber value={transactions.length} />
               </span>
             </button>
@@ -489,13 +520,13 @@ export const SystemSettingsServicesView: React.FC = () => {
               onClick={() => setActiveSubTab('api_keys')}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-300 cursor-pointer ${
                 activeSubTab === 'api_keys'
-                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 shadow-sm shadow-emerald-500/20 scale-[1.02]'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shadow-sm shadow-emerald-500/20 scale-[1.02]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent'
               }`}
             >
               <Key className="w-3.5 h-3.5" />
               <span>Quản lý API Key Đối tác</span>
-              <span className="ml-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-950/60 text-purple-300 border border-purple-500/30">
+              <span className="ml-0.5 px-2 py-0.5 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                 <AnimatedNumber value={apiKeys.length} />
               </span>
             </button>
@@ -505,8 +536,8 @@ export const SystemSettingsServicesView: React.FC = () => {
               onClick={() => setActiveSubTab('contact')}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-300 cursor-pointer ${
                 activeSubTab === 'contact'
-                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 shadow-sm shadow-emerald-500/20 scale-[1.02]'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shadow-sm shadow-emerald-500/20 scale-[1.02]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent'
               }`}
             >
               <Phone className="w-3.5 h-3.5" />
@@ -519,7 +550,7 @@ export const SystemSettingsServicesView: React.FC = () => {
             size="sm"
             onClick={loadAll}
             isLoading={isLoading}
-            className="gap-2 text-xs border-slate-700/80 hover:border-emerald-500/40 hover:text-emerald-300 transition-all active:scale-95 shadow-sm"
+            className="gap-2 text-xs border-slate-200 dark:border-slate-800 hover:border-emerald-500/40 hover:text-emerald-300 transition-all active:scale-95 shadow-sm"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             <span>Làm mới dữ liệu</span>
@@ -533,23 +564,23 @@ export const SystemSettingsServicesView: React.FC = () => {
       {activeSubTab === 'pricing' && (
         <div className="space-y-6">
           {/* Header Banner */}
-          <div className="relative rounded-2xl p-5 bg-gradient-to-r from-slate-900/90 via-slate-900/60 to-slate-950 border border-slate-800 shadow-xl overflow-hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="absolute right-0 top-0 w-80 h-full bg-emerald-500/5 blur-3xl pointer-events-none" />
+          <div className="relative rounded-2xl p-5 bg-gradient-to-r from-slate-900/90 via-slate-900/60 to-slate-950 border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="hidden" />
             <div>
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <span className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <span className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-center border border-emerald-200 dark:border-emerald-800">
                   <DollarSign className="w-4 h-4" />
                 </span>
                 <span>Quản trị Bảng giá & Thiết lập Gói cước Dịch vụ</span>
               </h2>
-              <p className="text-xs text-slate-400 mt-1 max-w-2xl leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
                 Cấu hình số câu hỏi tối đa, thời hạn sử dụng và mức phí cho từng gói tài khoản sinh viên. Tích hợp trực tiếp cổng VietQR và cấp phát tự động.
               </p>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <span className="text-[11px] text-slate-400 bg-slate-950/80 px-3 py-1.5 rounded-xl border border-slate-800 flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="text-xs text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center gap-1.5">
+                <Shield className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" />
                 <span>Barem Chuẩn Bộ GD&ĐT</span>
               </span>
             </div>
@@ -568,10 +599,10 @@ export const SystemSettingsServicesView: React.FC = () => {
                   onMouseMove={handleCardMouseMove}
                   className={`card-spotlight rounded-2xl p-6 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between ${
                     isVIP
-                      ? 'bg-gradient-to-b from-purple-950/30 via-slate-900/90 to-slate-950 border-2 border-purple-500/40 hover:border-purple-400 shadow-xl hover:shadow-2xl hover:shadow-purple-500/10 hover:-translate-y-1.5'
+                      ? 'bg-gradient-to-b from-purple-950/30 via-slate-900/90 to-slate-950 border-2 border-blue-200 dark:border-blue-800 hover:border-blue-300 dark:hover:border-blue-700 shadow-xl hover:shadow-2xl hover:shadow-purple-500/10 hover:-translate-y-1.5'
                       : isPro
-                      ? 'bg-gradient-to-b from-sky-950/30 via-slate-900/90 to-slate-950 border-2 border-sky-500/40 hover:border-sky-400 shadow-xl hover:shadow-2xl hover:shadow-sky-500/10 hover:-translate-y-1.5'
-                      : 'bg-gradient-to-b from-emerald-950/20 via-slate-900/90 to-slate-950 border border-slate-800 hover:border-emerald-500/40 shadow-xl hover:shadow-2xl hover:shadow-emerald-500/10 hover:-translate-y-1.5'
+                      ? 'bg-gradient-to-b from-sky-950/30 via-slate-900/90 to-slate-950 border-2 border-blue-200 dark:border-blue-800 hover:border-blue-300 dark:hover:border-blue-700 shadow-xl hover:shadow-2xl hover:shadow-sky-500/10 hover:-translate-y-1.5'
+                      : 'bg-gradient-to-b from-emerald-950/20 via-slate-900/90 to-slate-950 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/40 shadow-xl hover:shadow-2xl hover:shadow-emerald-500/10 hover:-translate-y-1.5'
                   }`}
                 >
                   {/* Shimmer sweep effect */}
@@ -580,38 +611,38 @@ export const SystemSettingsServicesView: React.FC = () => {
                   <div>
                     {/* Top Tier Badge & ID */}
                     <div className="flex items-center justify-between pb-3">
-                      <span className="text-[11px] font-black uppercase tracking-wider text-slate-400 font-mono">
+                      <span className="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-400 font-mono">
                         MÃ: {plan.id}
                       </span>
                       {plan.badge && (
                         <span
-                          className={`text-[11px] font-bold px-2.5 py-1 rounded-full border flex items-center gap-1.5 shadow-sm ${
+                          className={`text-xs font-bold px-2.5 py-1 rounded-full border flex items-center gap-1.5 shadow-sm ${
                             isVIP
-                              ? 'bg-purple-500/20 text-purple-300 border-purple-500/40'
+                              ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800'
                               : isPro
-                              ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
-                              : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                              ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800'
+                              : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                           }`}
                         >
-                          {isPro && <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-ping" />}
-                          {isVIP && <Sparkles className="w-3 h-3 text-purple-300 animate-spin-slow" />}
+                          {isPro && <span className="w-1.5 h-1.5 rounded-full bg-sky-400 " />}
+                          {isVIP && <Sparkles className="w-3 h-3 text-blue-700 dark:text-blue-300 animate-spin-slow" />}
                           {plan.badge}
                         </span>
                       )}
                     </div>
 
                     {/* Plan Name */}
-                    <h3 className="text-lg font-black text-white pt-1">{plan.name}</h3>
+                    <h3 className="text-lg font-black text-slate-900 dark:text-white pt-1">{plan.name}</h3>
 
                     {/* Price Box with Anime.js AnimatedNumber */}
-                    <div className="mt-4 p-4 rounded-xl bg-slate-950/80 border border-slate-800/80 backdrop-blur-sm">
+                    <div className="mt-4 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 backdrop-blur-sm">
                       <div
                         className={`text-2xl font-black font-display tracking-tight ${
                           isVIP
-                            ? 'text-purple-400'
+                            ? 'text-blue-700 dark:text-blue-300'
                             : isPro
-                            ? 'text-sky-400'
-                            : 'text-emerald-400'
+                            ? 'text-blue-700 dark:text-blue-300'
+                            : 'text-emerald-700 dark:text-emerald-300'
                         }`}
                       >
                         {plan.price === 0 ? (
@@ -622,13 +653,13 @@ export const SystemSettingsServicesView: React.FC = () => {
                               value={plan.price}
                               formatFn={(v) => Math.round(v).toLocaleString('vi-VN')}
                             />
-                            <span className="text-sm font-bold text-slate-400">đ</span>
+                            <span className="text-sm font-bold text-slate-600 dark:text-slate-400">đ</span>
                           </div>
                         )}
                       </div>
-                      <div className="text-[11px] text-slate-400 mt-1 flex items-center justify-between">
+                      <div className="text-xs text-slate-600 dark:text-slate-400 mt-1 flex items-center justify-between">
                         <span>Thời hạn sử dụng:</span>
-                        <span className="text-white font-semibold">
+                        <span className="text-slate-900 dark:text-white font-semibold">
                           <AnimatedNumber value={plan.durationDays} /> ngày
                         </span>
                       </div>
@@ -636,43 +667,43 @@ export const SystemSettingsServicesView: React.FC = () => {
 
                     {/* Quota & Status details */}
                     <div className="mt-4 space-y-2 text-xs">
-                      <div className="flex items-center justify-between py-1.5 border-b border-slate-800/80">
-                        <span className="text-slate-400">Hạn mức câu hỏi:</span>
-                        <span className="font-mono font-bold text-white flex items-center gap-1">
-                          <Zap className="w-3.5 h-3.5 text-amber-400" />
+                      <div className="flex items-center justify-between py-1.5 border-b border-slate-200 dark:border-slate-800">
+                        <span className="text-slate-600 dark:text-slate-400">Hạn mức câu hỏi:</span>
+                        <span className="font-mono font-bold text-slate-900 dark:text-white flex items-center gap-1">
+                          <Zap className="w-3.5 h-3.5 text-amber-800 dark:text-amber-300" />
                           <AnimatedNumber value={plan.questionsLimit} /> câu / tháng
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between py-1.5 border-b border-slate-800/80">
-                        <span className="text-slate-400">Trạng thái phát hành:</span>
+                      <div className="flex items-center justify-between py-1.5 border-b border-slate-200 dark:border-slate-800">
+                        <span className="text-slate-600 dark:text-slate-400">Trạng thái phát hành:</span>
                         <Badge
                           variant={plan.status === 'active' ? 'success' : 'warning'}
-                          className="text-[10px] font-semibold"
+                          className="text-xs font-semibold"
                         >
                           {plan.status === 'active' ? 'Đang mở bán' : 'Tạm ngừng'}
                         </Badge>
                       </div>
 
-                      <p className="text-slate-400 text-[11px] leading-relaxed pt-1 italic">
+                      <p className="text-slate-600 dark:text-slate-400 text-xs leading-relaxed pt-1 italic">
                         "{plan.description}"
                       </p>
                     </div>
 
                     {/* Features Checklist */}
-                    <div className="mt-4 pt-3 border-t border-slate-800/80 space-y-2">
-                      <div className="text-[11px] font-bold text-slate-300 uppercase tracking-wider">
+                    <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                      <div className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                         Đặc quyền gói cước:
                       </div>
                       {getPlanFeatures(plan.id).map((feat, idx) => (
-                        <div key={idx} className="flex items-start gap-2 text-[11px] text-slate-300">
+                        <div key={idx} className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300">
                           <CheckCircle2
                             className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
                               isVIP
-                                ? 'text-purple-400'
+                                ? 'text-blue-700 dark:text-blue-300'
                                 : isPro
-                                ? 'text-sky-400'
-                                : 'text-emerald-400'
+                                ? 'text-blue-700 dark:text-blue-300'
+                                : 'text-emerald-700 dark:text-emerald-300'
                             }`}
                           />
                           <span>{feat}</span>
@@ -682,14 +713,14 @@ export const SystemSettingsServicesView: React.FC = () => {
                   </div>
 
                   {/* Edit Action Button */}
-                  <div className="pt-6 mt-4 border-t border-slate-800/60 flex justify-end">
+                  <div className="pt-6 mt-4 border-t border-slate-200 dark:border-slate-800 flex justify-end">
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => setEditingPlan({ ...plan })}
-                      className="w-full gap-2 text-xs font-semibold border-slate-700/80 hover:bg-slate-800 text-slate-200 transition-all hover:scale-[1.02] active:scale-95 shadow-sm"
+                      className="w-full gap-2 text-xs font-semibold border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white transition-all hover:scale-[1.02] active:scale-95 shadow-sm"
                     >
-                      <Sliders className="w-3.5 h-3.5 text-sky-400" />
+                      <Sliders className="w-3.5 h-3.5 text-blue-700 dark:text-blue-300" />
                       <span>Chỉnh sửa cấu hình gói</span>
                     </Button>
                   </div>
@@ -707,68 +738,68 @@ export const SystemSettingsServicesView: React.FC = () => {
         <div className="space-y-4">
           {/* Revenue KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3.5">
-            <div className="card-spotlight rounded-2xl border border-slate-800 bg-slate-900/70 p-4 hover:border-emerald-500/40 transition-all">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="card-spotlight rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 hover:border-emerald-500/40 transition-all">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 Tổng doanh thu tích lũy
               </div>
-              <div className="text-2xl font-black text-emerald-400 mt-1 font-display">
+              <div className="text-2xl font-black text-slate-900 dark:text-white mt-1 font-display">
                 <AnimatedNumber
                   value={txSummary.totalRevenue}
                   formatFn={(v) => Math.round(v).toLocaleString('vi-VN') + ' đ'}
                 />
               </div>
-              <div className="text-[10px] text-slate-500 mt-1">Đồng bộ tự động từ VietQR</div>
+              <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">Đồng bộ tự động từ VietQR</div>
             </div>
 
-            <div className="card-spotlight rounded-2xl border border-slate-800 bg-slate-900/70 p-4 hover:border-sky-500/40 transition-all">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="card-spotlight rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 hover:border-sky-500/40 transition-all">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 Giao dịch thành công
               </div>
-              <div className="text-2xl font-black text-white mt-1 font-display flex items-baseline gap-1.5">
+              <div className="text-2xl font-black text-slate-900 dark:text-white mt-1 font-display flex items-baseline gap-1.5">
                 <AnimatedNumber value={txSummary.completedCount} />
-                <span className="text-xs text-slate-400 font-normal">đơn</span>
+                <span className="text-xs text-slate-600 dark:text-slate-400 font-normal">đơn</span>
               </div>
-              <div className="text-[10px] text-emerald-400 mt-1">100% Khớp đơn tức thì</div>
+              <div className="text-xs text-emerald-700 dark:text-emerald-300 mt-1">100% Khớp đơn tức thì</div>
             </div>
 
-            <div className="card-spotlight rounded-2xl border border-slate-800 bg-slate-900/70 p-4 hover:border-cyan-500/40 transition-all">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="card-spotlight rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 hover:border-cyan-500/40 transition-all">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 Tổng lượt kích hoạt
               </div>
-              <div className="text-2xl font-black text-cyan-400 mt-1 font-display flex items-baseline gap-1.5">
+              <div className="text-2xl font-black text-blue-700 dark:text-blue-300 mt-1 font-display flex items-baseline gap-1.5">
                 <AnimatedNumber value={txSummary.totalCount} />
-                <span className="text-xs text-slate-400 font-normal">lượt</span>
+                <span className="text-xs text-slate-600 dark:text-slate-400 font-normal">lượt</span>
               </div>
-              <div className="text-[10px] text-slate-500 mt-1">Bao gồm gói tặng chào mừng</div>
+              <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">Bao gồm gói tặng chào mừng</div>
             </div>
 
-            <div className="card-spotlight rounded-2xl border border-slate-800 bg-slate-900/70 p-4 hover:border-purple-500/40 transition-all">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="card-spotlight rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 hover:border-purple-500/40 transition-all">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 Tỷ lệ thanh toán thành công
               </div>
-              <div className="text-2xl font-black text-purple-400 mt-1 font-display">
+              <div className="text-2xl font-black text-slate-900 dark:text-white mt-1 font-display">
                 <AnimatedNumber value={txSummary.successRate} />%
               </div>
-              <div className="text-[10px] text-slate-500 mt-1">Không có đơn bị treo lỗi</div>
+              <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">Không có đơn bị treo lỗi</div>
             </div>
           </div>
 
           {/* Search Filter Bar */}
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-500" />
+            <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-600 dark:text-slate-400" />
             <Input
               placeholder="Tìm kiếm theo mã giao dịch, email sinh viên, tên gói cước, phương thức thanh toán..."
               value={txSearch}
               onChange={(e) => setTxSearch(e.target.value)}
-              className="pl-10 bg-slate-900/80 border-slate-800 text-xs h-10 rounded-xl"
+              className="pl-10 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-xs h-10 rounded-xl"
             />
           </div>
 
           {/* All Transactions Table */}
-          <Card className="border-slate-800 bg-slate-950 overflow-hidden shadow-xl rounded-2xl">
+          <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xl rounded-2xl">
             <CardContent className="p-0 overflow-x-auto">
-              <table className="w-full text-left text-xs text-slate-300">
-                <thead className="bg-slate-900/90 text-slate-400 uppercase text-[11px] border-b border-slate-800">
+              <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
+                <thead className="bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 uppercase text-xs border-b border-slate-200 dark:border-slate-800">
                   <tr>
                     <th className="px-4 py-3.5">Mã hóa đơn / Giao dịch</th>
                     <th className="px-4 py-3.5">Tài khoản sinh viên</th>
@@ -779,45 +810,59 @@ export const SystemSettingsServicesView: React.FC = () => {
                     <th className="px-4 py-3.5 text-right">Ngày giờ giao dịch</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60">
-                  {filteredTransactions.map((tx) => (
-                    <tr key={tx._id || tx.transactionCode} className="hover:bg-slate-900/40 transition-colors">
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                  {paginatedTransactions.map((tx) => (
+                    <tr key={tx._id || tx.transactionCode} className="hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                       <td className="px-4 py-3.5">
-                        <span className="font-mono font-semibold text-sky-400 px-2.5 py-1 rounded-md bg-sky-950/40 border border-sky-500/20">
+                        <span className="font-mono font-semibold text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded-md bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800">
                           {tx.transactionCode}
                         </span>
                       </td>
 
-                      <td className="px-4 py-3.5 text-white font-medium">{tx.userEmail}</td>
+                      <td className="px-4 py-3.5 text-slate-900 dark:text-white font-medium">{tx.userEmail}</td>
 
-                      <td className="px-4 py-3.5 text-slate-200">
+                      <td className="px-4 py-3.5 text-slate-900 dark:text-white">
                         <div className="font-semibold">{tx.planName}</div>
-                        <div className="text-[10px] text-slate-400 font-mono">+{tx.questionsAdded} câu hỏi</div>
+                        <div className="text-xs text-slate-600 dark:text-slate-400 font-mono">+{tx.questionsAdded} câu hỏi</div>
                       </td>
 
-                      <td className="px-4 py-3.5 font-black text-emerald-400 font-mono">
+                      <td className="px-4 py-3.5 font-black text-emerald-700 dark:text-emerald-300 font-mono">
                         {tx.amount === 0 ? '0 đ' : `${tx.amount.toLocaleString('vi-VN')} đ`}
                       </td>
 
-                      <td className="px-4 py-3.5 text-slate-300">{tx.paymentMethod}</td>
+                      <td className="px-4 py-3.5 text-slate-700 dark:text-slate-300">{tx.paymentMethod}</td>
 
                       <td className="px-4 py-3.5">
                         <Badge
                           variant={tx.status === 'completed' ? 'success' : 'warning'}
-                          className="gap-1.5 text-[11px] font-semibold"
+                          className="gap-1.5 text-xs font-semibold"
                         >
                           <CheckCircle2 className="w-3 h-3" />
                           <span>{tx.status === 'completed' ? 'Thành công' : 'Chờ xử lý'}</span>
                         </Badge>
                       </td>
 
-                      <td className="px-4 py-3.5 text-right text-slate-400 text-[11px] font-mono">
+                      <td className="px-4 py-3.5 text-right text-slate-600 dark:text-slate-400 text-xs font-mono">
                         {new Date(tx.createdAt).toLocaleString('vi-VN')}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+              {filteredTransactions.length > 0 && (
+                <div className="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900">
+                  <Pagination
+                    currentPage={txPage}
+                    totalItems={filteredTransactions.length}
+                    pageSize={txPageSize}
+                    onPageChange={setTxPage}
+                    onPageSizeChange={setTxPageSize}
+                    pageSizeOptions={[5, 8, 15, 30]}
+                    itemLabel="giao dịch"
+                    className="border-none shadow-none bg-transparent px-1 py-0.5"
+                  />
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -828,13 +873,13 @@ export const SystemSettingsServicesView: React.FC = () => {
       {/* ======================================================== */}
       {activeSubTab === 'api_keys' && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-slate-900/50 p-4 rounded-2xl border border-slate-800">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
             <div>
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <Key className="w-4 h-4 text-purple-400" />
+              <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <Key className="w-4 h-4 text-blue-700 dark:text-blue-300" />
                 <span>Quản lý API Key Cấp cho Đối tác & Tích hợp Doanh nghiệp</span>
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                 Cấp phát, theo dõi lưu lượng và quản lý quyền truy cập API Trợ lý Luật cho các đơn vị bên ngoài.
               </p>
             </div>
@@ -843,17 +888,17 @@ export const SystemSettingsServicesView: React.FC = () => {
               variant="default"
               size="sm"
               onClick={() => setIsAddKeyModalOpen(true)}
-              className="bg-purple-600 hover:bg-purple-500 text-white gap-1.5 text-xs shadow-md transition-all hover:scale-105 active:scale-95"
+              className="bg-blue-700 hover:bg-blue-700 text-white gap-1.5 text-xs shadow-md transition-all hover:scale-105 active:scale-95"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Cấp mới Khóa API</span>
             </Button>
           </div>
 
-          <Card className="border-slate-800 bg-slate-950 overflow-hidden shadow-xl rounded-2xl">
+          <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xl rounded-2xl">
             <CardContent className="p-0 overflow-x-auto">
-              <table className="w-full text-left text-xs text-slate-300">
-                <thead className="bg-slate-900/90 text-slate-400 uppercase text-[11px] border-b border-slate-800">
+              <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
+                <thead className="bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 uppercase text-xs border-b border-slate-200 dark:border-slate-800">
                   <tr>
                     <th className="px-4 py-3.5">Tên đối tác / Đơn vị</th>
                     <th className="px-4 py-3.5">Mã Khóa API (Secret Key)</th>
@@ -864,28 +909,28 @@ export const SystemSettingsServicesView: React.FC = () => {
                     <th className="px-4 py-3.5 text-right">Thao tác</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60">
-                  {apiKeys.map((k) => (
-                    <tr key={k._id || k.id} className="hover:bg-slate-900/40 transition-colors">
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                  {paginatedApiKeys.map((k) => (
+                    <tr key={k._id || k.id} className="hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                       <td className="px-4 py-3.5">
-                        <div className="font-semibold text-white">{k.name}</div>
-                        <div className="text-[11px] text-slate-400">
+                        <div className="font-semibold text-slate-900 dark:text-white">{k.name}</div>
+                        <div className="text-xs text-slate-600 dark:text-slate-400">
                           {k.partnerType} • {k.contactEmail}
                         </div>
                       </td>
 
-                      <td className="px-4 py-3.5 font-mono text-[11px]">
+                      <td className="px-4 py-3.5 font-mono text-xs">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-purple-300 bg-purple-950/40 px-2.5 py-1 rounded border border-purple-500/20 max-w-[220px] truncate">
+                          <span className="text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 px-2.5 py-1 rounded border border-blue-200 dark:border-blue-800 max-w-[220px] truncate">
                             {k.key.slice(0, 15)}••••••••••••••••
                           </span>
                           <button
                             onClick={() => handleCopyKey(k.key, k._id || k.id!)}
-                            className="p-1 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                            className="p-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
                             title="Sao chép toàn bộ khóa API"
                           >
                             {copiedKeyId === (k._id || k.id) ? (
-                              <Check className="w-3.5 h-3.5 text-emerald-400" />
+                              <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" />
                             ) : (
                               <Copy className="w-3.5 h-3.5" />
                             )}
@@ -893,20 +938,20 @@ export const SystemSettingsServicesView: React.FC = () => {
                         </div>
                       </td>
 
-                      <td className="px-4 py-3.5 text-slate-300 font-mono">
-                        {k.rateLimitRpm} <span className="text-slate-500 text-[10px]">req/min</span>
+                      <td className="px-4 py-3.5 text-slate-700 dark:text-slate-300 font-mono">
+                        {k.rateLimitRpm} <span className="text-slate-600 dark:text-slate-400 text-xs">req/min</span>
                       </td>
 
                       <td className="px-4 py-3.5">
-                        <div className="font-bold text-emerald-400 font-mono">
+                        <div className="font-bold text-emerald-700 dark:text-emerald-300 font-mono">
                           <AnimatedNumber value={k.requestsUsed} /> req
                         </div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-xs text-slate-600 dark:text-slate-400">
                           / {k.monthlyLimit.toLocaleString('vi-VN')} quota
                         </div>
-                        <div className="w-24 h-1.5 bg-slate-800 rounded-full mt-1 overflow-hidden">
+                        <div className="w-24 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full mt-1 overflow-hidden">
                           <div
-                            className="h-full bg-emerald-500 rounded-full"
+                            className="h-full bg-blue-700 rounded-full"
                             style={{
                               width: `${Math.min((k.requestsUsed / k.monthlyLimit) * 100, 100)}%`
                             }}
@@ -917,7 +962,7 @@ export const SystemSettingsServicesView: React.FC = () => {
                       <td className="px-4 py-3.5">
                         <Badge
                           variant={k.status === 'active' ? 'success' : 'destructive'}
-                          className="gap-1 text-[11px] font-semibold"
+                          className="gap-1 text-xs font-semibold"
                         >
                           {k.status === 'active' ? (
                             <>
@@ -933,7 +978,7 @@ export const SystemSettingsServicesView: React.FC = () => {
                         </Badge>
                       </td>
 
-                      <td className="px-4 py-3.5 text-slate-400 text-[11px] font-mono">
+                      <td className="px-4 py-3.5 text-slate-600 dark:text-slate-400 text-xs font-mono">
                         {k.lastUsedAt ? new Date(k.lastUsedAt).toLocaleString('vi-VN') : 'Chưa gọi'}
                       </td>
 
@@ -942,10 +987,10 @@ export const SystemSettingsServicesView: React.FC = () => {
                           variant="outline"
                           size="sm"
                           onClick={() => handleToggleApiKey(k)}
-                          className={`h-7 px-2.5 text-[11px] gap-1 font-semibold transition-all hover:scale-105 active:scale-95 ${
+                          className={`h-7 px-2.5 text-xs gap-1 font-semibold transition-all hover:scale-105 active:scale-95 ${
                             k.status === 'active'
-                              ? 'border-rose-500/30 text-rose-400 hover:bg-rose-500/10'
-                              : 'border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10'
+                              ? 'border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 hover:bg-rose-500/10'
+                              : 'border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10'
                           }`}
                         >
                           {k.status === 'active' ? (
@@ -965,6 +1010,20 @@ export const SystemSettingsServicesView: React.FC = () => {
                   ))}
                 </tbody>
               </table>
+              {apiKeys.length > 0 && (
+                <div className="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900">
+                  <Pagination
+                    currentPage={apiKeysPage}
+                    totalItems={apiKeys.length}
+                    pageSize={apiKeysPageSize}
+                    onPageChange={setApiKeysPage}
+                    onPageSizeChange={setApiKeysPageSize}
+                    pageSizeOptions={[5, 8, 15, 30]}
+                    itemLabel="khóa API"
+                    className="border-none shadow-none bg-transparent px-1 py-0.5"
+                  />
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -974,11 +1033,11 @@ export const SystemSettingsServicesView: React.FC = () => {
       {/* 4. SUB-TAB: CẤU HÌNH LỊCH TRÌNH THU THẬP TỰ ĐỘNG         */}
       {/* ======================================================== */}
       {activeSubTab === 'auto_crawl' && (
-        <Card className="border-slate-800 bg-slate-950 shadow-xl rounded-2xl">
-          <CardHeader className="border-b border-slate-800/80 bg-slate-900/40">
+        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl rounded-2xl">
+          <CardHeader className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
             <div className="flex items-center justify-between">
-              <CardTitle className="text-base font-bold text-white flex items-center gap-2">
-                <Clock className="w-4 h-4 text-emerald-400" />
+              <CardTitle className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <Clock className="w-4 h-4 text-emerald-700 dark:text-emerald-300" />
                 <span>Cấu hình Lịch trình Thu thập Tự động (Auto Crawl Daemon)</span>
               </CardTitle>
               <Badge variant={settings.autoCrawl.enabled ? 'success' : 'warning'}>
@@ -987,14 +1046,14 @@ export const SystemSettingsServicesView: React.FC = () => {
             </div>
           </CardHeader>
 
-          <CardContent className="p-6 space-y-6 text-xs text-slate-300">
+          <CardContent className="p-6 space-y-6 text-xs text-slate-700 dark:text-slate-300">
             {/* Toggle Status */}
-            <div className="flex items-center justify-between p-4 rounded-xl bg-slate-900/70 border border-slate-800">
+            <div className="flex items-center justify-between p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
               <div className="space-y-0.5">
-                <div className="text-sm font-semibold text-white">
+                <div className="text-sm font-semibold text-slate-900 dark:text-white">
                   Chế độ tự động quét dữ liệu (Auto Crawl Daemon)
                 </div>
-                <div className="text-slate-400">
+                <div className="text-slate-600 dark:text-slate-400">
                   Khi bật, cron job hệ thống sẽ tự động quét các URL nguồn và cập nhật điều luật mới vào Vector DB.
                 </div>
               </div>
@@ -1007,7 +1066,7 @@ export const SystemSettingsServicesView: React.FC = () => {
                   })
                 }
                 className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                  settings.autoCrawl.enabled ? 'bg-emerald-600' : 'bg-slate-700'
+                  settings.autoCrawl.enabled ? 'bg-blue-700' : 'bg-slate-700'
                 }`}
               >
                 <span
@@ -1020,8 +1079,8 @@ export const SystemSettingsServicesView: React.FC = () => {
 
             {/* Frequency & Time */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2 p-4 rounded-xl bg-slate-900/50 border border-slate-800">
-                <label className="font-semibold text-white block">Tần suất quét tự động:</label>
+              <div className="space-y-2 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <label className="font-semibold text-slate-900 dark:text-white block">Tần suất quét tự động:</label>
                 <select
                   value={settings.autoCrawl.frequency}
                   onChange={(e) =>
@@ -1033,19 +1092,19 @@ export const SystemSettingsServicesView: React.FC = () => {
                       }
                     })
                   }
-                  className="w-full h-10 rounded-lg bg-slate-900 border border-slate-700 px-3 text-xs text-slate-100 focus:outline-none"
+                  className="w-full h-10 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 text-xs text-slate-900 dark:text-white focus:outline-none"
                 >
                   <option value="daily">Hàng ngày (Daily — Lúc nửa đêm)</option>
                   <option value="weekly">Hàng tuần (Weekly — Vào Chủ Nhật)</option>
                   <option value="monthly">Hàng tháng (Monthly — Ngày 01 hàng tháng)</option>
                 </select>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-xs text-slate-600 dark:text-slate-400">
                   * Khuyến nghị chọn 'Hàng tuần' để đảm bảo tính thời sự của quy phạm mà không gây quá tải mạng.
                 </p>
               </div>
 
-              <div className="space-y-2 p-4 rounded-xl bg-slate-900/50 border border-slate-800">
-                <label className="font-semibold text-white block">Mốc giờ thực thi cụ thể:</label>
+              <div className="space-y-2 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <label className="font-semibold text-slate-900 dark:text-white block">Mốc giờ thực thi cụ thể:</label>
                 <Input
                   type="time"
                   value={settings.autoCrawl.executionTime}
@@ -1055,9 +1114,9 @@ export const SystemSettingsServicesView: React.FC = () => {
                       autoCrawl: { ...settings.autoCrawl, executionTime: e.target.value }
                     })
                   }
-                  className="bg-slate-900 border-slate-700 text-xs font-mono"
+                  className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-xs font-mono"
                 />
-                <p className="text-[11px] text-slate-500">
+                <p className="text-xs text-slate-600 dark:text-slate-400">
                   * Mốc 02:00 sáng là khung giờ thấp điểm, giảm thiểu độ trễ cho sinh viên đang làm bài tập trực tuyến.
                 </p>
               </div>
@@ -1065,8 +1124,8 @@ export const SystemSettingsServicesView: React.FC = () => {
 
             {/* Limits & Retries */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2 p-4 rounded-xl bg-slate-900/50 border border-slate-800">
-                <label className="font-semibold text-white block">Số lượng văn bản tối đa mỗi đợt quét:</label>
+              <div className="space-y-2 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <label className="font-semibold text-slate-900 dark:text-white block">Số lượng văn bản tối đa mỗi đợt quét:</label>
                 <Input
                   type="number"
                   min={10}
@@ -1081,13 +1140,13 @@ export const SystemSettingsServicesView: React.FC = () => {
                       }
                     })
                   }
-                  className="bg-slate-900 border-slate-700 text-xs"
+                  className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-xs"
                 />
-                <span className="text-[11px] text-slate-500">văn bản / đợt</span>
+                <span className="text-xs text-slate-600 dark:text-slate-400">văn bản / đợt</span>
               </div>
 
-              <div className="space-y-2 p-4 rounded-xl bg-slate-900/50 border border-slate-800">
-                <label className="font-semibold text-white block">Số lần thử lại khi gặp lỗi kết nối:</label>
+              <div className="space-y-2 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <label className="font-semibold text-slate-900 dark:text-white block">Số lần thử lại khi gặp lỗi kết nối:</label>
                 <Input
                   type="number"
                   min={1}
@@ -1102,9 +1161,9 @@ export const SystemSettingsServicesView: React.FC = () => {
                       }
                     })
                   }
-                  className="bg-slate-900 border-slate-700 text-xs"
+                  className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-xs"
                 />
-                <span className="text-[11px] text-slate-500">lần thử</span>
+                <span className="text-xs text-slate-600 dark:text-slate-400">lần thử</span>
               </div>
             </div>
 
@@ -1113,7 +1172,7 @@ export const SystemSettingsServicesView: React.FC = () => {
                 variant="default"
                 size="sm"
                 onClick={handleSaveSettings}
-                className="bg-emerald-600 hover:bg-emerald-500 text-white gap-2 text-xs shadow-md transition-all hover:scale-105 active:scale-95"
+                className="bg-blue-700 hover:bg-blue-700 text-white gap-2 text-xs shadow-md transition-all hover:scale-105 active:scale-95"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>Lưu Cài đặt Lịch trình Crawl</span>
@@ -1127,18 +1186,18 @@ export const SystemSettingsServicesView: React.FC = () => {
       {/* 5. SUB-TAB: THÔNG TIN LIÊN HỆ & HỖ TRỢ TỔNG ĐÀI         */}
       {/* ======================================================== */}
       {activeSubTab === 'contact' && (
-        <Card className="border-slate-800 bg-slate-950 shadow-xl rounded-2xl">
-          <CardHeader className="border-b border-slate-800/80 bg-slate-900/40">
-            <CardTitle className="text-base font-bold text-white flex items-center gap-2">
-              <Phone className="w-4 h-4 text-emerald-400" />
+        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl rounded-2xl">
+          <CardHeader className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <CardTitle className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <Phone className="w-4 h-4 text-emerald-700 dark:text-emerald-300" />
               <span>Quản trị Thông tin Tổng đài Hotline & Bản quyền Hệ thống</span>
             </CardTitle>
           </CardHeader>
 
-          <CardContent className="p-6 space-y-6 text-xs text-slate-300">
+          <CardContent className="p-6 space-y-6 text-xs text-slate-700 dark:text-slate-300">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2 p-4 rounded-xl bg-slate-900/50 border border-slate-800">
-                <label className="font-semibold text-white block">Số điện thoại Hotline hỗ trợ:</label>
+              <div className="space-y-2 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <label className="font-semibold text-slate-900 dark:text-white block">Số điện thoại Hotline hỗ trợ:</label>
                 <Input
                   value={settings.contactSupport.hotline}
                   onChange={(e) =>
@@ -1147,15 +1206,15 @@ export const SystemSettingsServicesView: React.FC = () => {
                       contactSupport: { ...settings.contactSupport, hotline: e.target.value }
                     })
                   }
-                  className="bg-slate-900 border-slate-700 text-sm font-bold text-emerald-400 font-mono"
+                  className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-sm font-bold text-emerald-700 dark:text-emerald-300 font-mono"
                 />
-                <p className="text-[11px] text-slate-500">
+                <p className="text-xs text-slate-600 dark:text-slate-400">
                   * Số này sẽ được hiển thị trên popup hotline hỗ trợ, footer và thông báo tài khoản.
                 </p>
               </div>
 
-              <div className="space-y-2 p-4 rounded-xl bg-slate-900/50 border border-slate-800">
-                <label className="font-semibold text-white block">Email tiếp nhận phản hồi & góp ý:</label>
+              <div className="space-y-2 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <label className="font-semibold text-slate-900 dark:text-white block">Email tiếp nhận phản hồi & góp ý:</label>
                 <Input
                   value={settings.contactSupport.email}
                   onChange={(e) =>
@@ -1164,13 +1223,13 @@ export const SystemSettingsServicesView: React.FC = () => {
                       contactSupport: { ...settings.contactSupport, email: e.target.value }
                     })
                   }
-                  className="bg-slate-900 border-slate-700 text-xs"
+                  className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-xs"
                 />
               </div>
             </div>
 
-            <div className="space-y-2 p-4 rounded-xl bg-slate-900/50 border border-slate-800">
-              <label className="font-semibold text-white block">Thời gian làm việc của tổng đài:</label>
+            <div className="space-y-2 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <label className="font-semibold text-slate-900 dark:text-white block">Thời gian làm việc của tổng đài:</label>
               <Input
                 value={settings.contactSupport.workHours}
                 onChange={(e) =>
@@ -1179,12 +1238,12 @@ export const SystemSettingsServicesView: React.FC = () => {
                     contactSupport: { ...settings.contactSupport, workHours: e.target.value }
                   })
                 }
-                className="bg-slate-900 border-slate-700 text-xs"
+                className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-xs"
               />
             </div>
 
-            <div className="space-y-2 p-4 rounded-xl bg-slate-900/50 border border-slate-800">
-              <label className="font-semibold text-white block">Thông tin Bản quyền chân trang (Copyright):</label>
+            <div className="space-y-2 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <label className="font-semibold text-slate-900 dark:text-white block">Thông tin Bản quyền chân trang (Copyright):</label>
               <Input
                 value={settings.contactSupport.copyright}
                 onChange={(e) =>
@@ -1193,12 +1252,12 @@ export const SystemSettingsServicesView: React.FC = () => {
                     contactSupport: { ...settings.contactSupport, copyright: e.target.value }
                   })
                 }
-                className="bg-slate-900 border-slate-700 text-xs"
+                className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-xs"
               />
             </div>
 
-            <div className="space-y-2 p-4 rounded-xl bg-slate-900/50 border border-slate-800">
-              <label className="font-semibold text-white block">Tuyên bố miễn trừ trách nhiệm pháp lý:</label>
+            <div className="space-y-2 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <label className="font-semibold text-slate-900 dark:text-white block">Tuyên bố miễn trừ trách nhiệm pháp lý:</label>
               <textarea
                 rows={3}
                 value={settings.contactSupport.disclaimer}
@@ -1208,7 +1267,7 @@ export const SystemSettingsServicesView: React.FC = () => {
                     contactSupport: { ...settings.contactSupport, disclaimer: e.target.value }
                   })
                 }
-                className="w-full rounded-xl bg-slate-900 border border-slate-700 p-3 text-xs text-slate-200 leading-relaxed focus:outline-none"
+                className="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-xs text-slate-900 dark:text-white leading-relaxed focus:outline-none"
               />
             </div>
 
@@ -1217,7 +1276,7 @@ export const SystemSettingsServicesView: React.FC = () => {
                 variant="default"
                 size="sm"
                 onClick={handleSaveSettings}
-                className="bg-emerald-600 hover:bg-emerald-500 text-white gap-2 text-xs shadow-md transition-all hover:scale-105 active:scale-95"
+                className="bg-blue-700 hover:bg-blue-700 text-white gap-2 text-xs shadow-md transition-all hover:scale-105 active:scale-95"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>Lưu Thông tin Hotline & Bản quyền</span>
@@ -1236,19 +1295,19 @@ export const SystemSettingsServicesView: React.FC = () => {
           onClose={() => setEditingPlan(null)}
           title={`Chỉnh sửa Gói cước: ${editingPlan.name}`}
         >
-          <div className="space-y-4 text-xs text-slate-300">
+          <div className="space-y-4 text-xs text-slate-700 dark:text-slate-300">
             <div className="space-y-1.5">
-              <label className="font-semibold text-white block">Tên gói cước:</label>
+              <label className="font-semibold text-slate-900 dark:text-white block">Tên gói cước:</label>
               <Input
                 value={editingPlan.name}
                 onChange={(e) => setEditingPlan({ ...editingPlan, name: e.target.value })}
-                className="bg-slate-900 border-slate-700 text-xs"
+                className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-xs"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <label className="font-semibold text-white block">Giá tiền (VNĐ):</label>
+                <label className="font-semibold text-slate-900 dark:text-white block">Giá tiền (VNĐ):</label>
                 <Input
                   type="number"
                   min={0}
@@ -1256,12 +1315,12 @@ export const SystemSettingsServicesView: React.FC = () => {
                   onChange={(e) =>
                     setEditingPlan({ ...editingPlan, price: parseInt(e.target.value) || 0 })
                   }
-                  className="bg-slate-900 border-slate-700 text-xs font-bold text-emerald-400 font-mono"
+                  className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-xs font-bold text-emerald-700 dark:text-emerald-300 font-mono"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="font-semibold text-white block">Số câu hỏi tối đa:</label>
+                <label className="font-semibold text-slate-900 dark:text-white block">Số câu hỏi tối đa:</label>
                 <Input
                   type="number"
                   min={1}
@@ -1269,14 +1328,14 @@ export const SystemSettingsServicesView: React.FC = () => {
                   onChange={(e) =>
                     setEditingPlan({ ...editingPlan, questionsLimit: parseInt(e.target.value) || 1 })
                   }
-                  className="bg-slate-900 border-slate-700 text-xs"
+                  className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-xs"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <label className="font-semibold text-white block">Thời hạn sử dụng (ngày):</label>
+                <label className="font-semibold text-slate-900 dark:text-white block">Thời hạn sử dụng (ngày):</label>
                 <Input
                   type="number"
                   min={1}
@@ -1284,16 +1343,16 @@ export const SystemSettingsServicesView: React.FC = () => {
                   onChange={(e) =>
                     setEditingPlan({ ...editingPlan, durationDays: parseInt(e.target.value) || 30 })
                   }
-                  className="bg-slate-900 border-slate-700 text-xs"
+                  className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-xs"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="font-semibold text-white block">Trạng thái phát hành:</label>
+                <label className="font-semibold text-slate-900 dark:text-white block">Trạng thái phát hành:</label>
                 <select
                   value={editingPlan.status}
                   onChange={(e) => setEditingPlan({ ...editingPlan, status: e.target.value as any })}
-                  className="w-full h-9 rounded-lg bg-slate-900 border border-slate-700 px-3 text-xs text-slate-200 focus:outline-none"
+                  className="w-full h-9 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 text-xs text-slate-900 dark:text-white focus:outline-none"
                 >
                   <option value="active">Đang mở bán</option>
                   <option value="paused">Tạm ngừng bán</option>
@@ -1302,12 +1361,12 @@ export const SystemSettingsServicesView: React.FC = () => {
             </div>
 
             <div className="space-y-1.5">
-              <label className="font-semibold text-white block">Mô tả gói cước:</label>
+              <label className="font-semibold text-slate-900 dark:text-white block">Mô tả gói cước:</label>
               <textarea
                 rows={3}
                 value={editingPlan.description}
                 onChange={(e) => setEditingPlan({ ...editingPlan, description: e.target.value })}
-                className="w-full rounded-xl bg-slate-900 border border-slate-700 p-3 text-xs text-slate-200 leading-relaxed focus:outline-none"
+                className="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-xs text-slate-900 dark:text-white leading-relaxed focus:outline-none"
               />
             </div>
 
@@ -1319,7 +1378,7 @@ export const SystemSettingsServicesView: React.FC = () => {
                 variant="default"
                 size="sm"
                 onClick={handleSavePlanEdit}
-                className="bg-emerald-600 hover:bg-emerald-500 text-white gap-1.5"
+                className="bg-blue-700 hover:bg-blue-700 text-white gap-1.5"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>Lưu Thay đổi</span>
@@ -1337,24 +1396,24 @@ export const SystemSettingsServicesView: React.FC = () => {
         onClose={() => setIsAddKeyModalOpen(false)}
         title="Cấp mới Khóa API Tích hợp Đối tác (Partner API Key)"
       >
-        <div className="space-y-4 text-xs text-slate-300">
+        <div className="space-y-4 text-xs text-slate-700 dark:text-slate-300">
           <div className="space-y-1.5">
-            <label className="font-semibold text-white block">Tên đối tác / Tổ chức / Doanh nghiệp:</label>
+            <label className="font-semibold text-slate-900 dark:text-white block">Tên đối tác / Tổ chức / Doanh nghiệp:</label>
             <Input
               placeholder="VD: Khoa Luật — Trường ĐH Bách Khoa"
               value={newKeyData.name}
               onChange={(e) => setNewKeyData({ ...newKeyData, name: e.target.value })}
-              className="bg-slate-900 border-slate-700 text-xs"
+              className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-xs"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="font-semibold text-white block">Phân loại đối tác:</label>
+              <label className="font-semibold text-slate-900 dark:text-white block">Phân loại đối tác:</label>
               <select
                 value={newKeyData.partnerType}
                 onChange={(e) => setNewKeyData({ ...newKeyData, partnerType: e.target.value })}
-                className="w-full h-9 rounded-lg bg-slate-900 border border-slate-700 px-3 text-xs text-slate-200 focus:outline-none"
+                className="w-full h-9 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 text-xs text-slate-900 dark:text-white focus:outline-none"
               >
                 <option value="Trường Đại học">Trường Đại học</option>
                 <option value="Doanh nghiệp Tư vấn">Doanh nghiệp Tư vấn</option>
@@ -1364,19 +1423,19 @@ export const SystemSettingsServicesView: React.FC = () => {
             </div>
 
             <div className="space-y-1.5">
-              <label className="font-semibold text-white block">Email kỹ thuật phụ trách:</label>
+              <label className="font-semibold text-slate-900 dark:text-white block">Email kỹ thuật phụ trách:</label>
               <Input
                 placeholder="api@doitac.vn"
                 value={newKeyData.contactEmail}
                 onChange={(e) => setNewKeyData({ ...newKeyData, contactEmail: e.target.value })}
-                className="bg-slate-900 border-slate-700 text-xs"
+                className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-xs"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="font-semibold text-white block">Rate Limit (req/phút):</label>
+              <label className="font-semibold text-slate-900 dark:text-white block">Rate Limit (req/phút):</label>
               <Input
                 type="number"
                 min={10}
@@ -1384,12 +1443,12 @@ export const SystemSettingsServicesView: React.FC = () => {
                 onChange={(e) =>
                   setNewKeyData({ ...newKeyData, rateLimitRpm: parseInt(e.target.value) || 60 })
                 }
-                className="bg-slate-900 border-slate-700 text-xs"
+                className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-xs"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="font-semibold text-white block">Hạn mức tháng (requests):</label>
+              <label className="font-semibold text-slate-900 dark:text-white block">Hạn mức tháng (requests):</label>
               <Input
                 type="number"
                 min={1000}
@@ -1397,7 +1456,7 @@ export const SystemSettingsServicesView: React.FC = () => {
                 onChange={(e) =>
                   setNewKeyData({ ...newKeyData, monthlyLimit: parseInt(e.target.value) || 10000 })
                 }
-                className="bg-slate-900 border-slate-700 text-xs"
+                className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-xs"
               />
             </div>
           </div>
@@ -1410,7 +1469,7 @@ export const SystemSettingsServicesView: React.FC = () => {
               variant="default"
               size="sm"
               onClick={handleCreateApiKey}
-              className="bg-purple-600 hover:bg-purple-500 text-white gap-1.5"
+              className="bg-blue-700 hover:bg-blue-700 text-white gap-1.5"
             >
               <Key className="w-3.5 h-3.5" />
               <span>Cấp khóa API</span>

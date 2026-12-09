@@ -320,7 +320,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         {/* Ambient Top Spotlight Light Mesh */}
         <div 
-          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-48 bg-gradient-to-b from-indigo-500/15 via-blue-500/5 to-transparent blur-3xl rounded-full"
+          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-48 bg-gradient-to-b from-blue-500/15 via-blue-500/5 to-transparent blur-3xl rounded-full"
           aria-hidden="true"
         />
 
@@ -348,13 +348,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             ========================================================================= */}
         <div className="text-center pt-1 pb-4 relative z-10">
           <div className="inline-flex items-center justify-center gap-2 mb-2">
-            <span className="w-10 h-10 rounded-2xl bg-slate-900 dark:bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 border border-slate-700/50 dark:border-indigo-400/30">
+            <span className="w-10 h-10 rounded-2xl bg-slate-900 dark:bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20 border border-slate-700/50 dark:border-blue-400/30">
               <Scale className="w-5 h-5 text-white stroke-[2.2]" />
             </span>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-bold tracking-widest uppercase mb-1.5 border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300">
-            <Shield className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold tracking-widest uppercase mb-1.5 border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300">
+            <Shield className="w-3 h-3 text-blue-600 dark:text-blue-400" />
             <span>HỆ THỐNG XÁC THỰC BẢO MẬT</span>
           </div>
 
@@ -391,7 +391,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               className={`flex-1 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer ${
                 tab === 'login'
                   ? isDarkMode
-                    ? 'bg-indigo-600 text-white shadow-md border border-indigo-500'
+                    ? 'bg-blue-600 text-white shadow-md border border-blue-500'
                     : 'bg-white text-slate-900 shadow-sm border border-slate-200'
                   : isDarkMode
                     ? 'text-slate-400 hover:text-white'
@@ -410,14 +410,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               className={`flex-1 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer ${
                 tab === 'register'
                   ? isDarkMode
-                    ? 'bg-indigo-600 text-white shadow-md border border-indigo-500'
+                    ? 'bg-blue-600 text-white shadow-md border border-blue-500'
                     : 'bg-white text-slate-900 shadow-sm border border-slate-200'
                   : isDarkMode
                     ? 'text-slate-400 hover:text-white'
                     : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-300" />
+              <Sparkles className="w-3.5 h-3.5 text-blue-500 dark:text-blue-300" />
               <span>Đăng ký</span>
             </button>
           </div>
@@ -456,7 +456,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={regUsername}
                   onChange={(e) => setRegUsername(e.target.value)}
                   required
-                  className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/25 transition-all font-medium ${
+                  className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/25 transition-all font-medium ${
                     isDarkMode 
                       ? 'border-slate-700 bg-slate-800/80 text-white placeholder:text-slate-500' 
                       : 'border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:bg-white'
@@ -479,7 +479,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
                   required
-                  className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/25 transition-all font-medium ${
+                  className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/25 transition-all font-medium ${
                     isDarkMode 
                       ? 'border-slate-700 bg-slate-800/80 text-white placeholder:text-slate-500' 
                       : 'border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:bg-white'
@@ -501,7 +501,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   placeholder="0987654321 (không bắt buộc)"
                   value={regPhone}
                   onChange={(e) => setRegPhone(e.target.value)}
-                  className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/25 transition-all font-medium ${
+                  className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/25 transition-all font-medium ${
                     isDarkMode 
                       ? 'border-slate-700 bg-slate-800/80 text-white placeholder:text-slate-500' 
                       : 'border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:bg-white'
@@ -522,7 +522,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     value={regPassword}
                     onChange={(e) => setRegPassword(e.target.value)}
                     required
-                    className={`w-full px-3.5 py-2.5 pr-9 rounded-xl border text-sm focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/25 transition-all font-medium ${
+                    className={`w-full px-3.5 py-2.5 pr-9 rounded-xl border text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/25 transition-all font-medium ${
                       isDarkMode 
                         ? 'border-slate-700 bg-slate-800/80 text-white placeholder:text-slate-500' 
                         : 'border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:bg-white'
@@ -549,7 +549,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     value={regConfirmPassword}
                     onChange={(e) => setRegConfirmPassword(e.target.value)}
                     required
-                    className={`w-full px-3.5 py-2.5 pr-9 rounded-xl border text-sm focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/25 transition-all font-medium ${
+                    className={`w-full px-3.5 py-2.5 pr-9 rounded-xl border text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/25 transition-all font-medium ${
                       isDarkMode 
                         ? 'border-slate-700 bg-slate-800/80 text-white placeholder:text-slate-500' 
                         : 'border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:bg-white'
@@ -567,17 +567,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
 
             {/* Terms and conditions disclaimer */}
-            <div className={`pt-1 text-center text-[11px] leading-relaxed ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+            <div className={`pt-1 text-center text-xs leading-relaxed ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
               Bằng việc đăng ký, bạn đồng ý với{' '}
-              <span className="text-indigo-600 dark:text-indigo-400 cursor-pointer hover:underline font-semibold">Quy ước sử dụng</span> và{' '}
-              <span className="text-indigo-600 dark:text-indigo-400 cursor-pointer hover:underline font-semibold">Bảo mật dữ liệu</span>.
+              <span className="text-blue-600 dark:text-blue-400 cursor-pointer hover:underline font-semibold">Quy ước sử dụng</span> và{' '}
+              <span className="text-blue-600 dark:text-blue-400 cursor-pointer hover:underline font-semibold">Bảo mật dữ liệu</span>.
             </div>
 
             {/* Shiny Submit Button */}
             <ShinyButton
               type="submit"
               disabled={isLoading}
-              className="w-full mt-2 py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-indigo-600 dark:hover:bg-indigo-500 font-bold text-sm tracking-wide shadow-md shadow-slate-900/10 dark:shadow-indigo-600/25 disabled:opacity-50"
+              className="w-full mt-2 py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-blue-600 dark:hover:bg-blue-500 font-bold text-sm tracking-wide shadow-md shadow-slate-900/10 dark:shadow-blue-600/25 disabled:opacity-50"
             >
               {isLoading ? 'Đang tạo tài khoản...' : 'Tạo tài khoản miễn phí'}
             </ShinyButton>
@@ -603,7 +603,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={loginIdentifier}
                   onChange={(e) => setLoginIdentifier(e.target.value)}
                   required
-                  className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/25 transition-all font-medium ${
+                  className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/25 transition-all font-medium ${
                     isDarkMode 
                       ? 'border-slate-700 bg-slate-800/80 text-white placeholder:text-slate-500' 
                       : 'border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:bg-white'
@@ -623,7 +623,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     setTab('forgot');
                     resetMessages();
                   }}
-                  className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                  className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                 >
                   Quên mật khẩu?
                 </button>
@@ -638,7 +638,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                   required
-                  className={`w-full pl-10 pr-10 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/25 transition-all font-medium ${
+                  className={`w-full pl-10 pr-10 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/25 transition-all font-medium ${
                     isDarkMode 
                       ? 'border-slate-700 bg-slate-800/80 text-white placeholder:text-slate-500' 
                       : 'border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:bg-white'
@@ -661,7 +661,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 id="rememberMe"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 accent-indigo-600 cursor-pointer"
+                className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 accent-indigo-600 cursor-pointer"
               />
               <label htmlFor="rememberMe" className={`text-xs cursor-pointer select-none font-medium ${
                 isDarkMode ? 'text-slate-300' : 'text-slate-600'
@@ -674,7 +674,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <ShinyButton
               type="submit"
               disabled={isLoading}
-              className="w-full mt-2 py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-indigo-600 dark:hover:bg-indigo-500 font-bold text-sm tracking-wide shadow-md shadow-slate-900/10 dark:shadow-indigo-600/25 disabled:opacity-50"
+              className="w-full mt-2 py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-blue-600 dark:hover:bg-blue-500 font-bold text-sm tracking-wide shadow-md shadow-slate-900/10 dark:shadow-blue-600/25 disabled:opacity-50"
             >
               {isLoading ? 'Đang xác thực...' : 'Đăng nhập'}
             </ShinyButton>
@@ -689,9 +689,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             {forgotStep === 1 ? (
               <form onSubmit={handleSendOtp} className="space-y-3.5">
                 <div className={`p-3.5 rounded-2xl border flex items-start gap-2.5 ${
-                  isDarkMode ? 'bg-slate-800/60 border-slate-700' : 'bg-indigo-50/70 border-indigo-200'
+                  isDarkMode ? 'bg-slate-800/60 border-slate-700' : 'bg-blue-50/70 border-blue-200'
                 }`}>
-                  <Mail className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
+                  <Mail className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
                   <p className={`text-xs leading-relaxed ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
                     Hệ thống sẽ gửi mã OTP xác thực 6 số từ hòm thư quản trị <strong className="font-semibold text-slate-900 dark:text-white">nhatpham.241105@gmail.com</strong> tới email tài khoản của bạn để đặt lại mật khẩu mới.
                   </p>
@@ -710,7 +710,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       value={forgotEmail}
                       onChange={(e) => setForgotEmail(e.target.value)}
                       required
-                      className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/25 transition-all font-medium ${
+                      className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/25 transition-all font-medium ${
                         isDarkMode 
                           ? 'border-slate-700 bg-slate-800/80 text-white placeholder:text-slate-500' 
                           : 'border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:bg-white'
@@ -722,7 +722,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <ShinyButton
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-indigo-600 dark:hover:bg-indigo-500 font-bold text-sm tracking-wide shadow-md shadow-slate-900/10 dark:shadow-indigo-600/25 disabled:opacity-50"
+                  className="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-blue-600 dark:hover:bg-blue-500 font-bold text-sm tracking-wide shadow-md shadow-slate-900/10 dark:shadow-blue-600/25 disabled:opacity-50"
                 >
                   {isLoading ? 'Đang gửi mã...' : 'Gửi mã OTP qua Email'}
                 </ShinyButton>
@@ -758,7 +758,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       value={otpCode}
                       onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
                       required
-                      className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-sm font-mono tracking-widest text-center focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/25 transition-all ${
+                      className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-sm font-mono tracking-widest text-center focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/25 transition-all ${
                         isDarkMode 
                           ? 'border-slate-700 bg-slate-800/80 text-white placeholder:text-slate-500' 
                           : 'border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:bg-white'
@@ -781,7 +781,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       required
-                      className={`w-full pl-10 pr-10 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/25 transition-all font-medium ${
+                      className={`w-full pl-10 pr-10 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/25 transition-all font-medium ${
                         isDarkMode 
                           ? 'border-slate-700 bg-slate-800/80 text-white placeholder:text-slate-500' 
                           : 'border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:bg-white'
@@ -811,7 +811,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       value={confirmNewPassword}
                       onChange={(e) => setConfirmNewPassword(e.target.value)}
                       required
-                      className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/25 transition-all font-medium ${
+                      className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/25 transition-all font-medium ${
                         isDarkMode 
                           ? 'border-slate-700 bg-slate-800/80 text-white placeholder:text-slate-500' 
                           : 'border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:bg-white'
@@ -823,7 +823,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <ShinyButton
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-indigo-600 dark:hover:bg-indigo-500 font-bold text-sm tracking-wide shadow-md shadow-slate-900/10 dark:shadow-indigo-600/25 disabled:opacity-50"
+                  className="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-blue-600 dark:hover:bg-blue-500 font-bold text-sm tracking-wide shadow-md shadow-slate-900/10 dark:shadow-blue-600/25 disabled:opacity-50"
                 >
                   {isLoading ? 'Đang đổi mật khẩu...' : 'Xác nhận & Đổi mật khẩu'}
                 </ShinyButton>
@@ -841,7 +841,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   isDarkMode ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <ArrowLeft className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                <ArrowLeft className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                 <span>Quay lại trang Đăng nhập</span>
               </button>
             </div>
@@ -856,7 +856,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className={`w-full border-t ${isDarkMode ? 'border-[#272967]' : 'border-slate-200'}`} />
           </div>
           <div className="relative flex justify-center text-xs">
-            <span className={`px-3 font-bold uppercase tracking-wider text-[10px] ${
+            <span className={`px-3 font-bold uppercase tracking-wider text-xs ${
               isDarkMode ? 'bg-slate-900 text-slate-400' : 'bg-white text-slate-400'
             }`}>
               HOẶC TIẾP TỤC VỚI
@@ -880,7 +880,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             }`}
           >
             {oauthLoading === 'google' ? (
-              <Loader2 className="w-4 h-4 animate-spin text-indigo-500 shrink-0" />
+              <Loader2 className="w-4 h-4 animate-spin text-blue-500 shrink-0" />
             ) : (
               <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                 <path
@@ -932,12 +932,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         {/* Hướng dẫn nhanh nếu chưa điền Client ID / App ID vào .env */}
         {oauthSetupHint && (
-          <div className={`mt-3 p-3 rounded-2xl border text-[11px] leading-relaxed space-y-2 ${
+          <div className={`mt-3 p-3 rounded-2xl border text-xs leading-relaxed space-y-2 ${
             isDarkMode
               ? 'bg-slate-800/80 border-slate-700 text-slate-300'
               : 'bg-slate-50 border-slate-200 text-slate-600'
           }`}>
-            <div className="font-bold text-indigo-600 dark:text-indigo-400">
+            <div className="font-bold text-blue-600 dark:text-blue-400">
               Hướng dẫn kích hoạt OAuth 2.0 ({oauthSetupHint.provider === 'google' ? 'Google Cloud Console' : 'Meta for Developers'}):
             </div>
             <div>
@@ -952,7 +952,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div>
               2. Khai báo Redirect URI sau trên trang quản trị ứng dụng:
               <div className="mt-1 flex items-center gap-1.5">
-                <code className={`flex-1 truncate px-2 py-1 rounded-lg font-mono text-[10px] border ${
+                <code className={`flex-1 truncate px-2 py-1 rounded-lg font-mono text-xs border ${
                   isDarkMode ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-white border-slate-200 text-slate-800'
                 }`}>
                   {oauthSetupHint.redirectUri}
@@ -960,7 +960,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <button
                   type="button"
                   onClick={() => handleCopyRedirectUri(oauthSetupHint.redirectUri)}
-                  className="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-semibold flex items-center gap-1 shrink-0 cursor-pointer"
+                  className="px-2 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1 shrink-0 cursor-pointer"
                 >
                   {copiedUri ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                   <span>{copiedUri ? 'Đã chép' : 'Chép'}</span>
@@ -979,12 +979,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             href="https://zalo.me/0938361919"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline"
+            className="text-blue-600 dark:text-blue-400 font-bold hover:underline"
           >
             Chat Zalo
           </a>{' '}
           hoặc gọi{' '}
-          <a href="tel:0938361919" className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">
+          <a href="tel:0938361919" className="text-blue-600 dark:text-blue-400 font-bold hover:underline">
             0938 36 1919
           </a>
         </div>

@@ -17,7 +17,7 @@ export interface TabsProps {
 
 export const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange, className }) => {
   return (
-    <div className={cn('flex items-center gap-1.5 p-1 bg-slate-900/90 rounded-xl border border-slate-800', className)}>
+    <div className={cn('flex items-center gap-1.5 p-1 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800', className)}>
       {tabs.map((tab) => {
         const isActive = activeTab === tab.id;
         return (
@@ -27,14 +27,14 @@ export const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange, className
             className={cn(
               'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 select-none',
               isActive
-                ? 'bg-slate-800 text-sky-400 shadow-md border border-slate-700/80'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+                ? 'bg-slate-100 dark:bg-slate-800 text-blue-700 dark:text-blue-300 shadow-md border border-slate-200 dark:border-slate-800'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
             )}
           >
             {tab.icon && <span>{tab.icon}</span>}
             <span>{tab.label}</span>
             {tab.badge !== undefined && (
-              <span className={cn('px-1.5 py-0.2 rounded text-[10px]', isActive ? 'bg-sky-500/20 text-sky-300' : 'bg-slate-800 text-slate-400')}>
+              <span className={cn('px-1.5 py-0.2 rounded text-xs', isActive ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400')}>
                 {tab.badge}
               </span>
             )}

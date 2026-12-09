@@ -54,7 +54,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   onStartChat,
   onOpenAuth,
   onTabChange,
-  isDarkMode = true,
+  isDarkMode = false,
   onToggleTheme
 }) => {
   const { user, isAuthenticated, logout } = useAuth();
@@ -244,9 +244,15 @@ export const HomePage: React.FC<HomePageProps> = ({
   const currentScenario = demoScenarios[activeDemoTab];
 
   return (
-    <div className="w-full bg-[#050608] text-[#dee1ea] selection:bg-[#7064f2]/30 selection:text-white transition-colors relative font-sora">
+    <div
+      className={`w-full transition-colors relative ${
+        isDarkMode
+          ? 'bg-slate-950 text-slate-100 selection:bg-blue-500/30 selection:text-white'
+          : 'bg-slate-50 text-slate-900 selection:bg-blue-600/20 selection:text-blue-900'
+      }`}
+    >
       {/* =========================================================================
-          SECTION 1: HERO — EXACT NEURAL ARCHITECTURE A / B (FROM neural_landing.html)
+          SECTION 1: HERO — NEURAL ANIMATED VIDEO STAGE
           ========================================================================= */}
       <div className="neural-stage h-screen h-[100dvh] relative overflow-hidden bg-[#02060f]">
         {/* Background Video Layer */}
@@ -264,7 +270,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         <div className="veil-neural" />
 
-        {/* NEURAL Header Bar — Enhanced with Al Jazeera / DESIGN.md Identity */}
+        {/* NEURAL Header Bar */}
         <header className="bar">
           <a
             className="brand"
@@ -323,9 +329,21 @@ export const HomePage: React.FC<HomePageProps> = ({
               >
                 <span id="solutions">Giải đề</span>
                 <svg className="caret" viewBox="0 0 9 6" aria-hidden="true">
-                  <path d="M0.7 1.1 L4.5 4.6 L8.3 1.1"/>
+                  <path d="M0.7 1.1 L4.5 4.6 L8.3 1.1" />
                 </svg>
               </a>
+              {isAuthenticated && user?.role === 'admin' && (
+                <a
+                  href="#"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (onTabChange) onTabChange('admin');
+                  }}
+                  title="Bảng Quản trị Hệ thống & Kho Dataset AI"
+                >
+                  <span>Quản trị</span>
+                </a>
+              )}
             </nav>
 
             {isAuthenticated && user ? (
@@ -343,7 +361,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     👤 {user.fullName ? (user.fullName.length > 14 ? user.fullName.slice(0, 12) + '...' : user.fullName) : 'Sinh viên'}
                   </span>
                   <svg className="navarrow" viewBox="0 0 10 9" aria-hidden="true">
-                    <path d="M0 4.5 H9.1 M5.4 0.9 L9.2 4.5 L5.4 8.1"/>
+                    <path d="M0 4.5 H9.1 M5.4 0.9 L9.2 4.5 L5.4 8.1" />
                   </svg>
                 </a>
                 <a
@@ -370,7 +388,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 >
                   <span id="login">Đăng nhập</span>
                   <svg className="navarrow" viewBox="0 0 10 9" aria-hidden="true">
-                    <path d="M0 4.5 H9.1 M5.4 0.9 L9.2 4.5 L5.4 8.1"/>
+                    <path d="M0 4.5 H9.1 M5.4 0.9 L9.2 4.5 L5.4 8.1" />
                   </svg>
                 </a>
                 <a
@@ -392,7 +410,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         <main className="hero">
           <div className="hero-eyebrow">
             <span className="section-eyebrow-bar" />
-            <span className="text-[11px] sm:text-xs font-light tracking-[0.22em] text-indigo-600 dark:text-indigo-400 uppercase">
+            <span className="text-xs font-light tracking-[0.22em] text-blue-300 uppercase">
               VLAW NEURAL STUDIO • TRỢ LÝ PHÁP LUẬT ĐẠI CƯƠNG • CHUẨN GD&ĐT
             </span>
           </div>
@@ -414,31 +432,31 @@ export const HomePage: React.FC<HomePageProps> = ({
           >
             <span id="cta">Bắt đầu giải đề ngay</span>
             <svg className="arrow" viewBox="0 0 16 11" aria-hidden="true">
-              <path d="M0 5.5 H14.6 M10.3 1.2 L14.9 5.5 L10.3 9.8"/>
+              <path d="M0 5.5 H14.6 M10.3 1.2 L14.9 5.5 L10.3 9.8" />
             </svg>
           </a>
           <ul className="feats">
             <li>
               <svg className="chev" viewBox="0 0 11 20" aria-hidden="true">
-                <path d="M1.15 1.15 L9.6 10 L1.15 18.85"/>
+                <path d="M1.15 1.15 L9.6 10 L1.15 18.85" />
               </svg>
               <span id="f1">Lập luận 4 bước chuẩn Barem</span>
             </li>
             <li>
               <svg className="chev" viewBox="0 0 11 20" aria-hidden="true">
-                <path d="M1.15 1.15 L9.6 10 L1.15 18.85"/>
+                <path d="M1.15 1.15 L9.6 10 L1.15 18.85" />
               </svg>
               <span id="f2">{liveStats.totalArticles} Điều luật số hóa</span>
             </li>
             <li>
               <svg className="chev" viewBox="0 0 11 20" aria-hidden="true">
-                <path d="M1.15 1.15 L9.6 10 L1.15 18.85"/>
+                <path d="M1.15 1.15 L9.6 10 L1.15 18.85" />
               </svg>
               <span id="f3">{liveStats.totalPrinciples} Barem chuẩn GD&ĐT</span>
             </li>
             <li>
               <svg className="chev" viewBox="0 0 11 20" aria-hidden="true">
-                <path d="M1.15 1.15 L9.6 10 L1.15 18.85"/>
+                <path d="M1.15 1.15 L9.6 10 L1.15 18.85" />
               </svg>
               <span id="f4">Triệt tiêu ảo giác {liveStats.zeroHallucinationRate}%</span>
             </li>
@@ -454,243 +472,152 @@ export const HomePage: React.FC<HomePageProps> = ({
       </div>
 
       {/* Section 2: Interactive Legal Workspace & Scenario Simulator */}
-      <section className={`relative pt-16 pb-24 border-b transition-colors ${
-        isDarkMode ? 'bg-[#181818] border-[#272967]/60 text-[#dee1ea]' : 'bg-[#ffffff] border-[#d8d8d8] text-[#333333]'
-      }`}>
+      <section
+        className={`relative pt-14 pb-20 border-b transition-colors ${
+          isDarkMode
+            ? 'bg-slate-900/50 border-slate-800 text-slate-100'
+            : 'bg-slate-50 border-slate-200 text-slate-900'
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* =========================================================================
-              MAGIC UI & 21ST.DEV HERO AI PROMPT BOX & LIVE BACKEND SPOTLIGHTS
-              ========================================================================= */}
           <div className="mb-14 space-y-6">
-            {/* Interactive Prompt Box */}
-            <div className="relative rounded-3xl p-[1.5px] magic-border-beam overflow-hidden shadow-2xl">
-              <div className={`relative rounded-[23px] p-6 sm:p-8 backdrop-blur-xl border transition-colors ${
-                isDarkMode 
-                  ? 'bg-slate-950/90 border-[#272967]' 
-                  : 'bg-white/95 border-slate-200 shadow-xl'
-              }`}>
-                {/* Floating Ambient Glow Orbs */}
-                <div className="absolute -top-12 -left-12 w-64 h-64 rounded-full bg-amber-500/15 blur-3xl pointer-events-none animate-float-orb" />
-                <div className="absolute -bottom-12 -right-12 w-64 h-64 rounded-full bg-teal-500/15 blur-3xl pointer-events-none animate-float-orb-slow" />
+            {/* Clean Interactive Prompt Card */}
+            <div
+              className={`rounded-2xl p-6 sm:p-8 border shadow-xs ${
+                isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+              }`}
+            >
+              <div className="max-w-3xl mx-auto text-center space-y-4">
+                <h3 className={`text-xl sm:text-2xl font-bold tracking-tight ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+                  Nhập bài tập tình huống hoặc câu hỏi pháp luật cần hỗ trợ
+                </h3>
 
-                <div className="relative z-10 max-w-4xl mx-auto text-center space-y-4">
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide backdrop-blur-md border bg-amber-500/15 text-amber-300 border-amber-500/30 shadow-xs">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                    <span>TRỢ LÝ AI GIẢI ĐỀ CHUẨN BAREM BỘ GD&ĐT • KHO {liveStats.totalArticles} ĐIỀU LUẬT</span>
-                  </div>
-
-                  <h3 className={`text-xl sm:text-3xl font-black tracking-tight ${
-                    isDarkMode ? 'text-white' : 'text-slate-900'
-                  }`}>
-                    Nhập bài tập tình huống hoặc câu hỏi pháp luật cần hỗ trợ
-                  </h3>
-
-                  <form onSubmit={handleSearchSubmit} className="relative mt-2">
-                    <div className={`relative flex items-center rounded-2xl border-2 transition-all p-2 backdrop-blur-md shadow-lg ${
+                <form onSubmit={handleSearchSubmit} className="relative mt-2">
+                  <div
+                    className={`flex items-center rounded-xl border p-1.5 transition-colors ${
                       isDarkMode
-                        ? 'border-slate-800 bg-slate-900/90 focus-within:border-amber-400 focus-within:ring-4 focus-within:ring-amber-400/20'
-                        : 'border-slate-200 bg-white focus-within:border-amber-500 focus-within:ring-4 focus-within:ring-amber-500/20'
-                    }`}>
-                      <Search className={`w-5 h-5 ml-3 shrink-0 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`} />
-                      <input
-                        type="text"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Ví dụ: A 17 tuổi trộm cắp xe máy 25 triệu thì phạm tội gì? Hoặc chia thừa kế theo Điều 651..."
-                        className={`w-full bg-transparent px-3 py-2 text-xs sm:text-sm font-medium focus:outline-none ${
-                          isDarkMode ? 'text-white placeholder:text-slate-500' : 'text-slate-900 placeholder:text-slate-400'
-                        }`}
-                      />
-                      {searchQuery && (
-                        <button
-                          type="button"
-                          onClick={() => setSearchQuery('')}
-                          className="text-slate-400 hover:text-white mr-2 cursor-pointer"
-                        >
-                          ✕
-                        </button>
-                      )}
-                      <ShinyButton
-                        type="submit"
-                        className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-black px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm shrink-0 shadow-md cursor-pointer transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
-                      >
-                        <Zap className="w-4 h-4 fill-current" />
-                        <span>Giải bài tập ngay</span>
-                      </ShinyButton>
-                    </div>
-                  </form>
-
-                  {/* 5 Quick Sample Pills */}
-                  <div className="flex flex-wrap items-center justify-center gap-2 pt-2 text-xs">
-                    <span className={`text-[11px] font-semibold ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                      Gợi ý câu hỏi nhanh:
-                    </span>
-                    {sampleQuestions.map((q, idx) => (
+                        ? 'border-slate-700 bg-slate-950 focus-within:border-blue-500'
+                        : 'border-slate-300 bg-white focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600/15'
+                    }`}
+                  >
+                    <Search className="w-5 h-5 ml-3 shrink-0 text-slate-400" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Ví dụ: A 17 tuổi trộm cắp xe máy 25 triệu thì phạm tội gì? Hoặc chia thừa kế theo Điều 651..."
+                      className={`w-full bg-transparent px-3 py-2 text-sm focus:outline-none ${
+                        isDarkMode ? 'text-white placeholder:text-slate-500' : 'text-slate-900 placeholder:text-slate-400'
+                      }`}
+                    />
+                    {searchQuery && (
                       <button
-                        key={idx}
                         type="button"
-                        onClick={() => {
-                          setSearchQuery(q);
-                          onStartChat(q);
-                        }}
-                        className={`px-3 py-1 rounded-xl text-[11px] font-medium border transition-all cursor-pointer ${
-                          isDarkMode
-                            ? 'bg-slate-900/80 border-slate-800 text-slate-300 hover:border-amber-400 hover:text-amber-300'
-                            : 'bg-slate-100 border-slate-200 text-slate-700 hover:border-amber-500 hover:text-amber-600'
-                        }`}
+                        onClick={() => setSearchQuery('')}
+                        className="text-slate-400 hover:text-slate-700 mr-2 cursor-pointer"
                       >
-                        {q}
+                        ✕
                       </button>
-                    ))}
+                    )}
+                    <Button type="submit" className="shrink-0">
+                      <span>Giải bài tập ngay</span>
+                    </Button>
                   </div>
+                </form>
+
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs">
+                  <span className="font-semibold text-slate-500">Gợi ý nhanh:</span>
+                  {sampleQuestions.map((q, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery(q);
+                        onStartChat(q);
+                      }}
+                      className={`px-3 py-1.5 rounded-lg font-medium border transition-colors cursor-pointer ${
+                        isDarkMode
+                          ? 'bg-slate-800 border-slate-700 text-slate-300 hover:border-blue-500'
+                          : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200'
+                      }`}
+                    >
+                      {q}
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
 
-            {/* 5 Spotlight KPI Cards (21st.dev + Anime.js NumberTicker) */}
+            {/* 5 Unified Minimal KPI Cards — Zero Rainbow Clutter */}
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
-              {/* Card 1: Tổng Điều Luật */}
-              <SpotlightCard
-                spotlightColor="rgba(16, 185, 129, 0.2)"
-                className={`p-4 rounded-2xl border transition-all duration-300 relative group ${
-                  isDarkMode
-                    ? 'bg-slate-900/80 border-slate-800 hover:border-emerald-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-500/10'
-                    : 'bg-white border-slate-200 hover:border-emerald-400 hover:-translate-y-1 hover:shadow-md'
-                }`}
-              >
-                <div className="flex items-center justify-between text-slate-400 mb-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider">Điều Luật Số Hóa</span>
-                  <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20 group-hover:scale-110 transition-transform">
-                    <Scale className="w-4 h-4" />
+              {[
+                {
+                  title: 'Điều Luật Số Hóa',
+                  icon: Scale,
+                  main: <NumberTicker value={liveStats.totalArticles} />,
+                  sub: `${liveStats.civilArticles} Dân sự • ${liveStats.criminalArticles} Hình sự`
+                },
+                {
+                  title: 'Barem Bộ GD&ĐT',
+                  icon: GraduationCap,
+                  main: <NumberTicker value={liveStats.totalPrinciples} />,
+                  sub: 'Khung lập luận 4 bước'
+                },
+                {
+                  title: 'Từ Khóa Chỉ Mục',
+                  icon: BookOpen,
+                  main: <NumberTicker value={liveStats.bm25Keywords} />,
+                  sub: 'BM25 + Hybrid Vector'
+                },
+                {
+                  title: 'Tốc Độ Truy Xuất',
+                  icon: Clock,
+                  main: (
+                    <>
+                      ~<NumberTicker value={0.28} decimalPlaces={2} />s
+                    </>
+                  ),
+                  sub: 'Phản hồi thời gian thực'
+                },
+                {
+                  title: 'Chống Ảo Giác',
+                  icon: ShieldCheck,
+                  main: <NumberTicker value={liveStats.zeroHallucinationRate} decimalPlaces={1} suffix="%" />,
+                  sub: 'Hậu kiểm căn cứ luật'
+                }
+              ].map((kpi, idx) => {
+                const Icon = kpi.icon;
+                return (
+                  <div
+                    key={idx}
+                    className={`p-4 rounded-2xl border shadow-2xs ${
+                      idx === 4 ? 'col-span-2 sm:col-span-1' : ''
+                    } ${
+                      isDarkMode
+                        ? 'bg-slate-900 border-slate-800'
+                        : 'bg-white border-slate-200'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">{kpi.title}</span>
+                      <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center">
+                        <Icon className="w-4 h-4" />
+                      </div>
+                    </div>
+                    <div className={`text-2xl font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+                      {kpi.main}
+                    </div>
+                    <div className="text-xs text-slate-500 mt-1">{kpi.sub}</div>
                   </div>
-                </div>
-                <div className="flex items-baseline gap-2">
-                  <span className={`text-2xl font-black font-display ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-                    <NumberTicker value={liveStats.totalArticles} />
-                  </span>
-                  <span className="text-[10px] font-bold text-emerald-400 flex items-center bg-emerald-500/10 px-1.5 py-0.5 rounded-full border border-emerald-500/20">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping mr-1" />
-                    RAG Sẵn sàng
-                  </span>
-                </div>
-                <div className={`text-[11px] mt-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                  {liveStats.civilArticles} Dân sự • {liveStats.criminalArticles} Hình sự
-                </div>
-              </SpotlightCard>
-
-              {/* Card 2: Barem Chuẩn GD&ĐT */}
-              <SpotlightCard
-                spotlightColor="rgba(56, 189, 248, 0.2)"
-                className={`p-4 rounded-2xl border transition-all duration-300 relative group ${
-                  isDarkMode
-                    ? 'bg-slate-900/80 border-slate-800 hover:border-sky-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-sky-500/10'
-                    : 'bg-white border-slate-200 hover:border-sky-400 hover:-translate-y-1 hover:shadow-md'
-                }`}
-              >
-                <div className="flex items-center justify-between text-slate-400 mb-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider">Barem Bộ GD&ĐT</span>
-                  <div className="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center border border-sky-500/20 group-hover:scale-110 transition-transform">
-                    <GraduationCap className="w-4 h-4" />
-                  </div>
-                </div>
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-2xl font-black text-sky-400 font-display">
-                    <NumberTicker value={liveStats.totalPrinciples} />
-                  </span>
-                  <span className={`text-xs font-bold ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>nguyên lý</span>
-                </div>
-                <div className={`text-[11px] mt-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                  Khung chấm điểm 4 bước
-                </div>
-              </SpotlightCard>
-
-              {/* Card 3: Từ Khóa Index BM25 */}
-              <SpotlightCard
-                spotlightColor="rgba(251, 191, 36, 0.2)"
-                className={`p-4 rounded-2xl border transition-all duration-300 relative group ${
-                  isDarkMode
-                    ? 'bg-slate-900/80 border-slate-800 hover:border-amber-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-amber-500/10'
-                    : 'bg-white border-slate-200 hover:border-amber-400 hover:-translate-y-1 hover:shadow-md'
-                }`}
-              >
-                <div className="flex items-center justify-between text-slate-400 mb-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider">Từ Khóa Index</span>
-                  <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center border border-amber-500/20 group-hover:scale-110 transition-transform">
-                    <Sparkles className="w-4 h-4" />
-                  </div>
-                </div>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-black text-amber-400 font-display">
-                    <NumberTicker value={liveStats.bm25Keywords} />
-                  </span>
-                  <span className="text-[10px] font-bold text-amber-300 bg-amber-500/15 px-1.5 py-0.5 rounded-full border border-amber-500/30">
-                    BM25
-                  </span>
-                </div>
-                <div className={`text-[11px] mt-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                  Khớp Intent bài tập
-                </div>
-              </SpotlightCard>
-
-              {/* Card 4: Độ trễ phản hồi */}
-              <SpotlightCard
-                spotlightColor="rgba(168, 85, 247, 0.2)"
-                className={`p-4 rounded-2xl border transition-all duration-300 relative group ${
-                  isDarkMode
-                    ? 'bg-slate-900/80 border-slate-800 hover:border-purple-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-purple-500/10'
-                    : 'bg-white border-slate-200 hover:border-purple-400 hover:-translate-y-1 hover:shadow-md'
-                }`}
-              >
-                <div className="flex items-center justify-between text-slate-400 mb-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider">Tốc Độ Phản Hồi</span>
-                  <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center border border-purple-500/20 group-hover:scale-110 transition-transform">
-                    <Clock className="w-4 h-4" />
-                  </div>
-                </div>
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-2xl font-black text-purple-400 font-display">
-                    ~<NumberTicker value={0.28} decimalPlaces={2} />s
-                  </span>
-                </div>
-                <div className={`text-[11px] mt-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                  Qwen2.5 SFT Offline
-                </div>
-              </SpotlightCard>
-
-              {/* Card 5: Triệt tiêu ảo giác */}
-              <SpotlightCard
-                spotlightColor="rgba(244, 63, 94, 0.2)"
-                className={`p-4 rounded-2xl border transition-all duration-300 relative group col-span-2 sm:col-span-1 ${
-                  isDarkMode
-                    ? 'bg-slate-900/80 border-slate-800 hover:border-rose-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-rose-500/10'
-                    : 'bg-white border-slate-200 hover:border-rose-400 hover:-translate-y-1 hover:shadow-md'
-                }`}
-              >
-                <div className="flex items-center justify-between text-slate-400 mb-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider">Triệt Tiêu Ảo Giác</span>
-                  <div className="w-8 h-8 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center border border-rose-500/20 group-hover:scale-110 transition-transform">
-                    <ShieldCheck className="w-4 h-4" />
-                  </div>
-                </div>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-black text-rose-400 font-display">
-                    <NumberTicker value={liveStats.zeroHallucinationRate} decimalPlaces={1} suffix="%" />
-                  </span>
-                  <span className="text-[10px] font-bold text-rose-300 bg-rose-500/15 px-1.5 py-0.5 rounded-full border border-rose-500/30">
-                    4 Tầng
-                  </span>
-                </div>
-                <div className={`text-[11px] mt-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                  Hậu kiểm căn cứ luật
-                </div>
-              </SpotlightCard>
+                );
+              })}
             </div>
           </div>
 
           <div className="text-center max-w-3xl mx-auto mb-12">
             <div className="section-eyebrow-lockup justify-center mb-3">
               <span className="section-eyebrow-bar" />
-              <span className="text-xs uppercase font-light tracking-[0.2em] text-indigo-600 dark:text-indigo-400">
+              <span className="text-xs uppercase font-light tracking-[0.2em] text-blue-600 dark:text-blue-400">
                 KHÁM PHÁ TRỰC QUAN HỆ THỐNG
               </span>
             </div>
@@ -763,7 +690,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                 <div className="flex items-center gap-2">
                   <div className="live-badge flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping mr-1" />
+                    <span className="w-2 h-2 rounded-full bg-emerald-400  mr-1" />
                     <span>ONLINE • Triệt tiêu {liveStats.zeroHallucinationRate}% Ảo giác</span>
                   </div>
                 </div>
@@ -776,7 +703,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className={`hidden lg:flex lg:col-span-1 border-r flex-col items-center py-5 gap-6 ${
                   isDarkMode ? 'bg-[#0a0b0f]/80 border-[#272967]/60' : 'bg-[#faf8f5] border-[#d8d8d8]'
                 }`}>
-                  <div className="w-10 h-10 rounded-lg bg-slate-900 dark:bg-indigo-600 text-white flex items-center justify-center shadow-md">
+                  <div className="w-10 h-10 rounded-lg bg-slate-900 dark:bg-blue-600 text-white flex items-center justify-center shadow-md">
                     <Scale className="w-5 h-5 text-white" />
                   </div>
                   <div className={`w-9 h-9 rounded-lg flex items-center justify-center border cursor-pointer ${
@@ -800,7 +727,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className={`hidden md:flex md:col-span-3 border-r flex-col p-3.5 space-y-2.5 ${
                   isDarkMode ? 'bg-[#0a0b0f]/60 border-[#1f1e2a]' : 'bg-[#faf8f5] border-[#d1d1cd]'
                 }`}>
-                  <div className={`text-[11px] font-semibold uppercase tracking-wider px-2 py-1 ${
+                  <div className={`text-xs font-semibold uppercase tracking-wider px-2 py-1 ${
                     isDarkMode ? 'text-[#8f94a6]' : 'text-[#72706b]'
                   }`}>
                     Đề bài thực hành mẫu
@@ -819,11 +746,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                             : 'hover:bg-white text-[#72706b]'
                       }`}
                     >
-                      <div className="flex items-center justify-between text-[11px] mb-1">
+                      <div className="flex items-center justify-between text-xs mb-1">
                         <span className={`font-semibold ${isDarkMode ? 'text-[#96c4f4]' : 'text-[#016a71]'}`}>
                           {item.category}
                         </span>
-                        <span className={`text-[10px] px-1.5 py-0.5 rounded ${
+                        <span className={`text-xs px-1.5 py-0.5 rounded ${
                           isDarkMode ? 'bg-[#1f1e2a] text-[#8f94a6]' : 'bg-slate-100 text-slate-500'
                         }`}>
                           {item.badge}
@@ -832,7 +759,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       <p className="text-xs line-clamp-1 font-medium">{item.title}</p>
                     </div>
                   ))}
-                  <div className={`mt-auto pt-3 border-t px-2 text-[11px] flex items-center justify-between ${
+                  <div className={`mt-auto pt-3 border-t px-2 text-xs flex items-center justify-between ${
                     isDarkMode ? 'border-[#1f1e2a] text-[#8f94a6]' : 'border-[#d1d1cd] text-[#72706b]'
                   }`}>
                     <span>Trạng thái máy chủ</span>
@@ -876,7 +803,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             Lời giải chuẩn Barem Bộ GD&ĐT
                           </span>
                         </div>
-                        <span className={`text-[10px] px-2.5 py-0.5 rounded-full border font-mono ${
+                        <span className={`text-xs px-2.5 py-0.5 rounded-full border font-mono ${
                           isDarkMode 
                             ? 'bg-[#7064f2]/10 border-[#7064f2]/30 text-[#96c4f4]' 
                             : 'bg-[#016a71]/10 border-[#016a71]/30 text-[#016a71]'
@@ -889,7 +816,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       <div className={`p-3 rounded-lg border text-xs ${
                         isDarkMode ? 'bg-[#151822] border-[#1f1e2a]' : 'bg-[#faf8f5] border-[#d1d1cd]'
                       }`}>
-                        <span className={`block text-[10px] uppercase font-bold tracking-wider mb-1 ${
+                        <span className={`block text-xs uppercase font-bold tracking-wider mb-1 ${
                           isDarkMode ? 'text-[#8f94a6]' : 'text-[#72706b]'
                         }`}>
                           Căn cứ pháp lý viện dẫn:
@@ -934,7 +861,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className={`hidden lg:flex lg:col-span-3 border-l flex-col p-5 space-y-4 ${
                   isDarkMode ? 'bg-[#0a0b0f]/80 border-[#1f1e2a]' : 'bg-[#faf8f5] border-[#d1d1cd]'
                 }`}>
-                  <div className={`text-[11px] font-semibold uppercase tracking-wider ${
+                  <div className={`text-xs font-semibold uppercase tracking-wider ${
                     isDarkMode ? 'text-[#8f94a6]' : 'text-[#72706b]'
                   }`}>
                     Thông số kiểm định
@@ -949,7 +876,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
                     <div className="absolute bottom-2.5 left-2.5 right-2.5">
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900 dark:bg-indigo-600 text-black">
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-900 dark:bg-blue-600 text-black">
                         {currentScenario.category}
                       </span>
                       <div className="text-xs text-white font-medium mt-1 truncate">
@@ -961,11 +888,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div className={`p-3.5 rounded-xl border ${
                     isDarkMode ? 'bg-[#151822] border-[#1f1e2a]' : 'bg-white border-[#d1d1cd]'
                   }`}>
-                    <div className={`text-[10px] ${isDarkMode ? 'text-[#8f94a6]' : 'text-[#72706b]'}`}>Kết quả thẩm định</div>
+                    <div className={`text-xs ${isDarkMode ? 'text-[#8f94a6]' : 'text-[#72706b]'}`}>Kết quả thẩm định</div>
                     <div className={`text-2xl font-medium mt-0.5 ${isDarkMode ? 'text-white' : 'text-[#27251e]'}`}>
                       {currentScenario.score}
                     </div>
-                    <div className="text-[10px] text-emerald-400 mt-1 flex items-center gap-1 font-medium">
+                    <div className="text-xs text-emerald-400 mt-1 flex items-center gap-1 font-medium">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>Đạt chuẩn Bộ Giáo Dục</span>
                     </div>
@@ -974,11 +901,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div className={`p-3.5 rounded-xl border ${
                     isDarkMode ? 'bg-[#151822] border-[#1f1e2a]' : 'bg-white border-[#d1d1cd]'
                   }`}>
-                    <div className={`text-[10px] ${isDarkMode ? 'text-[#8f94a6]' : 'text-[#72706b]'}`}>Thời gian phản hồi</div>
+                    <div className={`text-xs ${isDarkMode ? 'text-[#8f94a6]' : 'text-[#72706b]'}`}>Thời gian phản hồi</div>
                     <div className={`text-2xl font-medium mt-0.5 ${isDarkMode ? 'text-[#ffe2b2]' : 'text-[#016a71]'}`}>
                       {currentScenario.latency}
                     </div>
-                    <div className={`text-[10px] mt-1 ${isDarkMode ? 'text-[#b2b8cd]' : 'text-[#72706b]'}`}>
+                    <div className={`text-xs mt-1 ${isDarkMode ? 'text-[#b2b8cd]' : 'text-[#72706b]'}`}>
                       Chạy offline máy chủ nội bộ
                     </div>
                   </div>
@@ -986,7 +913,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div className={`p-3.5 rounded-xl border space-y-2.5 ${
                     isDarkMode ? 'bg-[#151822] border-[#1f1e2a]' : 'bg-white border-[#d1d1cd]'
                   }`}>
-                    <div className={`text-[10px] font-semibold ${isDarkMode ? 'text-[#8f94a6]' : 'text-[#72706b]'}`}>Kiến trúc 4 Tầng</div>
+                    <div className={`text-xs font-semibold ${isDarkMode ? 'text-[#8f94a6]' : 'text-[#72706b]'}`}>Kiến trúc 4 Tầng</div>
                     <div className={`flex items-center gap-2 text-xs ${isDarkMode ? 'text-[#dee1ea]' : 'text-[#27251e]'}`}>
                       <span className={`w-1.5 h-1.5 rounded-full ${isDarkMode ? 'bg-[#96c4f4]' : 'bg-[#016a71]'}`} />
                       <span>Tầng 1: Lọc điều luật RAG</span>
@@ -1128,7 +1055,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div className={`group rounded-2xl border overflow-hidden transition-all duration-300 flex flex-col ${
               isDarkMode 
                 ? 'bg-[#181818] border-[#272967] hover:border-[#dba200]/70' 
-                : 'bg-[#fdfbfa] border-[#d1d1cd] hover:border-indigo-500'
+                : 'bg-[#fdfbfa] border-[#d1d1cd] hover:border-blue-500'
             }`}>
               <div className="h-56 overflow-hidden relative">
                 <img
@@ -1148,7 +1075,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="p-6 flex-1 flex flex-col justify-between">
                 <div>
                   <h3 className={`text-xl font-bold mb-2.5 transition-colors ${
-                    isDarkMode ? 'text-white group-hover:text-[#ffa000]' : 'text-[#181818] group-hover:text-indigo-600 dark:text-indigo-400'
+                    isDarkMode ? 'text-white group-hover:text-[#ffa000]' : 'text-[#181818] group-hover:text-blue-600 dark:text-blue-400'
                   }`}>
                     Phân tích 4 Yếu tố Vi phạm
                   </h3>
@@ -1160,7 +1087,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <button
                     onClick={() => onStartChat('Phân tích 4 yếu tố cấu thành vi phạm pháp luật?')}
                     className={`inline-flex items-center text-xs font-semibold group-hover:translate-x-1 transition-all cursor-pointer ${
-                      isDarkMode ? 'text-[#ffa000] hover:text-white' : 'text-indigo-600 dark:text-indigo-400 hover:text-[#181818]'
+                      isDarkMode ? 'text-[#ffa000] hover:text-white' : 'text-blue-600 dark:text-blue-400 hover:text-[#181818]'
                     }`}
                   >
                     <span>Trải nghiệm chuyên đề này</span>
@@ -1173,8 +1100,8 @@ export const HomePage: React.FC<HomePageProps> = ({
             {/* Card 2: Cán cân công lý & Lập luận chi tiết (Featured) */}
             <div className={`group rounded-2xl border overflow-hidden transition-all duration-300 flex flex-col relative ${
               isDarkMode 
-                ? 'bg-[#100e2f] border-[#dba200] shadow-[0_0_20px_rgba(219,162,0,0.15)] hover:border-indigo-500' 
-                : 'bg-[#fdfbfa] border-indigo-500 shadow-sm hover:border-[#dba200]'
+                ? 'bg-[#100e2f] border-[#dba200] shadow-[0_0_20px_rgba(219,162,0,0.15)] hover:border-blue-500' 
+                : 'bg-[#fdfbfa] border-blue-500 shadow-sm hover:border-[#dba200]'
             }`}>
               <BorderBeam
                 size={240}
@@ -1192,14 +1119,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className={`absolute inset-0 bg-gradient-to-t ${
                   isDarkMode ? 'from-[#100e2f] via-[#100e2f]/40' : 'from-[#fdfbfa] via-[#fdfbfa]/40'
                 } to-transparent`} />
-                <div className="absolute top-4 right-4 px-3 py-1 rounded-full text-black text-xs font-bold shadow-sm bg-slate-900 dark:bg-indigo-600">
+                <div className="absolute top-4 right-4 px-3 py-1 rounded-full text-black text-xs font-bold shadow-sm bg-slate-900 dark:bg-blue-600">
                   Đặc sắc nhất
                 </div>
               </div>
               <div className="p-6 flex-1 flex flex-col justify-between">
                 <div>
                   <h3 className={`text-xl font-bold mb-2.5 transition-colors ${
-                    isDarkMode ? 'text-white group-hover:text-[#ffa000]' : 'text-[#181818] group-hover:text-indigo-600 dark:text-indigo-400'
+                    isDarkMode ? 'text-white group-hover:text-[#ffa000]' : 'text-[#181818] group-hover:text-blue-600 dark:text-blue-400'
                   }`}>
                     Trích dẫn Chuẩn Từng Điều Luật
                   </h3>
@@ -1211,7 +1138,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <button
                     onClick={() => onStartChat('Giải bài tập tình huống chi tiết theo chuẩn Bộ GD&ĐT')}
                     className={`inline-flex items-center text-xs font-semibold group-hover:translate-x-1 transition-all cursor-pointer ${
-                      isDarkMode ? 'text-[#ffa000] hover:text-white' : 'text-indigo-600 dark:text-indigo-400 hover:text-[#181818]'
+                      isDarkMode ? 'text-[#ffa000] hover:text-white' : 'text-blue-600 dark:text-blue-400 hover:text-[#181818]'
                     }`}
                   >
                     <span>Xem bài giải trích dẫn mẫu</span>
@@ -1225,7 +1152,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div className={`group rounded-2xl border overflow-hidden transition-all duration-300 flex flex-col ${
               isDarkMode 
                 ? 'bg-[#181818] border-[#272967] hover:border-[#dba200]/70' 
-                : 'bg-[#fdfbfa] border-[#d1d1cd] hover:border-indigo-500'
+                : 'bg-[#fdfbfa] border-[#d1d1cd] hover:border-blue-500'
             }`}>
               <div className="h-56 overflow-hidden relative">
                 <img
@@ -1245,7 +1172,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="p-6 flex-1 flex flex-col justify-between">
                 <div>
                   <h3 className={`text-xl font-bold mb-2.5 transition-colors ${
-                    isDarkMode ? 'text-white group-hover:text-[#ffa000]' : 'text-[#181818] group-hover:text-indigo-600 dark:text-indigo-400'
+                    isDarkMode ? 'text-white group-hover:text-[#ffa000]' : 'text-[#181818] group-hover:text-blue-600 dark:text-blue-400'
                   }`}>
                     Xuất File PDF In Ấn & Nộp Bài
                   </h3>
@@ -1257,7 +1184,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <button
                     onClick={() => onStartChat()}
                     className={`inline-flex items-center text-xs font-semibold group-hover:translate-x-1 transition-all cursor-pointer ${
-                      isDarkMode ? 'text-[#ffa000] hover:text-white' : 'text-indigo-600 dark:text-indigo-400 hover:text-[#181818]'
+                      isDarkMode ? 'text-[#ffa000] hover:text-white' : 'text-blue-600 dark:text-blue-400 hover:text-[#181818]'
                     }`}
                   >
                     <span>Khởi tạo văn bản mẫu</span>
@@ -1271,7 +1198,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div className={`group rounded-2xl border overflow-hidden transition-all duration-300 flex flex-col ${
               isDarkMode 
                 ? 'bg-[#181818] border-[#272967] hover:border-[#dba200]/70' 
-                : 'bg-[#fdfbfa] border-[#d1d1cd] hover:border-indigo-500'
+                : 'bg-[#fdfbfa] border-[#d1d1cd] hover:border-blue-500'
             }`}>
               <div className="h-56 overflow-hidden relative">
                 <img
@@ -1291,7 +1218,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="p-6 flex-1 flex flex-col justify-between">
                 <div>
                   <h3 className={`text-xl font-bold mb-2.5 transition-colors ${
-                    isDarkMode ? 'text-white group-hover:text-[#ffa000]' : 'text-[#181818] group-hover:text-indigo-600 dark:text-indigo-400'
+                    isDarkMode ? 'text-white group-hover:text-[#ffa000]' : 'text-[#181818] group-hover:text-blue-600 dark:text-blue-400'
                   }`}>
                     Rèn Luyện Kỹ Năng Diễn Án
                   </h3>
@@ -1303,7 +1230,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <button
                     onClick={() => onStartChat('Kỹ năng tranh tụng và giải bài tập diễn án môn Pháp luật đại cương')}
                     className={`inline-flex items-center text-xs font-semibold group-hover:translate-x-1 transition-all cursor-pointer ${
-                      isDarkMode ? 'text-[#ffa000] hover:text-white' : 'text-indigo-600 dark:text-indigo-400 hover:text-[#181818]'
+                      isDarkMode ? 'text-[#ffa000] hover:text-white' : 'text-blue-600 dark:text-blue-400 hover:text-[#181818]'
                     }`}
                   >
                     <span>Trải nghiệm tranh tụng diễn án</span>
@@ -1317,7 +1244,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div className={`group rounded-2xl border overflow-hidden transition-all duration-300 flex flex-col ${
               isDarkMode 
                 ? 'bg-[#181818] border-[#272967] hover:border-[#dba200]/70' 
-                : 'bg-[#fdfbfa] border-[#d1d1cd] hover:border-indigo-500'
+                : 'bg-[#fdfbfa] border-[#d1d1cd] hover:border-blue-500'
             }`}>
               <div className="h-56 overflow-hidden relative">
                 <img
@@ -1337,7 +1264,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="p-6 flex-1 flex flex-col justify-between">
                 <div>
                   <h3 className={`text-xl font-bold mb-2.5 transition-colors ${
-                    isDarkMode ? 'text-white group-hover:text-[#ffa000]' : 'text-[#181818] group-hover:text-indigo-600 dark:text-indigo-400'
+                    isDarkMode ? 'text-white group-hover:text-[#ffa000]' : 'text-[#181818] group-hover:text-blue-600 dark:text-blue-400'
                   }`}>
                     Giải Quyết Tranh Chấp Hợp Đồng
                   </h3>
@@ -1349,7 +1276,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <button
                     onClick={() => onStartChat('Giải bài tập tình huống tranh chấp hợp đồng thương mại và bồi thường thiệt hại')}
                     className={`inline-flex items-center text-xs font-semibold group-hover:translate-x-1 transition-all cursor-pointer ${
-                      isDarkMode ? 'text-[#ffa000] hover:text-white' : 'text-indigo-600 dark:text-indigo-400 hover:text-[#181818]'
+                      isDarkMode ? 'text-[#ffa000] hover:text-white' : 'text-blue-600 dark:text-blue-400 hover:text-[#181818]'
                     }`}
                   >
                     <span>Xem bài tập tranh chấp hợp đồng</span>
@@ -1363,7 +1290,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div className={`group rounded-2xl border overflow-hidden transition-all duration-300 flex flex-col ${
               isDarkMode 
                 ? 'bg-[#181818] border-[#272967] hover:border-[#dba200]/70' 
-                : 'bg-[#fdfbfa] border-[#d1d1cd] hover:border-indigo-500'
+                : 'bg-[#fdfbfa] border-[#d1d1cd] hover:border-blue-500'
             }`}>
               <div className="h-56 overflow-hidden relative">
                 <img
@@ -1383,7 +1310,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="p-6 flex-1 flex flex-col justify-between">
                 <div>
                   <h3 className={`text-xl font-bold mb-2.5 transition-colors ${
-                    isDarkMode ? 'text-white group-hover:text-[#ffa000]' : 'text-[#181818] group-hover:text-indigo-600 dark:text-indigo-400'
+                    isDarkMode ? 'text-white group-hover:text-[#ffa000]' : 'text-[#181818] group-hover:text-blue-600 dark:text-blue-400'
                   }`}>
                     Kho 500+ Bộ Đề Kèm Barem Chuẩn Bộ GD&ĐT
                   </h3>
@@ -1395,7 +1322,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <button
                     onClick={() => onStartChat('Đề thi mẫu môn Pháp luật đại cương có đáp án chi tiết')}
                     className={`inline-flex items-center text-xs font-semibold group-hover:translate-x-1 transition-all cursor-pointer ${
-                      isDarkMode ? 'text-[#ffa000] hover:text-white' : 'text-indigo-600 dark:text-indigo-400 hover:text-[#181818]'
+                      isDarkMode ? 'text-[#ffa000] hover:text-white' : 'text-blue-600 dark:text-blue-400 hover:text-[#181818]'
                     }`}
                   >
                     <span>Khám phá kho đề thi mẫu</span>
@@ -1438,7 +1365,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Step 1 */}
             <div className={`group rounded-2xl border overflow-hidden flex flex-col transition-all duration-300 ${
-              isDarkMode ? 'bg-[#181818] border-[#272967] hover:border-[#dba200]' : 'bg-white border-[#d1d1cd] hover:border-indigo-500'
+              isDarkMode ? 'bg-[#181818] border-[#272967] hover:border-[#dba200]' : 'bg-white border-[#d1d1cd] hover:border-blue-500'
             }`}>
               <div className="h-44 overflow-hidden relative">
                 <img
@@ -1447,7 +1374,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-85"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-                <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900 dark:bg-indigo-600 text-black">
+                <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-900 dark:bg-blue-600 text-black">
                   Bước 01
                 </div>
               </div>
@@ -1463,7 +1390,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <button
                   onClick={() => onStartChat('Phương pháp tóm tắt tình huống pháp luật đại cương')}
                   className={`mt-4 inline-flex items-center text-xs font-semibold ${
-                    isDarkMode ? 'text-[#ffa000] hover:text-white' : 'text-indigo-600 dark:text-indigo-400 hover:text-[#181818]'
+                    isDarkMode ? 'text-[#ffa000] hover:text-white' : 'text-blue-600 dark:text-blue-400 hover:text-[#181818]'
                   } cursor-pointer`}
                 >
                   <span>Tìm hiểu bước này</span>
@@ -1474,7 +1401,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
             {/* Step 2 */}
             <div className={`group rounded-2xl border overflow-hidden flex flex-col transition-all duration-300 ${
-              isDarkMode ? 'bg-[#181818] border-[#272967] hover:border-[#dba200]' : 'bg-white border-[#d1d1cd] hover:border-indigo-500'
+              isDarkMode ? 'bg-[#181818] border-[#272967] hover:border-[#dba200]' : 'bg-white border-[#d1d1cd] hover:border-blue-500'
             }`}>
               <div className="h-44 overflow-hidden relative">
                 <img
@@ -1483,7 +1410,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-85"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-                <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900 dark:bg-indigo-600 text-black">
+                <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-900 dark:bg-blue-600 text-black">
                   Bước 02
                 </div>
               </div>
@@ -1499,7 +1426,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <button
                   onClick={() => onStartChat('Cách bóc tách 4 yếu tố vi phạm pháp luật')}
                   className={`mt-4 inline-flex items-center text-xs font-semibold ${
-                    isDarkMode ? 'text-[#ffa000] hover:text-white' : 'text-indigo-600 dark:text-indigo-400 hover:text-[#181818]'
+                    isDarkMode ? 'text-[#ffa000] hover:text-white' : 'text-blue-600 dark:text-blue-400 hover:text-[#181818]'
                   } cursor-pointer`}
                 >
                   <span>Tìm hiểu bước này</span>
@@ -1510,7 +1437,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
             {/* Step 3 */}
             <div className={`group rounded-2xl border overflow-hidden flex flex-col transition-all duration-300 ${
-              isDarkMode ? 'bg-[#181818] border-[#272967] hover:border-[#dba200]' : 'bg-white border-[#d1d1cd] hover:border-indigo-500'
+              isDarkMode ? 'bg-[#181818] border-[#272967] hover:border-[#dba200]' : 'bg-white border-[#d1d1cd] hover:border-blue-500'
             }`}>
               <div className="h-44 overflow-hidden relative">
                 <img
@@ -1519,7 +1446,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-85"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-                <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900 dark:bg-indigo-600 text-black">
+                <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-900 dark:bg-blue-600 text-black">
                   Bước 03
                 </div>
               </div>
@@ -1535,7 +1462,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <button
                   onClick={() => onStartChat('Tra cứu điều khoản luật áp dụng vào bài tập')}
                   className={`mt-4 inline-flex items-center text-xs font-semibold ${
-                    isDarkMode ? 'text-[#ffa000] hover:text-white' : 'text-indigo-600 dark:text-indigo-400 hover:text-[#181818]'
+                    isDarkMode ? 'text-[#ffa000] hover:text-white' : 'text-blue-600 dark:text-blue-400 hover:text-[#181818]'
                   } cursor-pointer`}
                 >
                   <span>Tìm hiểu bước này</span>
@@ -1546,7 +1473,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
             {/* Step 4 */}
             <div className={`group rounded-2xl border overflow-hidden flex flex-col transition-all duration-300 ${
-              isDarkMode ? 'bg-[#100e2f] border-[#dba200] shadow-[0_0_20px_rgba(219,162,0,0.15)]' : 'bg-white border-indigo-500 shadow-sm'
+              isDarkMode ? 'bg-[#100e2f] border-[#dba200] shadow-[0_0_20px_rgba(219,162,0,0.15)]' : 'bg-white border-blue-500 shadow-sm'
             }`}>
               <div className="h-44 overflow-hidden relative">
                 <img
@@ -1555,7 +1482,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-85"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-                <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900 dark:bg-indigo-600 text-black">
+                <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-900 dark:bg-blue-600 text-black">
                   Bước 04
                 </div>
               </div>
@@ -1571,7 +1498,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <button
                   onClick={() => onStartChat('Mẫu bài làm chuẩn barem môn Pháp luật đại cương')}
                   className={`mt-4 inline-flex items-center text-xs font-semibold ${
-                    isDarkMode ? 'text-[#ffa000] hover:text-white' : 'text-indigo-600 dark:text-indigo-400 hover:text-[#181818]'
+                    isDarkMode ? 'text-[#ffa000] hover:text-white' : 'text-blue-600 dark:text-blue-400 hover:text-[#181818]'
                   } cursor-pointer`}
                 >
                   <span>Xem bài giải mẫu</span>
@@ -1607,7 +1534,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
                   <div className="absolute bottom-2.5 left-2.5 right-2.5 text-white">
-                    <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-900 dark:bg-indigo-600 text-black">Tầng 1: RAG</span>
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-900 dark:bg-blue-600 text-black">Tầng 1: RAG</span>
                     <div className="text-xs font-bold mt-1">Kho Văn Bản Quy Phạm</div>
                   </div>
                 </div>
@@ -1623,7 +1550,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
                   <div className="absolute bottom-2.5 left-2.5 right-2.5 text-white">
-                    <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-[#ffa000] text-black">Tầng 2: Hệ Chuyên Gia</span>
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#ffa000] text-black">Tầng 2: Hệ Chuyên Gia</span>
                     <div className="text-xs font-bold mt-1">Đối Chiếu Án Lệ Thực Tiễn</div>
                   </div>
                 </div>
@@ -1639,7 +1566,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
                   <div className="absolute bottom-2.5 left-2.5 right-2.5 text-white">
-                    <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-900 dark:bg-indigo-600 text-black">Tầng 3: Qwen2.5 SFT</span>
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-900 dark:bg-blue-600 text-black">Tầng 3: Qwen2.5 SFT</span>
                     <div className="text-xs font-bold mt-1">Không Ảo Giác Điều Luật</div>
                   </div>
                 </div>
@@ -1655,7 +1582,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
                   <div className="absolute bottom-2.5 left-2.5 right-2.5 text-white">
-                    <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-400 text-black">Tầng 4: Hậu Kiểm</span>
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-400 text-black">Tầng 4: Hậu Kiểm</span>
                     <div className="text-xs font-bold mt-1">Bảo Chứng Chuẩn Barem Bộ GD&ĐT</div>
                   </div>
                 </div>
@@ -1668,7 +1595,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   : 'bg-white border-[#d1d1cd] text-[#181818]'
               }`}>
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-bold ${
-                  isDarkMode ? 'bg-slate-900 dark:bg-indigo-600 text-black' : 'bg-[#181818] text-white'
+                  isDarkMode ? 'bg-slate-900 dark:bg-blue-600 text-black' : 'bg-[#181818] text-white'
                 }`}>
                   <ShieldCheck className="w-6 h-6" />
                 </div>
@@ -1823,7 +1750,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 className={`group rounded-2xl border overflow-hidden cursor-pointer transition-all duration-300 flex flex-col ${
                   isDarkMode 
                     ? 'bg-[#181818] border-[#272967] hover:border-[#dba200]' 
-                    : 'bg-white border-[#d1d1cd] hover:border-indigo-500 shadow-sm'
+                    : 'bg-white border-[#d1d1cd] hover:border-blue-500 shadow-sm'
                 }`}
               >
                 <div className="h-44 overflow-hidden relative">
@@ -1833,7 +1760,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 opacity-85"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
-                  <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900 dark:bg-indigo-600 text-black">
+                  <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-900 dark:bg-blue-600 text-black">
                     {branch.badge}
                   </div>
                   <div className="absolute bottom-3 left-3 right-3 text-white">
@@ -1847,7 +1774,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     {branch.desc}
                   </p>
                   <div className={`mt-3 pt-2.5 border-t flex items-center justify-between text-xs font-semibold ${
-                    isDarkMode ? 'border-[#272967] text-[#ffa000]' : 'border-[#d1d1cd] text-indigo-600 dark:text-indigo-400'
+                    isDarkMode ? 'border-[#272967] text-[#ffa000]' : 'border-[#d1d1cd] text-blue-600 dark:text-blue-400'
                   }`}>
                     <span>Giải bài tập chuyên đề này</span>
                     <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -1867,10 +1794,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                   className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs font-medium cursor-pointer transition-all ${
                     isDarkMode
                       ? 'bg-[#181818]/90 border-[#272967] text-[#dee1ea] hover:border-[#dba200] hover:text-[#ffa000]'
-                      : 'bg-white border-[#d1d1cd] text-[#181818] hover:border-indigo-500 hover:text-indigo-600 dark:text-indigo-400 shadow-2xs'
+                      : 'bg-white border-[#d1d1cd] text-[#181818] hover:border-blue-500 hover:text-blue-600 dark:text-blue-400 shadow-2xs'
                   }`}
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-slate-900 dark:bg-indigo-600" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-slate-900 dark:bg-blue-600" />
                   <span>{field}</span>
                 </div>
               ))}
@@ -1883,7 +1810,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs font-medium cursor-pointer transition-all ${
                     isDarkMode
                       ? 'bg-[#181818]/90 border-[#272967] text-[#dee1ea] hover:border-[#dba200] hover:text-[#ffa000]'
-                      : 'bg-white border-[#d1d1cd] text-[#181818] hover:border-indigo-500 hover:text-indigo-600 dark:text-indigo-400 shadow-2xs'
+                      : 'bg-white border-[#d1d1cd] text-[#181818] hover:border-blue-500 hover:text-blue-600 dark:text-blue-400 shadow-2xs'
                   }`}
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
@@ -1902,17 +1829,17 @@ export const HomePage: React.FC<HomePageProps> = ({
                 className={`group p-3.5 rounded-xl border text-left transition-all duration-200 cursor-pointer ${
                   isDarkMode
                     ? 'bg-[#181818] hover:bg-[#100e2f] border-[#272967] hover:border-[#dba200]'
-                    : 'bg-[#fdfbfa] hover:bg-white border-[#d1d1cd] hover:border-indigo-500 shadow-2xs'
+                    : 'bg-[#fdfbfa] hover:bg-white border-[#d1d1cd] hover:border-blue-500 shadow-2xs'
                 }`}
               >
-                <div className={`text-[10px] font-mono mb-1.5 flex items-center justify-between ${
+                <div className={`text-xs font-mono mb-1.5 flex items-center justify-between ${
                   isDarkMode ? 'text-[#ffa000] group-hover:text-white' : 'text-[#c67100] group-hover:text-[#181818]'
                 }`}>
                   <span>#{String(idx + 1).padStart(2, '0')}</span>
                   <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
                 <div className={`text-xs font-semibold line-clamp-1 ${
-                  isDarkMode ? 'text-[#dee1ea] group-hover:text-[#ffa000]' : 'text-[#181818] group-hover:text-indigo-600 dark:text-indigo-400'
+                  isDarkMode ? 'text-[#dee1ea] group-hover:text-[#ffa000]' : 'text-[#181818] group-hover:text-blue-600 dark:text-blue-400'
                 }`}>
                   {field}
                 </div>
@@ -1957,7 +1884,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   className={`flex items-center gap-3.5 px-5 py-3 rounded-2xl border transition-all cursor-pointer ${
                     isDarkMode
                       ? 'bg-[#181818]/90 border-[#272967] hover:border-[#dba200]'
-                      : 'bg-white border-[#d1d1cd] hover:border-indigo-500 shadow-xs'
+                      : 'bg-white border-[#d1d1cd] hover:border-blue-500 shadow-xs'
                   }`}
                 >
                   <div
@@ -1970,7 +1897,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <div className={`text-xs font-semibold ${isDarkMode ? 'text-white' : 'text-[#181818]'}`}>
                       {uni.name}
                     </div>
-                    <div className={`text-[10px] ${isDarkMode ? 'text-[#8f94a6]' : 'text-[#72706b]'}`}>
+                    <div className={`text-xs ${isDarkMode ? 'text-[#8f94a6]' : 'text-[#72706b]'}`}>
                       {uni.location}
                     </div>
                   </div>
@@ -1992,7 +1919,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
               <div className="absolute bottom-3 left-3 right-3 text-white">
                 <div className="text-xs font-bold">Thảo Luận Nhóm Barem</div>
-                <div className="text-[10px] text-amber-300">Đại học Luật Hà Nội</div>
+                <div className="text-xs text-amber-300">Đại học Luật Hà Nội</div>
               </div>
             </div>
 
@@ -2007,7 +1934,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
               <div className="absolute bottom-3 left-3 right-3 text-white">
                 <div className="text-xs font-bold">Tra Cứu Văn Bản Luật</div>
-                <div className="text-[10px] text-amber-300">ĐHQG TP. Hồ Chí Minh</div>
+                <div className="text-xs text-amber-300">ĐHQG TP. Hồ Chí Minh</div>
               </div>
             </div>
 
@@ -2022,7 +1949,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
               <div className="absolute bottom-3 left-3 right-3 text-white">
                 <div className="text-xs font-bold">Mùa Thi Cử Cao Điểm</div>
-                <div className="text-[10px] text-amber-300">ĐH Kinh tế Quốc dân</div>
+                <div className="text-xs text-amber-300">ĐH Kinh tế Quốc dân</div>
               </div>
             </div>
 
@@ -2037,7 +1964,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
               <div className="absolute bottom-3 left-3 right-3 text-white">
                 <div className="text-xs font-bold">Thực Hành Diễn Án</div>
-                <div className="text-[10px] text-amber-300">Đại học Ngoại Thương</div>
+                <div className="text-xs text-amber-300">Đại học Ngoại Thương</div>
               </div>
             </div>
           </div>
@@ -2047,7 +1974,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             isDarkMode ? 'bg-[#181818] border-[#272967]' : 'bg-white border-[#d1d1cd]'
           }`}>
             <div>
-              <div className="text-2xl sm:text-3xl font-black font-display text-indigo-600 dark:text-indigo-400">
+              <div className="text-2xl sm:text-3xl font-black font-display text-blue-600 dark:text-blue-400">
                 <NumberTicker value={liveStats.totalArticles} suffix=" Điều" duration={1.6} />
               </div>
               <div className={`text-xs mt-1 ${isDarkMode ? 'text-[#a0a5b8]' : 'text-[#72706b]'}`}>Điều luật RAG số hóa</div>
@@ -2117,7 +2044,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               >
                 <div
                   className={`w-4 h-4 rounded-full shadow transition-transform ${
-                    isDarkMode ? 'bg-slate-900 dark:bg-indigo-600' : 'bg-[#181818]'
+                    isDarkMode ? 'bg-slate-900 dark:bg-blue-600' : 'bg-[#181818]'
                   } ${billingPeriod === 'year' ? 'translate-x-6' : 'translate-x-0'}`}
                 />
               </button>
@@ -2127,10 +2054,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                   : billingPeriod === 'year' ? 'text-[#181818]' : 'text-[#92918b]'
               }`}>
                 Thanh toán theo năm{' '}
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ml-1 border ${
+                <span className={`text-xs font-bold px-2 py-0.5 rounded-full ml-1 border ${
                   isDarkMode
-                    ? 'text-[#ffa000] bg-slate-900 dark:bg-indigo-600/15 border-indigo-500/40'
-                    : 'text-[#c67100] bg-slate-900 dark:bg-indigo-600/10 border-indigo-500/30'
+                    ? 'text-[#ffa000] bg-slate-900 dark:bg-blue-600/15 border-blue-500/40'
+                    : 'text-[#c67100] bg-slate-900 dark:bg-blue-600/10 border-blue-500/30'
                 }`}>
                   -20% Ưu đãi
                 </span>
@@ -2239,7 +2166,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div className={`p-6 rounded-2xl border relative overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 ${
               isDarkMode 
                 ? 'bg-[#100e2f] border-[#dba200] shadow-[0_0_25px_rgba(219,162,0,0.18)]' 
-                : 'bg-[#fdfbfa] border-indigo-500 shadow-md'
+                : 'bg-[#fdfbfa] border-blue-500 shadow-md'
             }`}>
               <BorderBeam
                 size={220}
@@ -2248,7 +2175,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 colorTo="#ffe2b2"
                 borderWidth={2}
               />
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-black text-[10px] font-bold tracking-wide uppercase bg-slate-900 dark:bg-indigo-600 z-10 shadow-xs">
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-black text-xs font-bold tracking-wide uppercase bg-slate-900 dark:bg-blue-600 z-10 shadow-xs">
                 Phổ biến nhất
               </div>
               <div className="relative z-10">
@@ -2261,7 +2188,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   Gói Cử nhân VIP
                 </h3>
                 <div className="mt-4 mb-6">
-                  <span className={`text-3xl font-extrabold ${isDarkMode ? 'text-white' : 'text-indigo-600 dark:text-indigo-400'}`}>
+                  <span className={`text-3xl font-extrabold ${isDarkMode ? 'text-white' : 'text-blue-600 dark:text-blue-400'}`}>
                     99.000 đ
                   </span>
                   <span className={`text-xs ${isDarkMode ? 'text-[#a0a5b8]' : 'text-[#72706b]'}`}> / lần nạp</span>
@@ -2285,7 +2212,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => onOpenAuth('register')}
                 className={`w-full mt-6 py-2.5 rounded-xl text-xs font-bold shadow-sm transition-all z-10 ${
                   isDarkMode
-                    ? 'bg-slate-900 dark:bg-indigo-600 text-black hover:bg-[#ffa000]'
+                    ? 'bg-slate-900 dark:bg-blue-600 text-black hover:bg-[#ffa000]'
                     : 'bg-[#181818] text-white hover:bg-black'
                 }`}
               >
@@ -2297,12 +2224,12 @@ export const HomePage: React.FC<HomePageProps> = ({
             <SpotlightCard
               spotlightColor="rgba(168, 85, 247, 0.15)"
               className={`p-6 rounded-2xl border shadow-sm flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 ${
-                isDarkMode ? 'bg-[#121319] border-[#272967] hover:border-purple-500/50' : 'bg-[#fdfbfa] border-[#d1d1cd] hover:border-purple-400'
+                isDarkMode ? 'bg-[#121319] border-[#272967] hover:border-blue-500/50' : 'bg-[#fdfbfa] border-[#d1d1cd] hover:border-blue-400'
               }`}
             >
               <div>
                 <div className={`text-xs font-bold uppercase tracking-wider mb-2 ${
-                  isDarkMode ? 'text-purple-400' : 'text-purple-600'
+                  isDarkMode ? 'text-blue-400' : 'text-blue-600'
                 }`}>
                   Trọn gói
                 </div>
@@ -2317,15 +2244,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
                 <ul className={`space-y-2.5 text-xs ${isDarkMode ? 'text-[#a0a5b8]' : 'text-[#72706b]'}`}>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 shrink-0 text-purple-400" />
+                    <CheckCircle2 className="w-4 h-4 shrink-0 text-blue-400" />
                     <span><strong>Không giới hạn câu hỏi</strong> suốt học kỳ</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 shrink-0 text-purple-400" />
+                    <CheckCircle2 className="w-4 h-4 shrink-0 text-blue-400" />
                     <span>Truy cập hệ thống đánh giá 4 Tầng</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 shrink-0 text-purple-400" />
+                    <CheckCircle2 className="w-4 h-4 shrink-0 text-blue-400" />
                     <span>Hỗ trợ học thuật & bảo chứng barem 24/7</span>
                   </li>
                 </ul>
@@ -2334,8 +2261,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => onOpenAuth('register')}
                 className={`w-full mt-6 py-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                   isDarkMode 
-                    ? 'border-[#272967] bg-[#181818] hover:bg-purple-950/40 text-purple-300 border-purple-500/30' 
-                    : 'border-[#d1d1cd] bg-white hover:bg-purple-50 text-purple-700'
+                    ? 'border-[#272967] bg-[#181818] hover:bg-blue-950/40 text-blue-300 border-blue-500/30' 
+                    : 'border-[#d1d1cd] bg-white hover:bg-blue-50 text-blue-700'
                 }`}
               >
                 Đăng ký gói Học kỳ
@@ -2399,14 +2326,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                   className={`w-full p-5 text-left flex items-center justify-between gap-4 font-semibold transition-colors cursor-pointer ${
                     isDarkMode 
                       ? 'text-white hover:text-[#ffa000]' 
-                      : 'text-[#181818] hover:text-indigo-600 dark:text-indigo-400'
+                      : 'text-[#181818] hover:text-blue-600 dark:text-blue-400'
                   }`}
                 >
                   <span className="text-sm sm:text-base">{faq.q}</span>
                   <ChevronDown
                     className={`w-5 h-5 shrink-0 transition-transform ${
                       openFaq === idx 
-                        ? isDarkMode ? 'rotate-180 text-[#ffa000]' : 'rotate-180 text-indigo-600 dark:text-indigo-400'
+                        ? isDarkMode ? 'rotate-180 text-[#ffa000]' : 'rotate-180 text-blue-600 dark:text-blue-400'
                         : isDarkMode ? 'text-[#a0a5b8]' : 'text-[#92918b]'
                     }`}
                   />
@@ -2431,14 +2358,14 @@ export const HomePage: React.FC<HomePageProps> = ({
         isDarkMode ? 'bg-[#100e2f] border-[#272967]' : 'bg-[#f0ede6] border-[#d1d1cd] text-[#181818]'
       }`}>
         {isDarkMode ? (
-          <div className="absolute inset-0 bg-radial from-indigo-600/10 via-transparent to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-radial from-blue-600/10 via-transparent to-transparent pointer-events-none" />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-r from-indigo-600/5 via-amber-100/10 to-[#4f46e5]/5 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-blue-600/5 via-amber-100/10 to-[#4f46e5]/5 pointer-events-none" />
         )}
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 space-y-6">
           <div className={`w-16 h-16 rounded-2xl border flex items-center justify-center mx-auto shadow-sm ${
             isDarkMode 
-              ? 'bg-slate-900 dark:bg-indigo-600 border-[#dba200] text-black shadow-[0_0_20px_rgba(250,144,0,0.3)]' 
+              ? 'bg-slate-900 dark:bg-blue-600 border-[#dba200] text-black shadow-[0_0_20px_rgba(250,144,0,0.3)]' 
               : 'bg-white border-[#d1d1cd] text-[#181818]'
           }`}>
             <Scale className="w-8 h-8" />
@@ -2488,7 +2415,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             className={`w-11 h-11 rounded-full flex items-center justify-center shadow-lg transition-all hover:scale-110 active:scale-95 border cursor-pointer ${
               isDarkMode
                 ? 'bg-[#181818]/90 backdrop-blur-md text-amber-300 border-[#272967] hover:border-[#dba200] hover:shadow-[0_0_15px_rgba(251,191,36,0.3)]'
-                : 'bg-white text-slate-700 border-[#d1d1cd] hover:border-indigo-500 hover:text-indigo-600 dark:text-indigo-400 shadow-md'
+                : 'bg-white text-slate-700 border-[#d1d1cd] hover:border-blue-500 hover:text-blue-600 dark:text-blue-400 shadow-md'
             }`}
             title={isDarkMode ? "Chuyển sang giao diện Sáng (Light Mode)" : "Chuyển sang giao diện Tối (Dark Mode)"}
           >
@@ -2504,8 +2431,8 @@ export const HomePage: React.FC<HomePageProps> = ({
           onClick={() => onStartChat()}
           className={`w-13 h-13 rounded-full text-black shadow-2xl flex items-center justify-center hover:scale-105 active:scale-95 transition-all group border border-white/20 cursor-pointer ${
             isDarkMode 
-              ? 'bg-gradient-to-tr from-indigo-600 to-blue-600 shadow-[0_0_25px_rgba(250,144,0,0.4)]' 
-              : 'bg-slate-900 dark:bg-indigo-600 hover:bg-[#ffa000] shadow-[0_0_20px_rgba(250,144,0,0.3)]'
+              ? 'bg-gradient-to-tr from-blue-600 to-blue-600 shadow-[0_0_25px_rgba(250,144,0,0.4)]' 
+              : 'bg-slate-900 dark:bg-blue-600 hover:bg-[#ffa000] shadow-[0_0_20px_rgba(250,144,0,0.3)]'
           }`}
           title="Mở Trợ lý Pháp luật"
         >

@@ -1,4 +1,4 @@
-﻿"""
+"""
 =============================================================================
 VietLawAssist â€” Huáº¥n luyá»‡n LoRA Táº§ng 4 & Xuáº¥t GGUF SiÃªu Tá»‘c (PEFT + BnB 4-bit)
 =============================================================================
@@ -65,6 +65,12 @@ SYSTEM_PROMPT = (
 def resolve_dataset_path() -> str:
     # Æ¯u tiÃªn sá»‘ 1: Táº­p dá»¯ liá»‡u Context-Aware V2 (70% PhÃ¡p luáº­t + Counterfactual + Negative Rejection + 30% Data Replay tá»•ng quÃ¡t)
     # Æ¯u tiÃªn sá»‘ 1: Bá»™ Master 20.000 máº«u chuáº©n 18 NhÃ³m Ã Ä‘á»‹nh (Context-Aware + Äa lÆ°á»£t + Chá»‘ng áº£o giÃ¡c)
+    ft_candidates = glob.glob("/kaggle/input/**/llm_finetune_dataset.json", recursive=True)
+    if ft_candidates:
+        return ft_candidates[0]
+    if os.path.exists("data/datasets/llm_finetune_dataset.json"):
+        return "data/datasets/llm_finetune_dataset.json"
+
     master_candidates = glob.glob("/kaggle/input/**/sft_vietlaw_master.json", recursive=True)
     if master_candidates:
         return master_candidates[0]

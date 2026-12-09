@@ -1,0 +1,49 @@
+{
+  "dataset_name": "VietLaw-LLM-QLoRA-Finetune-v1",
+  "target_model": "Qwen/Qwen2.5-3B-Instruct (QLoRA 4-bit NF4, r=16, alpha=32)",
+  "created_at": "2026-11-29T15:03:56.597Z",
+  "total_samples": 1500,
+  "splits": {
+    "train": 1210,
+    "validation": 145,
+    "test": 145
+  },
+  "avg_tokens_per_sample": 777,
+  "task_types": {
+    "GROUNDED_STATUTORY_QA": 415,
+    "CASE_STUDY_REASONING": 404,
+    "TRUE_FALSE_DEDUCTION": 141,
+    "NEGATIVE_REJECTION_GUARD": 142,
+    "THEORY_STRUCTURE_BAREM": 398
+  },
+  "intents": {
+    "ADMIN_VIOLATION": 2,
+    "CASE_ANALYSIS": 107,
+    "CIVIL_CONTRACT": 101,
+    "CIVIL_INHERIT": 101,
+    "CIVIL_LAW": 5,
+    "COMPARISON": 101,
+    "CRIMINAL_AGE": 101,
+    "CRIMINAL_LAW": 3,
+    "DEFINITION": 101,
+    "EXPLAIN_LAW": 101,
+    "FAMILY_LAW": 31,
+    "GENERAL_THEORY": 101,
+    "INHERITANCE": 2,
+    "OUT_OF_SCOPE": 126,
+    "PRACTICAL_CONSULT": 101,
+    "QPPL_3_ELEMENTS": 4,
+    "QPPL_STRUCT": 101,
+    "THEORY_EXAM": 101,
+    "TRUE_FALSE": 101,
+    "TRUE_FALSE_EXPLAIN": 8,
+    "VPPL_4_ELEMENTS": 101
+  },
+  "quality_assurance": {
+    "all_samples_have_grounded_context": true,
+    "all_samples_have_chatml_messages": true,
+    "train_val_leakage_count": 0,
+    "train_test_leakage_count": 0,
+    "negative_rejection_samples": 30
+  }
+}

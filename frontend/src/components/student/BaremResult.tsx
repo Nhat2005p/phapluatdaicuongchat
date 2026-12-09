@@ -27,7 +27,7 @@ const ARCHETYPE_NAMES: Record<string, { title: string; color: string }> = {
   QPPL_STRUCT: { title: 'Cơ cấu 3 bộ phận Quy phạm pháp luật (Giả định - Quy định - Chế tài)', color: 'text-amber-700' },
   VPPL_4_ELEMENTS: { title: 'Cấu thành 4 yếu tố Vi phạm pháp luật (Khách quan, Chủ quan, Khách thể, Chủ thể)', color: 'text-blue-700' },
   TRUE_FALSE: { title: 'Câu hỏi Nhận định Đúng / Sai & Luận cứ chứng minh', color: 'text-emerald-700' },
-  CIVIL_INHERIT: { title: 'Bài tập Chia Di sản Thừa kế (Điều 644, 651, 652 BLDS)', color: 'text-purple-700' },
+  CIVIL_INHERIT: { title: 'Bài tập Chia Di sản Thừa kế (Điều 644, 651, 652 BLDS)', color: 'text-blue-700' },
   CRIMINAL_AGE: { title: 'Xác định Năng lực Trách nhiệm hình sự theo Độ tuổi (Điều 12 BLHS)', color: 'text-rose-700' },
   GENERAL_THEORY: { title: 'Lý luận chung Pháp luật đại cương (Bộ GD&ĐT)', color: 'text-slate-700' }
 };
@@ -79,7 +79,7 @@ export const BaremResult: React.FC<BaremResultProps> = ({ result, query }) => {
               return <strong key={pIdx} className="font-semibold text-slate-900">{part.slice(2, -2)}</strong>;
             }
             if (part.startsWith('`') && part.endsWith('`')) {
-              return <code key={pIdx} className="px-1 py-0.5 rounded bg-slate-100 font-mono text-[11px] text-blue-700">{part.slice(1, -1)}</code>;
+              return <code key={pIdx} className="px-1 py-0.5 rounded bg-slate-100 font-mono text-xs text-blue-700">{part.slice(1, -1)}</code>;
             }
             if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
               return <em key={pIdx} className="italic">{part.slice(1, -1)}</em>;
@@ -163,7 +163,7 @@ export const BaremResult: React.FC<BaremResultProps> = ({ result, query }) => {
     return (
       <div key={key} className="overflow-x-auto my-4 rounded-xl border border-blue-200 bg-white shadow-xs">
         <table className="w-full text-left text-xs text-slate-700">
-          <thead className="bg-blue-50/90 text-blue-900 border-b border-blue-200 uppercase tracking-wider text-[11px] font-semibold">
+          <thead className="bg-blue-50/90 text-blue-900 border-b border-blue-200 uppercase tracking-wider text-xs font-semibold">
             <tr>
               {headerRow.map((col, i) => (
                 <th key={i} className="px-4 py-3 border-r border-blue-200/60 last:border-r-0">
@@ -216,7 +216,7 @@ export const BaremResult: React.FC<BaremResultProps> = ({ result, query }) => {
               {archetypeInfo.title}
             </p>
             {result.textbookFramework && (
-              <p className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1.5">
+              <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5">
                 <BookMarked className="w-3.5 h-3.5 text-slate-400" />
                 <span>Khung lý luận: {result.textbookFramework}</span>
               </p>
@@ -258,7 +258,7 @@ export const BaremResult: React.FC<BaremResultProps> = ({ result, query }) => {
                 <div className="text-xs font-semibold text-emerald-800">
                   Citation Guardrail: Đạt {result.guardrailMetrics.precisionRate}% Độ chuẩn xác trích dẫn
                 </div>
-                <div className="text-[11px] text-slate-600">
+                <div className="text-xs text-slate-600">
                   Đã đối soát {result.guardrailMetrics.verifiedCount}/{result.guardrailMetrics.totalFound} căn cứ điều luật
                   thực định
                 </div>
@@ -310,12 +310,12 @@ export const BaremResult: React.FC<BaremResultProps> = ({ result, query }) => {
                           <FileText className="w-3.5 h-3.5 text-blue-600" />
                           <span>{art.lawCode} — Điều {art.articleNumber}: {art.title}</span>
                         </span>
-                        <span className="text-[10px] px-2 py-0.5 rounded bg-white text-slate-600 border border-slate-200">
+                        <span className="text-xs px-2 py-0.5 rounded bg-white text-slate-600 border border-slate-200">
                           {art.articleId}
                         </span>
                       </div>
                       {art.contentRaw && (
-                        <p className="text-slate-700 leading-relaxed whitespace-pre-line font-mono text-[11px] bg-white p-2.5 rounded-lg border border-slate-200">
+                        <p className="text-slate-700 leading-relaxed whitespace-pre-line font-mono text-xs bg-white p-2.5 rounded-lg border border-slate-200">
                           {art.contentRaw}
                         </p>
                       )}

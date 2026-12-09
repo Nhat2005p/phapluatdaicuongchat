@@ -69,26 +69,26 @@ export const PricingPackagesModal: React.FC<PricingPackagesModalProps> = ({
   return createPortal(
     <div className="fixed inset-0 z-[999] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onClick={onClose} />
+      <div className="fixed inset-0 bg-white dark:bg-slate-900 backdrop-blur-sm transition-opacity" onClick={onClose} />
 
       {/* Main Card */}
       <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-100 z-10 my-auto text-slate-800 animate-modal-in max-h-[92vh] flex flex-col overflow-hidden">
         {/* Header */}
         <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-red-50/50 via-rose-50/30 to-amber-50/50">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#ec2227] text-white flex items-center justify-center shadow-md shadow-red-500/20">
-              <Crown className="w-5 h-5 text-amber-300" />
+            <div className="w-10 h-10 rounded-2xl bg-[#ec2227] text-slate-900 dark:text-white flex items-center justify-center shadow-md shadow-red-500/20">
+              <Crown className="w-5 h-5 text-amber-800 dark:text-amber-300" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg sm:text-xl font-bold text-slate-900">
                   Gói dịch vụ & Bảng giá Trợ lý Pháp luật
                 </h2>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-[#ec2227]">
+                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-[#ec2227]">
                   Ưu đãi sinh viên
                 </span>
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 Xem danh sách, bảng giá và đăng ký mua các gói tài khoản (theo lượt hỏi hoặc theo tháng/năm)
               </p>
             </div>
@@ -100,7 +100,7 @@ export const PricingPackagesModal: React.FC<PricingPackagesModalProps> = ({
               e.stopPropagation();
               onClose();
             }}
-            className="p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors z-30 cursor-pointer"
+            className="p-2 rounded-full text-slate-600 dark:text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors z-30 cursor-pointer"
             title="Đóng"
             aria-label="Đóng"
           >
@@ -129,7 +129,7 @@ export const PricingPackagesModal: React.FC<PricingPackagesModalProps> = ({
             <strong className="text-slate-900 font-bold">
               {isUnlimited ? '∞ Không giới hạn (Quản trị viên)' : `${remainingQuestions} / ${totalQuestions} câu hỏi`}
             </strong>
-            <span className="text-slate-400">•</span>
+            <span className="text-slate-600 dark:text-slate-400">•</span>
             <span className="text-emerald-600 font-semibold">
               {isUnlimited ? 'Đặc quyền hỏi đáp toàn hệ thống' : 'Tự động làm mới 30/30 vào 07:00 sáng Thứ 2 hàng tuần'}
             </span>
@@ -170,14 +170,14 @@ export const PricingPackagesModal: React.FC<PricingPackagesModalProps> = ({
               {/* Free Starter */}
               <div className="p-5 rounded-2xl border border-slate-200 bg-white flex flex-col justify-between">
                 <div>
-                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider block mb-1">
                     Gói Sinh viên Cơ bản
                   </span>
                   <div className="flex items-baseline gap-1">
                     <span className="text-2xl font-extrabold text-slate-900">0 đ</span>
-                    <span className="text-xs text-slate-500">/tháng</span>
+                    <span className="text-xs text-slate-600 dark:text-slate-400">/tháng</span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-2">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-2">
                     Miễn phí cố định hàng tháng cho toàn bộ sinh viên ôn tập môn Pháp luật đại cương.
                   </p>
                   <ul className="mt-4 space-y-2 text-xs text-slate-700">
@@ -196,7 +196,7 @@ export const PricingPackagesModal: React.FC<PricingPackagesModalProps> = ({
                   </ul>
                 </div>
                 <div className="mt-5 pt-3 border-t border-slate-100">
-                  <span className="text-xs font-semibold text-slate-400 block text-center">
+                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 block text-center">
                     Đang kích hoạt
                   </span>
                 </div>
@@ -205,14 +205,14 @@ export const PricingPackagesModal: React.FC<PricingPackagesModalProps> = ({
               {/* Booster +50 queries */}
               <div className="p-5 rounded-2xl border border-rose-200 bg-rose-50/30 flex flex-col justify-between relative shadow-sm">
                 <div>
-                  <span className="text-[11px] font-bold text-rose-600 uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-bold text-rose-600 uppercase tracking-wider block mb-1">
                     Gói Bổ sung Lượt hỏi
                   </span>
                   <div className="flex items-baseline gap-1">
                     <span className="text-2xl font-extrabold text-slate-900">49.000 đ</span>
-                    <span className="text-xs text-slate-500">/lần nạp</span>
+                    <span className="text-xs text-slate-600 dark:text-slate-400">/lần nạp</span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-2">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-2">
                     Nạp thêm lượt hỏi tức thì khi đang trong đợt cao điểm ôn thi giữa kỳ hoặc cuối kỳ.
                   </p>
                   <ul className="mt-4 space-y-2 text-xs text-slate-700">
@@ -235,7 +235,7 @@ export const PricingPackagesModal: React.FC<PricingPackagesModalProps> = ({
                     size="sm"
                     disabled={isProcessing}
                     onClick={() => handleBuyPlan('booster', 'Gói Bổ sung (+50 câu)')}
-                    className="w-full bg-[#ec2227] hover:bg-[#d01c21] text-white text-xs font-bold"
+                    className="w-full bg-[#ec2227] hover:bg-[#d01c21] text-slate-900 dark:text-white text-xs font-bold"
                   >
                     {isProcessing ? 'Đang xử lý...' : 'Đăng ký nạp ngay'}
                   </Button>
@@ -243,19 +243,19 @@ export const PricingPackagesModal: React.FC<PricingPackagesModalProps> = ({
               </div>
 
               {/* VIP +100 queries */}
-              <div className="p-5 rounded-2xl border-2 border-amber-400 bg-amber-50/30 flex flex-col justify-between relative shadow-md">
-                <div className="absolute -top-3 right-4 px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold uppercase tracking-wider">
+              <div className="p-5 rounded-2xl border-2 border-amber-200 dark:border-amber-800 bg-amber-50/30 flex flex-col justify-between relative shadow-md">
+                <div className="absolute -top-3 right-4 px-2 py-0.5 rounded-full bg-amber-500 text-slate-900 dark:text-white text-xs font-extrabold uppercase tracking-wider">
                   Phổ biến nhất
                 </div>
                 <div>
-                  <span className="text-[11px] font-bold text-amber-700 uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-bold text-amber-700 uppercase tracking-wider block mb-1">
                     Gói Cử nhân VIP
                   </span>
                   <div className="flex items-baseline gap-1">
                     <span className="text-2xl font-extrabold text-slate-900">99.000 đ</span>
-                    <span className="text-xs text-slate-500">/lần nạp</span>
+                    <span className="text-xs text-slate-600 dark:text-slate-400">/lần nạp</span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-2">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-2">
                     Lựa chọn tối ưu cho cả học kỳ, hỗ trợ trọn bộ giải đề thi và rà soát tài liệu.
                   </p>
                   <ul className="mt-4 space-y-2 text-xs text-slate-700">
@@ -278,7 +278,7 @@ export const PricingPackagesModal: React.FC<PricingPackagesModalProps> = ({
                     size="sm"
                     disabled={isProcessing}
                     onClick={() => handleBuyPlan('vip', 'Gói Cử nhân VIP (+100 câu)')}
-                    className="w-full bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-md shadow-amber-500/20"
+                    className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 dark:text-white text-xs font-bold shadow-md shadow-amber-500/20"
                   >
                     {isProcessing ? 'Đang xử lý...' : 'Đăng ký gói VIP'}
                   </Button>
@@ -291,14 +291,14 @@ export const PricingPackagesModal: React.FC<PricingPackagesModalProps> = ({
               {/* Monthly Unlimited */}
               <div className="p-5 rounded-2xl border border-slate-200 bg-white flex flex-col justify-between">
                 <div>
-                  <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-bold text-slate-600 uppercase tracking-wider block mb-1">
                     Gói Tháng Không Giới Hạn
                   </span>
                   <div className="flex items-baseline gap-1">
                     <span className="text-2xl font-extrabold text-slate-900">199.000 đ</span>
-                    <span className="text-xs text-slate-500">/tháng</span>
+                    <span className="text-xs text-slate-600 dark:text-slate-400">/tháng</span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-2">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-2">
                     Dành cho sinh viên ôn thi toàn diện hoặc làm khóa luận tốt nghiệp ngành Luật.
                   </p>
                   <ul className="mt-4 space-y-2 text-xs text-slate-700">
@@ -321,7 +321,7 @@ export const PricingPackagesModal: React.FC<PricingPackagesModalProps> = ({
                     size="sm"
                     disabled={isProcessing}
                     onClick={() => handleBuyPlan('unlimited', 'Gói Tháng Không Giới Hạn')}
-                    className="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold"
+                    className="w-full bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white text-xs font-bold"
                   >
                     {isProcessing ? 'Đang xử lý...' : 'Đăng ký Gói Tháng'}
                   </Button>
@@ -329,19 +329,19 @@ export const PricingPackagesModal: React.FC<PricingPackagesModalProps> = ({
               </div>
 
               {/* Yearly Pro */}
-              <div className="p-5 rounded-2xl border-2 border-red-500 bg-red-50/20 flex flex-col justify-between relative shadow-lg">
-                <div className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-[#ec2227] text-white text-[10px] font-extrabold uppercase tracking-wider">
+              <div className="p-5 rounded-2xl border-2 border-red-200 dark:border-red-800 bg-red-50/20 flex flex-col justify-between relative shadow-lg">
+                <div className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-[#ec2227] text-slate-900 dark:text-white text-xs font-extrabold uppercase tracking-wider">
                   Tiết kiệm 40%
                 </div>
                 <div>
-                  <span className="text-[11px] font-bold text-[#ec2227] uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-bold text-[#ec2227] uppercase tracking-wider block mb-1">
                     Gói Năm Toàn Khóa (12 Tháng)
                   </span>
                   <div className="flex items-baseline gap-1">
                     <span className="text-2xl font-extrabold text-slate-900">890.000 đ</span>
-                    <span className="text-xs text-slate-500">/năm</span>
+                    <span className="text-xs text-slate-600 dark:text-slate-400">/năm</span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-2">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-2">
                     Đồng hành trọn vẹn suốt năm học, kèm hỗ trợ trực tiếp từ đội ngũ trợ giảng.
                   </p>
                   <ul className="mt-4 space-y-2 text-xs text-slate-700">
@@ -364,7 +364,7 @@ export const PricingPackagesModal: React.FC<PricingPackagesModalProps> = ({
                     size="sm"
                     disabled={isProcessing}
                     onClick={() => handleBuyPlan('unlimited', 'Gói Năm Toàn Khóa')}
-                    className="w-full bg-[#ec2227] hover:bg-[#d01c21] text-white text-xs font-bold shadow-md shadow-red-500/20"
+                    className="w-full bg-[#ec2227] hover:bg-[#d01c21] text-slate-900 dark:text-white text-xs font-bold shadow-md shadow-red-500/20"
                   >
                     {isProcessing ? 'Đang xử lý...' : 'Đăng ký Gói Năm'}
                   </Button>
@@ -375,7 +375,7 @@ export const PricingPackagesModal: React.FC<PricingPackagesModalProps> = ({
         </div>
 
         {/* Payment Methods & Guarantee */}
-        <div className="px-6 py-3 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+        <div className="px-6 py-3 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
             <span>Thanh toán an toàn qua QR Napas 24/7, MoMo, Visa/Mastercard. Kích hoạt tự động sau 3 giây.</span>

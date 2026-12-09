@@ -20,6 +20,7 @@ import { TransactionItem } from '../../types';
 import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../ui/Button';
+import { Pagination } from '../ui/Pagination';
 
 interface TransactionHistoryModalProps {
   isOpen: boolean;
@@ -38,6 +39,8 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
   const [isUpgrading, setIsUpgrading] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(5);
 
   const fetchTransactions = async () => {
     setIsLoading(true);
@@ -109,7 +112,7 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
   return createPortal(
     <div className="fixed inset-0 z-[999] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onClick={onClose} />
+      <div className="fixed inset-0 bg-white dark:bg-slate-900 backdrop-blur-sm transition-opacity" onClick={onClose} />
 
       {/* Main Modal Card */}
       <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-100 z-10 my-auto text-slate-800 animate-modal-in max-h-[92vh] flex flex-col overflow-hidden">
@@ -128,7 +131,7 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
                   {transactions.length} hóa đơn
                 </span>
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 Tra cứu các hóa đơn điện tử, lịch sử thanh toán nạp tiền và nâng cấp gói dịch vụ
               </p>
             </div>
@@ -140,7 +143,7 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
               e.stopPropagation();
               onClose();
             }}
-            className="p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors z-30 cursor-pointer"
+            className="p-2 rounded-full text-slate-600 dark:text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors z-30 cursor-pointer"
             title="Đóng"
             aria-label="Đóng"
           >
@@ -163,21 +166,21 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
         )}
 
         {/* Account Current Subscription Status Bar */}
-        <div className="mx-6 my-4 p-4 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-md">
+        <div className="mx-6 my-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xs">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-red-500/20 border border-red-500/30 flex items-center justify-center text-[#ec2227]">
-              <Sparkles className="w-6 h-6 text-amber-400" />
+            <div className="w-11 h-11 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 flex items-center justify-center text-[#ec2227]">
+              <Sparkles className="w-6 h-6 text-amber-800 dark:text-amber-300" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                <span className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                   Gói dịch vụ đang kích hoạt
                 </span>
-                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                <span className="text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                   Đang hoạt động
                 </span>
               </div>
-              <h3 className="text-base font-extrabold text-white">
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
                 {isUnlimited
                   ? 'Tài khoản Quản trị viên (Không giới hạn lượt hỏi)'
                   : totalQuestions > 30
@@ -189,8 +192,8 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
 
           <div className="flex items-center gap-4 text-xs">
             <div className="text-left sm:text-right">
-              <span className="text-slate-400 block text-[11px]">Hạn mức câu hỏi còn lại:</span>
-              <span className="font-extrabold text-lg text-amber-300">
+              <span className="text-slate-600 dark:text-slate-400 block text-xs">Hạn mức câu hỏi còn lại:</span>
+              <span className="font-extrabold text-lg text-amber-800 dark:text-amber-300">
                 {isUnlimited ? '∞ Không giới hạn' : `${remainingQuestions} / ${totalQuestions} câu`}
               </span>
             </div>
@@ -211,11 +214,11 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="font-bold text-xs text-slate-900">Gói Cử nhân VIP</span>
-                  <span className="text-[10px] bg-red-100 text-[#ec2227] font-bold px-1.5 py-0.5 rounded">
+                  <span className="text-xs bg-red-100 text-[#ec2227] font-bold px-1.5 py-0.5 rounded">
                     +100 câu hỏi
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                   Luyện đề Barem chuẩn + Ưu tiên tốc độ cao
                 </p>
                 <p className="text-xs font-extrabold text-[#ec2227] mt-1">99.000 VNĐ</p>
@@ -224,7 +227,7 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
                 size="sm"
                 disabled={isUpgrading}
                 onClick={() => handleUpgrade('vip')}
-                className="bg-[#ec2227] hover:bg-[#d01c21] text-white text-xs font-bold shrink-0"
+                className="bg-[#ec2227] hover:bg-[#d01c21] text-slate-900 dark:text-white text-xs font-bold shrink-0"
               >
                 {isUpgrading ? 'Đang xử lý...' : 'Nâng cấp ngay'}
               </Button>
@@ -235,11 +238,11 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="font-bold text-xs text-slate-900">Gói Không giới hạn</span>
-                  <span className="text-[10px] bg-amber-200 text-amber-900 font-bold px-1.5 py-0.5 rounded">
+                  <span className="text-xs bg-amber-200 text-amber-900 font-bold px-1.5 py-0.5 rounded">
                     +500 câu hỏi
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                   Rà soát văn bản không giới hạn + Chuẩn Bộ GD&ĐT
                 </p>
                 <p className="text-xs font-extrabold text-amber-600 mt-1">199.000 VNĐ</p>
@@ -248,7 +251,7 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
                 size="sm"
                 disabled={isUpgrading}
                 onClick={() => handleUpgrade('unlimited')}
-                className="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shrink-0"
+                className="bg-amber-500 hover:bg-amber-600 text-slate-900 dark:text-white text-xs font-bold shrink-0"
               >
                 {isUpgrading ? 'Đang xử lý...' : 'Nâng cấp ngay'}
               </Button>
@@ -262,13 +265,13 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
             Danh sách hóa đơn & Lịch sử thanh toán:
           </p>
           {isLoading ? (
-            <div className="text-center py-12 text-slate-400 text-sm">
-              <div className="w-8 h-8 border-2 border-red-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+            <div className="text-center py-12 text-slate-600 dark:text-slate-400 text-sm">
+              <div className="w-8 h-8 border-2 border-red-200 dark:border-red-800 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
               <span>Đang tải danh sách giao dịch...</span>
             </div>
           ) : transactions.length === 0 ? (
             <div className="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200 p-6">
-              <Receipt className="w-10 h-10 text-slate-300 mx-auto mb-2" />
+              <Receipt className="w-10 h-10 text-slate-700 dark:text-slate-300 mx-auto mb-2" />
               <p className="text-sm font-semibold text-slate-700">Chưa có giao dịch thanh toán nào</p>
             </div>
           ) : (
@@ -286,16 +289,18 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 bg-white">
-                  {transactions.map((tx) => (
+                  {transactions
+                    .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+                    .map((tx) => (
                     <tr key={tx._id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="py-3.5 px-4 font-mono font-bold text-slate-900">
                         {tx.transactionCode}
                       </td>
                       <td className="py-3.5 px-4">
                         <span className="font-semibold text-slate-900 block">{tx.planName}</span>
-                        <span className="text-[11px] text-slate-400 block line-clamp-1">{tx.description}</span>
+                        <span className="text-xs text-slate-600 dark:text-slate-400 block line-clamp-1">{tx.description}</span>
                       </td>
-                      <td className="py-3.5 px-4 text-slate-500">
+                      <td className="py-3.5 px-4 text-slate-600 dark:text-slate-400">
                         {new Date(tx.createdAt).toLocaleDateString('vi-VN')}
                       </td>
                       <td className="py-3.5 px-4 font-extrabold text-slate-900">
@@ -305,7 +310,7 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
                         {tx.paymentMethod}
                       </td>
                       <td className="py-3.5 px-4">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                           <Check className="w-3 h-3" />
                           <span>Thành công</span>
                         </span>
@@ -324,13 +329,25 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
                   ))}
                 </tbody>
               </table>
+              <div className="p-2.5 border-t border-slate-200 bg-slate-50/50">
+                <Pagination
+                  currentPage={currentPage}
+                  totalItems={transactions.length}
+                  pageSize={pageSize}
+                  onPageChange={setCurrentPage}
+                  onPageSizeChange={setPageSize}
+                  pageSizeOptions={[5, 10, 20]}
+                  itemLabel="hóa đơn"
+                  className="border-none shadow-none bg-transparent px-2 py-0.5"
+                />
+              </div>
             </div>
           )}
         </div>
 
         {/* Modal Footer */}
         <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-between bg-white text-xs">
-          <span className="text-slate-500">
+          <span className="text-slate-600 dark:text-slate-400">
             Hóa đơn điện tử hợp lệ theo quy định lưu trữ dữ liệu của hệ thống.
           </span>
           <Button variant="outline" size="sm" onClick={onClose} className="text-xs">
@@ -342,11 +359,11 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
       {/* Invoice Details Popup */}
       {selectedInvoice && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
-          <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs" onClick={() => setSelectedInvoice(null)} />
+          <div className="fixed inset-0 bg-white dark:bg-slate-900 backdrop-blur-xs" onClick={() => setSelectedInvoice(null)} />
           <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl p-6 sm:p-8 border border-slate-100 z-10 animate-modal-in max-h-[88vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                   HÓA ĐƠN ĐIỆN TỬ HỢP LỆ
                 </span>
                 <h3 className="text-lg font-bold text-slate-900 mt-1">Biên lai giao dịch dịch vụ</h3>
@@ -358,7 +375,7 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
                   e.stopPropagation();
                   setSelectedInvoice(null);
                 }}
-                className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer z-30"
+                className="p-1.5 rounded-full text-slate-600 dark:text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer z-30"
                 title="Đóng"
                 aria-label="Đóng"
               >
@@ -368,27 +385,27 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
 
             <div className="py-4 space-y-3.5 text-xs">
               <div className="flex justify-between py-2 border-b border-dashed border-slate-200">
-                <span className="text-slate-500">Mã hóa đơn / Tra cứu:</span>
+                <span className="text-slate-600 dark:text-slate-400">Mã hóa đơn / Tra cứu:</span>
                 <span className="font-mono font-bold text-slate-900">{selectedInvoice.transactionCode}</span>
               </div>
               <div className="flex justify-between py-2 border-b border-dashed border-slate-200">
-                <span className="text-slate-500">Khách hàng:</span>
+                <span className="text-slate-600 dark:text-slate-400">Khách hàng:</span>
                 <span className="font-semibold text-slate-900">{user?.fullName || selectedInvoice.userEmail}</span>
               </div>
               <div className="flex justify-between py-2 border-b border-dashed border-slate-200">
-                <span className="text-slate-500">Thời gian khởi tạo:</span>
+                <span className="text-slate-600 dark:text-slate-400">Thời gian khởi tạo:</span>
                 <span className="text-slate-800">{new Date(selectedInvoice.createdAt).toLocaleString('vi-VN')}</span>
               </div>
               <div className="flex justify-between py-2 border-b border-dashed border-slate-200">
-                <span className="text-slate-500">Gói dịch vụ:</span>
+                <span className="text-slate-600 dark:text-slate-400">Gói dịch vụ:</span>
                 <span className="font-bold text-slate-900">{selectedInvoice.planName}</span>
               </div>
               <div className="flex justify-between py-2 border-b border-dashed border-slate-200">
-                <span className="text-slate-500">Phương thức thanh toán:</span>
+                <span className="text-slate-600 dark:text-slate-400">Phương thức thanh toán:</span>
                 <span className="text-slate-800">{selectedInvoice.paymentMethod}</span>
               </div>
               <div className="flex justify-between py-2 border-b border-dashed border-slate-200">
-                <span className="text-slate-500">Hạn mức cộng thêm:</span>
+                <span className="text-slate-600 dark:text-slate-400">Hạn mức cộng thêm:</span>
                 <span className="font-bold text-emerald-600">+{selectedInvoice.questionsAdded} câu hỏi</span>
               </div>
               <div className="flex justify-between py-3 bg-slate-50 px-3 rounded-xl border border-slate-200 text-sm">
@@ -400,7 +417,7 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
             </div>
 
             {/* Digital Seal */}
-            <div className="p-3 bg-emerald-50/60 rounded-xl border border-emerald-100 flex items-center gap-2.5 text-[11px] text-emerald-800">
+            <div className="p-3 bg-emerald-50/60 rounded-xl border border-emerald-100 flex items-center gap-2.5 text-xs text-emerald-800">
               <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
               <span>Chứng thực điện tử: Giao dịch đã được ghi nhận vào cơ sở dữ liệu và kích hoạt quyền lợi tương ứng.</span>
             </div>
@@ -418,7 +435,7 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
               <Button
                 size="sm"
                 onClick={() => setSelectedInvoice(null)}
-                className="text-xs bg-slate-800 hover:bg-slate-900 text-white"
+                className="text-xs bg-slate-100 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white"
               >
                 Đóng
               </Button>

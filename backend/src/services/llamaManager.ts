@@ -18,11 +18,20 @@ let llamaProcess: ChildProcess | null = null;
 export class LlamaManager {
   public static isFullGenerating = false;
 
+  private static getHealthUrl(): string {
+    const base = (config.llamaServerUrl || 'http://127.0.0.1:8088/v1').replace(/\/v1\/?$/i, '');
+    return `${base}/health`;
+  }
+
+  private static isRemoteEndpoint(): boolean {
+    const url = (config.llamaServerUrl || '').toLowerCase();
+    return Boolean(url) && !url.includes('127.0.0.1') && !url.includes('localhost');
+  }
+
   public static async isHealthy(): Promise<boolean> {
     try {
-      const base = (config.llamaServerUrl || 'http://127.0.0.1:8088/v1').replace(/\/v1\/?$/, '').replace(/\/+$/, '');
-      const res = await fetch(`${base}/health`, {
-        signal: AbortSignal.timeout(5000)
+      const res = await fetch(this.getHealthUrl(), {
+        signal: AbortSignal.timeout(this.isRemoteEndpoint() ? 4000 : 1500)
       });
       if (res.ok) {
         const data: any = await res.json();
@@ -37,8 +46,13 @@ export class LlamaManager {
   public static async ensureRunning(): Promise<boolean> {
     const healthy = await this.isHealthy();
     if (healthy) {
-      console.log('🤖 [Llama-Server] Mô hình Qwen2.5-3B GGUF đang hoạt động trên cổng 8088.');
+      console.log('🤖 [Llama-Server] Mô hình Qwen2.5-3B GGUF đang hoạt động sẵn sàng.');
       return true;
+    }
+
+    if (this.isRemoteEndpoint()) {
+      console.warn(`⚠️ [Llama-Server] Remote endpoint chưa phản hồi OK tại: ${this.getHealthUrl()}`);
+      return false;
     }
 
     if (!fs.existsSync(LLAMA_EXE) || !fs.existsSync(MODEL_GGUF)) {
@@ -46,21 +60,24 @@ export class LlamaManager {
       return false;
     }
 
-    const logicalThreads = Math.max(4, os.cpus().length || 8);
+    const logicalThreads = Math.max(4, os.cpus().length || 12);
     const genThreads = Math.max(4, Math.floor(logicalThreads / 2));
 
     const llamaArgs = [
       '-m', MODEL_GGUF,
       '--host', '127.0.0.1',
       '--port', '8088',
-      '-c', '2048',
+      '-c', '4096',
       '-np', '1',
       '-t', String(genThreads),
       '-tb', String(logicalThreads),
       '-b', '1024',
       '-ub', '512',
       '-fa', 'on',
+      '-ctk', 'q8_0',
+      '-ctv', 'q8_0',
       '--cache-reuse', '64',
+      '--cont-batching',
       '--log-disable'
     ];
 
