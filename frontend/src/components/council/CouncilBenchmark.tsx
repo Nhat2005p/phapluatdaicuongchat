@@ -24,6 +24,7 @@ import {
 import { Button } from '../ui/Button';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { Badge } from '../ui/Badge';
+import { LegalMarkdown } from '../common/LegalMarkdown';
 import { api } from '../../services/api';
 import { BenchmarkResult } from '../../types';
 
@@ -139,29 +140,29 @@ export const CouncilBenchmark: React.FC = () => {
       {/* ======================================================== */}
       {/* 1. COUNCIL HEADER BANNER WITH MAGIC UI BORDER BEAM       */}
       {/* ======================================================== */}
-      <div className="relative rounded-3xl p-[1.5px] magic-border-beam overflow-hidden shadow-2xl">
-        <div className="relative rounded-[23px] p-6 sm:p-8 bg-gradient-to-r from-purple-950/80 via-slate-900/95 to-indigo-950/80 border border-purple-500/30 backdrop-blur-xl overflow-hidden">
+      <div className="relative rounded-3xl p-[1.5px]  overflow-hidden shadow-2xl">
+        <div className="relative rounded-[23px] p-6 sm:p-8 bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-800 backdrop-blur-xl overflow-hidden">
           {/* Ambient Glow Orbs */}
-          <div className="absolute -top-12 -left-12 w-56 h-56 rounded-full bg-purple-500/15 blur-3xl pointer-events-none animate-float-orb" />
-          <div className="absolute -bottom-12 -right-12 w-56 h-56 rounded-full bg-indigo-500/15 blur-3xl pointer-events-none animate-float-orb-slow" />
+          <div className="hidden" />
+          <div className="hidden" />
 
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30 shadow-xs">
-                <span className="w-2 h-2 rounded-full bg-purple-400 animate-ping" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shadow-xs">
+                <span className="w-2 h-2 rounded-full bg-purple-400 " />
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Dành cho Hội đồng Thẩm định & Đánh giá Dự án</span>
               </div>
-              <h1 className="text-xl sm:text-3xl font-black text-white tracking-tight font-display">
+              <h1 className="text-xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight font-display">
                 Bảng Đối sánh Năng lực 4 Tầng Công nghệ (Benchmarking Suite)
               </h1>
-              <p className="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 max-w-3xl leading-relaxed">
                 Kiểm thử và đánh giá trực quan sự tiến hóa về độ chuẩn barem, tỷ lệ ảo giác thông tin và tính chính xác trích dẫn
                 điều luật giữa 4 tầng công nghệ:{' '}
-                <span className="text-slate-300 font-semibold">Tier 1 (Zero-shot)</span> ➔{' '}
-                <span className="text-sky-300 font-semibold">Tier 2 (Few-shot)</span> ➔{' '}
-                <span className="text-purple-300 font-semibold">Tier 3 (RAG)</span> ➔{' '}
-                <span className="text-emerald-400 font-bold">Tier 4 (Fine-tuned LoRA)</span>.
+                <span className="text-slate-700 dark:text-slate-300 font-semibold">Tier 1 (Zero-shot)</span> ➔{' '}
+                <span className="text-blue-700 dark:text-blue-300 font-semibold">Tier 2 (Few-shot)</span> ➔{' '}
+                <span className="text-blue-700 dark:text-blue-300 font-semibold">Tier 3 (RAG)</span> ➔{' '}
+                <span className="text-emerald-700 dark:text-emerald-300 font-bold">Tier 4 (Fine-tuned LoRA)</span>.
               </p>
             </div>
 
@@ -170,7 +171,7 @@ export const CouncilBenchmark: React.FC = () => {
               size="lg"
               onClick={() => handleRunBenchmark(query)}
               isLoading={isLoading}
-              className="gap-2.5 shrink-0 shadow-lg shadow-emerald-500/20 text-white font-bold transition-all hover:scale-105 active:scale-95"
+              className="gap-2.5 shrink-0 shadow-lg shadow-emerald-500/20 text-slate-900 dark:text-white font-bold transition-all hover:scale-105 active:scale-95"
             >
               <Play className="w-4 h-4 fill-current" />
               <span>Kích hoạt Đối sánh 4 Tầng</span>
@@ -186,126 +187,126 @@ export const CouncilBenchmark: React.FC = () => {
         {/* KPI 1: Tầng Tối Ưu Nhất */}
         <div
           onMouseMove={handleMouseMove}
-          className="card-spotlight p-4 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm hover:border-purple-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-300 relative overflow-hidden group"
+          className="card-spotlight p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-blue-300 dark:hover:border-blue-700 hover:-translate-y-1 hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-300 relative overflow-hidden group"
         >
           <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-1000 pointer-events-none" />
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Tầng Vượt Trội</span>
-            <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center border border-purple-500/20 group-hover:scale-110 transition-transform">
+          <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider">Tầng Vượt Trội</span>
+            <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center border border-slate-200 dark:border-slate-700 group-hover:scale-110 transition-transform">
               <Award className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-white font-display">Tier 4</span>
-            <span className="text-[10px] font-bold text-purple-300 bg-purple-500/15 px-1.5 py-0.5 rounded-full border border-purple-500/30">
+            <span className="text-2xl font-black text-slate-900 dark:text-white font-display">Tier 4</span>
+            <span className="text-xs font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 px-1.5 py-0.5 rounded-full border border-blue-200 dark:border-blue-800">
               LoRA+RAG
             </span>
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">Đạt 98/100 điểm Barem</div>
+          <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">Đạt 98/100 điểm Barem</div>
         </div>
 
         {/* KPI 2: Mức Độ Cải Thiện Barem */}
         <div
           onMouseMove={handleMouseMove}
-          className="card-spotlight p-4 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm hover:border-emerald-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-500/10 transition-all duration-300 relative overflow-hidden group"
+          className="card-spotlight p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-blue-300 dark:hover:border-blue-700 hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-500/10 transition-all duration-300 relative overflow-hidden group"
         >
           <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-1000 pointer-events-none" />
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Tăng Điểm Barem</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20 group-hover:scale-110 transition-transform">
+          <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider">Tăng Điểm Barem</span>
+            <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center border border-slate-200 dark:border-slate-700 group-hover:scale-110 transition-transform">
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-black text-emerald-400 font-display">
+            <span className="text-2xl font-black text-slate-900 dark:text-white font-display">
               +<AnimatedNumber value={63} />%
             </span>
-            <span className="text-xs text-slate-400 font-semibold">tăng trưởng</span>
+            <span className="text-xs text-slate-600 dark:text-slate-400 font-semibold">tăng trưởng</span>
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">So với Zero-shot (35% → 98%)</div>
+          <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">So với Zero-shot (35% → 98%)</div>
         </div>
 
         {/* KPI 3: Tỷ Lệ Giảm Ảo Giác */}
         <div
           onMouseMove={handleMouseMove}
-          className="card-spotlight p-4 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm hover:border-amber-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-amber-500/10 transition-all duration-300 relative overflow-hidden group"
+          className="card-spotlight p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-blue-300 dark:hover:border-blue-700 hover:-translate-y-1 hover:shadow-lg hover:shadow-amber-500/10 transition-all duration-300 relative overflow-hidden group"
         >
           <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-1000 pointer-events-none" />
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Tỷ Lệ Ảo Giác</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center border border-amber-500/20 group-hover:scale-110 transition-transform">
+          <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider">Tỷ Lệ Ảo Giác</span>
+            <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center border border-slate-200 dark:border-slate-700 group-hover:scale-110 transition-transform">
               <ShieldCheck className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-amber-400 font-display">
+            <span className="text-2xl font-black text-slate-900 dark:text-white font-display">
               <AnimatedNumber value={3} />%
             </span>
-            <span className="text-[10px] font-bold text-amber-300 bg-amber-500/15 px-1.5 py-0.5 rounded-full border border-amber-500/30">
+            <span className="text-xs font-bold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 px-1.5 py-0.5 rounded-full border border-amber-200 dark:border-amber-800">
               Giảm -39%
             </span>
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">Từ 42% xuống chỉ còn 3%</div>
+          <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">Từ 42% xuống chỉ còn 3%</div>
         </div>
 
         {/* KPI 4: Kiểm Định Trích Dẫn Guardrail */}
         <div
           onMouseMove={handleMouseMove}
-          className="card-spotlight p-4 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm hover:border-sky-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-sky-500/10 transition-all duration-300 relative overflow-hidden group"
+          className="card-spotlight p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-blue-300 dark:hover:border-blue-700 hover:-translate-y-1 hover:shadow-lg hover:shadow-sky-500/10 transition-all duration-300 relative overflow-hidden group"
         >
           <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-1000 pointer-events-none" />
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Độ Chuẩn Trích Dẫn</span>
-            <div className="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center border border-sky-500/20 group-hover:scale-110 transition-transform">
+          <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider">Độ Chuẩn Trích Dẫn</span>
+            <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center border border-slate-200 dark:border-slate-700 group-hover:scale-110 transition-transform">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-black text-sky-400 font-display">
+            <span className="text-2xl font-black text-slate-900 dark:text-white font-display">
               <AnimatedNumber value={98.5} formatFn={(v) => v.toFixed(1) + '%'} />
             </span>
-            <span className="text-[10px] font-bold text-sky-300 bg-sky-500/15 px-1.5 py-0.5 rounded-full border border-sky-500/30">
+            <span className="text-xs font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 px-1.5 py-0.5 rounded-full border border-blue-200 dark:border-blue-800">
               Precision
             </span>
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">Kiểm định kép qua Guardrail</div>
+          <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">Kiểm định kép qua Guardrail</div>
         </div>
 
         {/* KPI 5: Tốc Độ Phản Hồi Inference */}
         <div
           onMouseMove={handleMouseMove}
-          className="card-spotlight p-4 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm hover:border-cyan-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 relative overflow-hidden group col-span-2 sm:col-span-1"
+          className="card-spotlight p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-cyan-400/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 relative overflow-hidden group col-span-2 sm:col-span-1"
         >
           <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-1000 pointer-events-none" />
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Thời Gian Đáp Ứng</span>
-            <div className="w-8 h-8 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center border border-cyan-500/20 group-hover:scale-110 transition-transform">
+          <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider">Thời Gian Đáp Ứng</span>
+            <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 flex items-center justify-center border border-blue-200 dark:border-blue-800 group-hover:scale-110 transition-transform">
               <Zap className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-black text-cyan-400 font-display">
+            <span className="text-2xl font-black text-blue-700 dark:text-blue-300 font-display">
               <AnimatedNumber value={1150} />
             </span>
-            <span className="text-xs text-slate-400 font-bold">ms</span>
+            <span className="text-xs text-slate-600 dark:text-slate-400 font-bold">ms</span>
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">Khả thi máy trạm Local</div>
+          <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">Khả thi máy trạm Local</div>
         </div>
       </div>
 
       {/* ======================================================== */}
       {/* 3. PRESET SCENARIOS & EXPERIMENT TEXTAREA                */}
       {/* ======================================================== */}
-      <Card className="border-slate-800 bg-slate-950/80 rounded-2xl shadow-xl overflow-hidden">
+      <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-2xl shadow-xl overflow-hidden">
         <CardContent className="p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-              <Scale className="w-4 h-4 text-purple-400" />
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
+              <Scale className="w-4 h-4 text-blue-700 dark:text-blue-300" />
               <span>Tình huống bài toán thực nghiệm (Chọn mẫu thẩm định nhanh):</span>
             </label>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-xs text-slate-600 dark:text-slate-400">
               Mã phân loại Intent:{' '}
-              <span className="font-mono font-bold text-sky-400">
+              <span className="font-mono font-bold text-blue-700 dark:text-blue-300">
                 {benchmarkData?.intentCode || 'CRIME_CONSTITUENTS'}
               </span>
             </span>
@@ -324,8 +325,8 @@ export const CouncilBenchmark: React.FC = () => {
                   }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all duration-200 cursor-pointer flex items-center gap-1.5 ${
                     isActive
-                      ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40 shadow-xs'
-                      : 'bg-slate-900 text-slate-400 hover:text-slate-200 hover:bg-slate-800/80 border border-slate-800'
+                      ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shadow-xs'
+                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'
                   }`}
                 >
                   <BookOpen className="w-3 h-3" />
@@ -340,13 +341,13 @@ export const CouncilBenchmark: React.FC = () => {
             onChange={(e) => setQuery(e.target.value)}
             rows={3}
             placeholder="Nhập đề bài hoặc tình huống pháp lý môn Pháp luật đại cương..."
-            className="w-full rounded-xl bg-slate-900/90 border border-slate-800 p-3.5 text-xs sm:text-sm text-slate-100 leading-relaxed focus:outline-none focus:ring-2 focus:ring-purple-500/40 font-serif"
+            className="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-3.5 text-sm text-slate-900 dark:text-white leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 font-sans"
           />
         </CardContent>
       </Card>
 
       {/* ======================================================== */}
-      {/* 4. SIDE-BY-SIDE 4-TIER CARDS (21ST.DEV SPOTLIGHT)       */}
+      {/* 4. SIDE-BY-SIDE 4-TIER CARDS                             */}
       {/* ======================================================== */}
       {benchmarkData && (
         <div className="space-y-6">
@@ -360,12 +361,12 @@ export const CouncilBenchmark: React.FC = () => {
                 <div
                   key={tier.tierNumber}
                   onMouseMove={handleMouseMove}
-                  className={`card-spotlight rounded-2xl p-5 flex flex-col justify-between transition-all duration-300 relative overflow-hidden group ${
+                  className={`rounded-2xl p-5 flex flex-col justify-between transition-all relative overflow-hidden ${
                     isBest
-                      ? 'bg-gradient-to-b from-purple-950/40 via-slate-900/95 to-slate-950 border-2 border-purple-500/50 shadow-2xl shadow-purple-500/20 scale-[1.02]'
+                      ? 'bg-blue-50/40 dark:bg-blue-950/30 border-2 border-blue-600 shadow-sm'
                       : isTier3
-                      ? 'bg-gradient-to-b from-sky-950/30 via-slate-900/90 to-slate-950 border border-sky-500/30'
-                      : 'bg-slate-950/80 border border-slate-800/90'
+                      ? 'bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-800'
+                      : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'
                   }`}
                 >
                   <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-1000 pointer-events-none" />
@@ -373,44 +374,44 @@ export const CouncilBenchmark: React.FC = () => {
                   <div className="space-y-3.5">
                     {/* Header: Tier Name + Badge */}
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-black tracking-wide text-white uppercase font-mono">
+                      <span className="text-xs font-black tracking-wide text-slate-900 dark:text-white uppercase font-mono">
                         {tier.tierName}
                       </span>
                       {isBest && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1 shadow-sm">
-                          <Sparkles className="w-3 h-3 text-emerald-400 animate-spin-slow" />
+                        <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1 shadow-sm">
+                          <Sparkles className="w-3 h-3 text-emerald-700 dark:text-emerald-300 animate-spin-slow" />
                           <span>Chuẩn Barem</span>
                         </span>
                       )}
                     </div>
 
-                    <p className="text-[11px] text-slate-400 min-h-[36px] leading-relaxed">
+                    <p className="text-xs text-slate-600 dark:text-slate-400 min-h-[36px] leading-relaxed">
                       {tier.technology}
                     </p>
 
                     {/* Progress Metrics with Anime.js AnimatedNumber */}
-                    <div className="space-y-3 pt-3 border-t border-slate-800/80 text-xs">
+                    <div className="space-y-3 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs">
                       <div>
-                        <div className="flex justify-between text-[11px] mb-1 font-semibold">
-                          <span className="text-slate-400">Độ chuẩn Barem:</span>
+                        <div className="flex justify-between text-xs mb-1 font-semibold">
+                          <span className="text-slate-600 dark:text-slate-400">Độ chuẩn Barem:</span>
                           <span
                             className={`font-black font-mono ${
-                              isBest ? 'text-emerald-400' : isTier3 ? 'text-sky-400' : 'text-slate-200'
+                              isBest ? 'text-emerald-700 dark:text-emerald-300' : isTier3 ? 'text-blue-700 dark:text-blue-300' : 'text-slate-900 dark:text-white'
                             }`}
                           >
                             <AnimatedNumber value={tier.baremAdherenceScore} />%
                           </span>
                         </div>
-                        <div className="w-full bg-slate-800/80 rounded-full h-2 overflow-hidden">
+                        <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
                           <div
-                            className={`h-full rounded-full transition-all duration-1000 ${
+                            className={`h-full rounded-full transition-all duration-700 ${
                               isBest
-                                ? 'bg-gradient-to-r from-purple-500 to-emerald-400'
+                                ? 'bg-emerald-600'
                                 : isTier3
-                                ? 'bg-sky-500'
+                                ? 'bg-blue-700'
                                 : isTier2
                                 ? 'bg-blue-500'
-                                : 'bg-slate-600'
+                                : 'bg-slate-500'
                             }`}
                             style={{ width: `${tier.baremAdherenceScore}%` }}
                           />
@@ -418,21 +419,21 @@ export const CouncilBenchmark: React.FC = () => {
                       </div>
 
                       <div>
-                        <div className="flex justify-between text-[11px] mb-1 font-semibold">
-                          <span className="text-slate-400">Tỷ lệ ảo giác:</span>
+                        <div className="flex justify-between text-xs mb-1 font-semibold">
+                          <span className="text-slate-600 dark:text-slate-400">Tỷ lệ ảo giác:</span>
                           <span
                             className={`font-black font-mono ${
                               tier.hallucinationRate > 30
-                                ? 'text-rose-400'
+                                ? 'text-red-700 dark:text-red-300'
                                 : tier.hallucinationRate > 15
-                                ? 'text-amber-400'
-                                : 'text-emerald-400'
+                                ? 'text-amber-800 dark:text-amber-300'
+                                : 'text-emerald-700 dark:text-emerald-300'
                             }`}
                           >
                             <AnimatedNumber value={tier.hallucinationRate} />%
                           </span>
                         </div>
-                        <div className="w-full bg-slate-800/80 rounded-full h-2 overflow-hidden">
+                        <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
                           <div
                             className={`h-full rounded-full transition-all duration-1000 ${
                               tier.hallucinationRate > 30
@@ -446,31 +447,31 @@ export const CouncilBenchmark: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="flex justify-between items-center text-[11px] pt-1">
-                        <span className="text-slate-400">Độ trễ xử lý:</span>
-                        <span className="font-mono font-bold text-slate-200 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">
+                      <div className="flex justify-between items-center text-xs pt-1">
+                        <span className="text-slate-600 dark:text-slate-400">Độ trễ xử lý:</span>
+                        <span className="font-mono font-bold text-slate-900 dark:text-white bg-white dark:bg-slate-900 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-800">
                           <AnimatedNumber value={tier.latencyMs} /> ms
                         </span>
                       </div>
                     </div>
 
                     {/* Strengths & Weaknesses */}
-                    <div className="pt-3 border-t border-slate-800/80 space-y-2 text-[11px]">
+                    <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2 text-xs">
                       <div>
-                        <span className="text-emerald-400 font-bold flex items-center gap-1 mb-1">
+                        <span className="text-emerald-700 dark:text-emerald-300 font-bold flex items-center gap-1 mb-1">
                           <CheckCircle2 className="w-3.5 h-3.5" /> Ưu điểm:
                         </span>
-                        <ul className="text-slate-300 list-disc ml-4 space-y-0.5">
+                        <ul className="text-slate-700 dark:text-slate-300 list-disc ml-4 space-y-0.5">
                           {tier.strengths.map((s, idx) => (
                             <li key={idx}>{s}</li>
                           ))}
                         </ul>
                       </div>
                       <div>
-                        <span className="text-rose-400 font-bold flex items-center gap-1 mb-1">
+                        <span className="text-red-700 dark:text-red-300 font-bold flex items-center gap-1 mb-1">
                           <XCircle className="w-3.5 h-3.5" /> Hạn chế:
                         </span>
-                        <ul className="text-slate-400 list-disc ml-4 space-y-0.5">
+                        <ul className="text-slate-600 dark:text-slate-400 list-disc ml-4 space-y-0.5">
                           {tier.weaknesses.map((w, idx) => (
                             <li key={idx}>{w}</li>
                           ))}
@@ -479,13 +480,13 @@ export const CouncilBenchmark: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-slate-800/80">
+                  <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800">
                     <button
                       onClick={() => setSelectedTierTab(tier.tierNumber)}
                       className={`w-full py-2 text-xs text-center rounded-xl font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                         selectedTierTab === tier.tierNumber
-                          ? 'bg-purple-600 hover:bg-purple-500 text-white shadow-md'
-                          : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800'
+                          ? 'bg-blue-700 hover:bg-blue-700 text-white shadow-md'
+                          : 'bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
                       }`}
                     >
                       <span>Xem phản hồi sinh</span>
@@ -500,15 +501,15 @@ export const CouncilBenchmark: React.FC = () => {
           {/* ======================================================== */}
           {/* 5. COMPARISON TERMINAL & DETAILED OUTPUT VIEWER           */}
           {/* ======================================================== */}
-          <div className="relative rounded-2xl p-[1.5px] magic-border-beam overflow-hidden shadow-xl">
-            <Card className="border-0 bg-slate-950/95 rounded-[15px] overflow-hidden">
-              <CardHeader className="border-b border-slate-800/90 bg-slate-900/50 p-4">
+          <div className="relative rounded-2xl p-[1.5px]  overflow-hidden shadow-xl">
+            <Card className="border-0 bg-white dark:bg-slate-900 rounded-[15px] overflow-hidden">
+              <CardHeader className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <CardTitle className="text-sm font-bold text-white flex items-center gap-2">
-                    <Layers className="w-4 h-4 text-purple-400" />
+                  <CardTitle className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <Layers className="w-4 h-4 text-blue-700 dark:text-blue-300" />
                     <span>
                       Chi tiết văn bản sinh bởi:{' '}
-                      <span className="text-purple-300 font-mono">
+                      <span className="text-blue-700 dark:text-blue-300 font-mono">
                         {activeTier?.tierName} ({activeTier?.technology})
                       </span>
                     </span>
@@ -522,8 +523,8 @@ export const CouncilBenchmark: React.FC = () => {
                         onClick={() => setSelectedTierTab(t)}
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                           selectedTierTab === t
-                            ? 'bg-purple-500/25 text-purple-300 border border-purple-500/50 shadow-sm'
-                            : 'bg-slate-900/80 text-slate-400 hover:text-slate-200 border border-slate-800'
+                            ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shadow-sm'
+                            : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800'
                         }`}
                       >
                         Tier {t}
@@ -534,11 +535,11 @@ export const CouncilBenchmark: React.FC = () => {
                       variant="outline"
                       size="sm"
                       onClick={() => handleCopyText(activeTier?.response || '')}
-                      className="text-xs h-8 gap-1.5 ml-2 border-slate-700 hover:bg-slate-800 text-slate-200"
+                      className="text-xs h-8 gap-1.5 ml-2 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white"
                     >
                       {copiedResponse ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                          <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" />
                           <span>Đã sao chép</span>
                         </>
                       ) : (
@@ -552,20 +553,20 @@ export const CouncilBenchmark: React.FC = () => {
                 </div>
               </CardHeader>
 
-              <CardContent className="p-5">
-                <div className="p-5 rounded-xl bg-slate-900/70 border border-slate-800 text-xs sm:text-sm text-slate-200 whitespace-pre-wrap leading-relaxed font-serif shadow-inner">
-                  {activeTier?.response}
+              <CardContent className="p-6">
+                <div className="p-6 rounded-xl bg-slate-50/60 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                  <LegalMarkdown content={activeTier?.response || ''} />
                 </div>
 
                 {/* Footnote */}
-                <div className="mt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-slate-400 pt-3 border-t border-slate-800/60">
+                <div className="mt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400 pt-3 border-t border-slate-200 dark:border-slate-800">
                   <span className="flex items-center gap-1.5">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" />
                     <span>
                       Độ chính xác trích dẫn kiểm chứng: <strong>{activeTier?.citationPrecision || 98.5}%</strong>
                     </span>
                   </span>
-                  <span className="text-slate-500 italic">
+                  <span className="text-slate-600 dark:text-slate-400 italic">
                     Hệ thống tự động so sánh đa tầng phục vụ đánh giá nghiệm thu đề tài PBL6.
                   </span>
                 </div>

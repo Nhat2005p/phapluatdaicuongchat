@@ -19,6 +19,7 @@ import {
 import { QueryHistoryItem } from '../../types';
 import { api } from '../../services/api';
 import { Button } from '../ui/Button';
+import { Pagination } from '../ui/Pagination';
 
 interface UsageHistoryModalProps {
   isOpen: boolean;
@@ -37,6 +38,12 @@ export const UsageHistoryModal: React.FC<UsageHistoryModalProps> = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDetail, setSelectedDetail] = useState<QueryHistoryItem | null>(null);
   const [feedbackMsg, setFeedbackMsg] = useState('');
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(5);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filterType, searchTerm]);
 
   const fetchHistory = async () => {
     setIsLoading(true);
@@ -130,10 +137,15 @@ export const UsageHistoryModal: React.FC<UsageHistoryModalProps> = ({
     return matchType && matchSearch;
   });
 
+  const paginatedList = filteredList.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
+
   return createPortal(
     <div className="fixed inset-0 z-[999] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onClick={onClose} />
+      <div className="fixed inset-0 bg-white dark:bg-slate-900 backdrop-blur-sm transition-opacity" onClick={onClose} />
 
       {/* Main Modal Card */}
       <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-100 z-10 my-auto text-slate-800 animate-modal-in max-h-[92vh] flex flex-col overflow-hidden">
@@ -152,7 +164,7 @@ export const UsageHistoryModal: React.FC<UsageHistoryModalProps> = ({
                   {history.length} lượt tương tác
                 </span>
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 Nhật ký chi tiết các lần giải đề, hỏi đáp pháp lý và rà soát văn bản của bạn
               </p>
             </div>
@@ -164,7 +176,7 @@ export const UsageHistoryModal: React.FC<UsageHistoryModalProps> = ({
               e.stopPropagation();
               onClose();
             }}
-            className="p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors z-30 cursor-pointer"
+            className="p-2 rounded-full text-slate-600 dark:text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors z-30 cursor-pointer"
             title="Đóng"
             aria-label="Đóng"
           >
@@ -220,7 +232,7 @@ export const UsageHistoryModal: React.FC<UsageHistoryModalProps> = ({
 
           {/* Search Input */}
           <div className="relative w-full sm:w-64">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-600 dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Tìm theo nội dung câu hỏi..."
@@ -234,20 +246,21 @@ export const UsageHistoryModal: React.FC<UsageHistoryModalProps> = ({
         {/* Content Area */}
         <div className="flex-1 overflow-y-auto p-6 space-y-3 bg-slate-50/40">
           {isLoading ? (
-            <div className="text-center py-12 text-slate-400 text-sm">
-              <div className="w-8 h-8 border-2 border-red-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+            <div className="text-center py-12 text-slate-600 dark:text-slate-400 text-sm">
+              <div className="w-8 h-8 border-2 border-red-200 dark:border-red-800 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
               <span>Đang tải nhật ký tương tác...</span>
             </div>
           ) : filteredList.length === 0 ? (
             <div className="text-center py-16 bg-white rounded-2xl border border-dashed border-slate-200 p-8">
-              <History className="w-10 h-10 text-slate-300 mx-auto mb-2" />
+              <History className="w-10 h-10 text-slate-700 dark:text-slate-300 mx-auto mb-2" />
               <p className="text-sm font-semibold text-slate-700">Chưa có bản ghi hoạt động nào</p>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                 Các câu hỏi bạn thực hiện trên Trợ lý và Rà soát văn bản sẽ tự động lưu vết tại đây.
               </p>
             </div>
           ) : (
-            filteredList.map((item) => {
+            <>
+              {paginatedList.map((item) => {
               const isReview = item.activityType === 'review' || item.intentCode === 'AI_REVIEW';
               return (
                 <div
@@ -258,7 +271,7 @@ export const UsageHistoryModal: React.FC<UsageHistoryModalProps> = ({
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-2.5">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${
                           isReview
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                             : 'bg-red-50 text-[#ec2227] border border-red-200'
@@ -268,7 +281,7 @@ export const UsageHistoryModal: React.FC<UsageHistoryModalProps> = ({
                         <span>{isReview ? 'RÀ SOÁT VĂN BẢN' : `HỎI ĐÁP • ${item.intentCode || 'VPPL'}`}</span>
                       </span>
 
-                      <span className="text-[11px] text-slate-400 flex items-center gap-1">
+                      <span className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1">
                         <Clock className="w-3 h-3" />
                         <span>{new Date(item.createdAt).toLocaleString('vi-VN')}</span>
                       </span>
@@ -281,7 +294,7 @@ export const UsageHistoryModal: React.FC<UsageHistoryModalProps> = ({
                       className={`p-1.5 rounded-lg border transition-colors ${
                         item.isBookmarked
                           ? 'bg-amber-50 text-amber-500 border-amber-300'
-                          : 'text-slate-400 hover:text-amber-500 hover:bg-amber-50 border-transparent'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-amber-500 hover:bg-amber-50 border-transparent'
                       }`}
                       title={item.isBookmarked ? 'Đã lưu trong Hội thoại quan trọng' : 'Đánh dấu lưu hội thoại'}
                     >
@@ -295,12 +308,12 @@ export const UsageHistoryModal: React.FC<UsageHistoryModalProps> = ({
                   </h3>
 
                   {/* Short snippet of response */}
-                  <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">
                     {item.response}
                   </p>
 
                   {/* Metadata footer */}
-                  <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500">
+                  <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-600 dark:text-slate-400">
                     <div className="flex items-center gap-3">
                       <span>
                         Căn cứ trích dẫn:{' '}
@@ -324,13 +337,23 @@ export const UsageHistoryModal: React.FC<UsageHistoryModalProps> = ({
                   </div>
                 </div>
               );
-            })
+            })}
+              <Pagination
+                currentPage={currentPage}
+                totalItems={filteredList.length}
+                pageSize={pageSize}
+                onPageChange={setCurrentPage}
+                onPageSizeChange={setPageSize}
+                pageSizeOptions={[5, 10, 20]}
+                itemLabel="bản ghi"
+              />
+            </>
           )}
         </div>
 
         {/* Footer */}
         <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-between bg-white text-xs">
-          <div className="text-slate-500">
+          <div className="text-slate-600 dark:text-slate-400">
             Dữ liệu được mã hóa an toàn và chỉ hiển thị cho tài khoản của bạn.
           </div>
           {history.length > 0 && (
@@ -350,14 +373,14 @@ export const UsageHistoryModal: React.FC<UsageHistoryModalProps> = ({
       {/* Detail Slide/Modal when clicking an item */}
       {selectedDetail && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
-          <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs" onClick={() => setSelectedDetail(null)} />
+          <div className="fixed inset-0 bg-white dark:bg-slate-900 backdrop-blur-xs" onClick={() => setSelectedDetail(null)} />
           <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl p-6 sm:p-8 border border-slate-100 z-10 max-h-[85vh] flex flex-col animate-modal-in">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <span className="px-2.5 py-1 rounded-full bg-red-50 text-[#ec2227] text-xs font-bold border border-red-200">
                   CHI TIẾT PHIÊN LÀM VIỆC
                 </span>
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-600 dark:text-slate-400">
                   {new Date(selectedDetail.createdAt).toLocaleString('vi-VN')}
                 </span>
               </div>
@@ -368,7 +391,7 @@ export const UsageHistoryModal: React.FC<UsageHistoryModalProps> = ({
                   e.stopPropagation();
                   setSelectedDetail(null);
                 }}
-                className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer z-30"
+                className="p-1.5 rounded-full text-slate-600 dark:text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer z-30"
                 title="Đóng"
                 aria-label="Đóng"
               >
@@ -379,7 +402,7 @@ export const UsageHistoryModal: React.FC<UsageHistoryModalProps> = ({
             <div className="flex-1 overflow-y-auto py-4 space-y-4 text-xs sm:text-sm">
               {/* Question */}
               <div>
-                <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
+                <p className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">
                   Nội dung câu hỏi / Tình huống:
                 </p>
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-medium leading-relaxed">
@@ -389,10 +412,10 @@ export const UsageHistoryModal: React.FC<UsageHistoryModalProps> = ({
 
               {/* Response */}
               <div>
-                <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
+                <p className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">
                   Kết quả giải đáp từ Trợ lý:
                 </p>
-                <div className="p-4 rounded-xl bg-slate-900 text-slate-100 leading-relaxed font-mono text-xs whitespace-pre-wrap max-h-60 overflow-y-auto">
+                <div className="p-4 rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white leading-relaxed font-mono text-xs whitespace-pre-wrap max-h-60 overflow-y-auto">
                   {selectedDetail.response}
                 </div>
               </div>
@@ -400,7 +423,7 @@ export const UsageHistoryModal: React.FC<UsageHistoryModalProps> = ({
               {/* Citations if available */}
               {selectedDetail.citations && selectedDetail.citations.length > 0 && (
                 <div>
-                  <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <p className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">
                     Căn cứ pháp lý đối chiếu ({selectedDetail.citations.length} điều luật):
                   </p>
                   <div className="space-y-1.5">
@@ -412,7 +435,7 @@ export const UsageHistoryModal: React.FC<UsageHistoryModalProps> = ({
                         <span className="font-semibold">
                           {c.lawTitle || c.rawText} - {c.lawCode}
                         </span>
-                        <span className="text-[10px] bg-emerald-200/60 text-emerald-800 px-2 py-0.5 rounded-full font-bold">
+                        <span className="text-xs bg-emerald-200/60 text-emerald-800 px-2 py-0.5 rounded-full font-bold">
                           Đã kiểm định
                         </span>
                       </div>
@@ -445,7 +468,7 @@ export const UsageHistoryModal: React.FC<UsageHistoryModalProps> = ({
                     setSelectedDetail(null);
                     onClose();
                   }}
-                  className="bg-[#ec2227] hover:bg-[#d01c21] text-white text-xs gap-1.5"
+                  className="bg-[#ec2227] hover:bg-[#d01c21] text-slate-900 dark:text-white text-xs gap-1.5"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Mở lại câu hỏi trong Hỏi đáp</span>

@@ -118,14 +118,14 @@ export const AuthGate: React.FC = () => {
       {/* 1. Header Bar with Prominent Login / Register Buttons */}
       <header className="w-full border-b border-slate-200/90 bg-white/95 backdrop-blur-md px-4 sm:px-6 h-16 flex items-center justify-between shadow-xs">
         <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 via-red-600 to-amber-500 flex items-center justify-center text-white shadow-sm">
-            <Scale className="w-5 h-5 text-white" />
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 via-red-600 to-amber-500 flex items-center justify-center text-slate-900 dark:text-white shadow-sm">
+            <Scale className="w-5 h-5 text-slate-900 dark:text-white" />
           </div>
           <div>
             <span className="font-extrabold text-base text-slate-900 tracking-tight block">
               Chatbot Pháp Luật
             </span>
-            <span className="text-[10px] text-slate-500 hidden sm:block leading-none mt-0.5">
+            <span className="text-xs text-slate-600 dark:text-slate-400 hidden sm:block leading-none mt-0.5">
               Trợ lý Trực Tuyến • Môn Pháp luật đại cương
             </span>
           </div>
@@ -141,7 +141,7 @@ export const AuthGate: React.FC = () => {
             }}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               tab === 'login'
-                ? 'bg-slate-900 text-white shadow-xs'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
                 : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
             }`}
           >
@@ -157,8 +157,8 @@ export const AuthGate: React.FC = () => {
             }}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer ${
               tab === 'register'
-                ? 'bg-rose-700 text-white ring-2 ring-rose-400/40'
-                : 'bg-[#ec2227] hover:bg-[#d01c21] text-white'
+                ? 'bg-rose-700 text-slate-900 dark:text-white ring-2 ring-rose-400/40'
+                : 'bg-[#ec2227] hover:bg-[#d01c21] text-slate-900 dark:text-white'
             }`}
           >
             <UserPlus className="w-3.5 h-3.5" />
@@ -179,7 +179,7 @@ export const AuthGate: React.FC = () => {
             <h1 className="text-2xl font-black text-slate-900 tracking-tight">
               {tab === 'login' ? 'Đăng nhập vào hệ thống' : 'Tạo tài khoản mới'}
             </h1>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
               Hệ thống yêu cầu xác thực để cấp hạn mức hỏi đáp và lưu lịch sử bài giải của bạn.
             </p>
           </div>
@@ -259,7 +259,7 @@ export const AuthGate: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowLoginPassword(!showLoginPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-600 cursor-pointer"
                   >
                     {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -269,7 +269,7 @@ export const AuthGate: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition-all disabled:opacity-60 cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white font-bold text-sm shadow-md transition-all disabled:opacity-60 cursor-pointer"
               >
                 {isLoading ? 'Đang xác thực...' : 'Đăng nhập vào hệ thống'}
               </button>
@@ -279,7 +279,7 @@ export const AuthGate: React.FC = () => {
                 <div className="absolute inset-0 flex items-center">
                   <div className="w-full border-t border-slate-200"></div>
                 </div>
-                <div className="relative flex justify-center text-[11px] uppercase font-bold tracking-wider text-slate-400">
+                <div className="relative flex justify-center text-xs uppercase font-bold tracking-wider text-slate-600 dark:text-slate-400">
                   <span className="bg-white px-2">Hoặc tiếp tục với</span>
                 </div>
               </div>
@@ -382,7 +382,7 @@ export const AuthGate: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowRegPassword(!showRegPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-600 cursor-pointer"
                   >
                     {showRegPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -406,7 +406,7 @@ export const AuthGate: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-2.5 rounded-xl bg-[#ec2227] hover:bg-[#d01c21] text-white font-bold text-sm shadow-md transition-all disabled:opacity-60 cursor-pointer mt-2"
+                className="w-full py-2.5 rounded-xl bg-[#ec2227] hover:bg-[#d01c21] text-slate-900 dark:text-white font-bold text-sm shadow-md transition-all disabled:opacity-60 cursor-pointer mt-2"
               >
                 {isLoading ? 'Đang tạo tài khoản...' : 'Đăng ký tài khoản ngay'}
               </button>
@@ -414,7 +414,7 @@ export const AuthGate: React.FC = () => {
           )}
 
           {/* Card Footer Help */}
-          <div className="text-center mt-5 pt-4 border-t border-slate-100 text-[11px] text-slate-500">
+          <div className="text-center mt-5 pt-4 border-t border-slate-100 text-xs text-slate-600 dark:text-slate-400">
             <span>Gặp khó khăn khi đăng nhập? Liên hệ hỗ trợ: </span>
             <span className="font-bold text-slate-700">0366 015 348</span>
           </div>
@@ -422,7 +422,7 @@ export const AuthGate: React.FC = () => {
       </main>
 
       {/* 3. Footer */}
-      <footer className="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+      <footer className="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-600 dark:text-slate-400">
         <span>© 2026 Chatbot Hỗ Trợ Pháp Luật Đại Cương — Trợ lý Pháp luật</span>
       </footer>
     </div>

@@ -63,14 +63,14 @@ export const SupportFeedbackModal: React.FC<SupportFeedbackModalProps> = ({
   return createPortal(
     <div className="fixed inset-0 z-[999] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onClick={onClose} />
+      <div className="fixed inset-0 bg-white dark:bg-slate-900 backdrop-blur-sm transition-opacity" onClick={onClose} />
 
       {/* Main Card */}
       <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-100 z-10 my-auto text-slate-800 animate-modal-in max-h-[92vh] flex flex-col overflow-hidden">
         {/* Header */}
         <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-red-50 via-white to-slate-50">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#ec2227] text-white flex items-center justify-center shadow-md shadow-red-500/20">
+            <div className="w-10 h-10 rounded-2xl bg-[#ec2227] text-slate-900 dark:text-white flex items-center justify-center shadow-md shadow-red-500/20">
               <Headphones className="w-5 h-5" />
             </div>
             <div>
@@ -78,11 +78,11 @@ export const SupportFeedbackModal: React.FC<SupportFeedbackModalProps> = ({
                 <h2 className="text-lg sm:text-xl font-bold text-slate-900">
                   Tổng đài Hỗ trợ & Kênh Góp ý
                 </h2>
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="text-xs uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                   Trực tuyến 24/7
                 </span>
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 Tiếp nhận phản hồi người dùng, giải đáp thắc mắc môn học và hỗ trợ kỹ thuật
               </p>
             </div>
@@ -94,7 +94,7 @@ export const SupportFeedbackModal: React.FC<SupportFeedbackModalProps> = ({
               e.stopPropagation();
               onClose();
             }}
-            className="p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors z-30 cursor-pointer"
+            className="p-2 rounded-full text-slate-600 dark:text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors z-30 cursor-pointer"
             title="Đóng"
             aria-label="Đóng"
           >
@@ -105,9 +105,9 @@ export const SupportFeedbackModal: React.FC<SupportFeedbackModalProps> = ({
         {/* Content Body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
           {/* Direct Hotline Banner */}
-          <div className="p-5 rounded-2xl bg-gradient-to-r from-red-600 via-[#ec2227] to-rose-600 text-white shadow-lg shadow-red-500/20 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="p-5 rounded-2xl bg-gradient-to-r from-red-600 via-[#ec2227] to-rose-600 text-slate-900 dark:text-white shadow-lg shadow-red-500/20 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4 text-center sm:text-left">
-              <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0">
+              <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-slate-900 dark:text-white shrink-0">
                 <PhoneCall className="w-6 h-6 animate-pulse" />
               </div>
               <div>
@@ -117,7 +117,7 @@ export const SupportFeedbackModal: React.FC<SupportFeedbackModalProps> = ({
                 <span className="text-2xl font-black tracking-tight block">
                   {HOTLINE_NUMBER}
                 </span>
-                <p className="text-[11px] text-rose-100/90 mt-0.5">
+                <p className="text-xs text-rose-100/90 mt-0.5">
                   Tư vấn bài tập & Hỗ trợ kỹ thuật 24/7 (Miễn phí)
                 </p>
               </div>
@@ -134,10 +134,10 @@ export const SupportFeedbackModal: React.FC<SupportFeedbackModalProps> = ({
               <button
                 type="button"
                 onClick={handleCopyPhone}
-                className="p-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white transition-colors text-xs flex items-center gap-1 font-semibold"
+                className="p-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-slate-900 dark:text-white transition-colors text-xs flex items-center gap-1 font-semibold"
                 title="Sao chép số hotline"
               >
-                {copiedPhone ? <Check className="w-4 h-4 text-emerald-300" /> : <Copy className="w-4 h-4" />}
+                {copiedPhone ? <Check className="w-4 h-4 text-emerald-700 dark:text-emerald-300" /> : <Copy className="w-4 h-4" />}
               </button>
             </div>
           </div>
@@ -224,7 +224,7 @@ export const SupportFeedbackModal: React.FC<SupportFeedbackModalProps> = ({
                 <Button
                   type="submit"
                   disabled={isSending}
-                  className="w-full py-2.5 bg-[#ec2227] hover:bg-[#d01c21] text-white font-bold text-xs rounded-xl shadow-md shadow-red-500/20 flex items-center justify-center gap-2"
+                  className="w-full py-2.5 bg-[#ec2227] hover:bg-[#d01c21] text-slate-900 dark:text-white font-bold text-xs rounded-xl shadow-md shadow-red-500/20 flex items-center justify-center gap-2"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{isSending ? 'Đang gửi phản hồi...' : 'Gửi phản hồi cho Ban quản trị'}</span>
@@ -235,9 +235,9 @@ export const SupportFeedbackModal: React.FC<SupportFeedbackModalProps> = ({
         </div>
 
         {/* Footer info */}
-        <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-between bg-slate-50 text-xs text-slate-500">
+        <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-between bg-slate-50 text-xs text-slate-600 dark:text-slate-400">
           <div className="flex items-center gap-2">
-            <Mail className="w-3.5 h-3.5 text-slate-400" />
+            <Mail className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
             <span>Email hỗ trợ: <strong>hotro@phapluatdaicuong.edu.vn</strong></span>
           </div>
           <Button variant="outline" size="sm" onClick={onClose} className="text-xs">

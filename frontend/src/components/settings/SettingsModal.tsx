@@ -61,7 +61,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   return createPortal(
     <div className="fixed inset-0 z-[999] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onClick={onClose} />
+      <div className="fixed inset-0 bg-white dark:bg-slate-900 backdrop-blur-sm transition-opacity" onClick={onClose} />
 
       {/* Main Card */}
       <div className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-100 z-10 my-auto text-slate-800 animate-modal-in max-h-[92vh] flex flex-col overflow-hidden">
@@ -75,7 +75,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <h2 className="text-lg sm:text-xl font-bold text-slate-900">
                 Cài đặt & Tùy chọn Hệ thống
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 Cấu hình giao diện tối (Dark Mode) và tùy biến trải nghiệm học tập của bạn
               </p>
             </div>
@@ -87,7 +87,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               e.stopPropagation();
               onClose();
             }}
-            className="p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors z-30 cursor-pointer"
+            className="p-2 rounded-full text-slate-600 dark:text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors z-30 cursor-pointer"
             title="Đóng"
             aria-label="Đóng"
           >
@@ -109,14 +109,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${isDarkMode ? 'bg-slate-900 text-amber-400' : 'bg-amber-100 text-amber-600'}`}>
+                <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${isDarkMode ? 'bg-white dark:bg-slate-900 text-amber-800 dark:text-amber-300' : 'bg-amber-100 text-amber-600'}`}>
                   {isDarkMode ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
                     Chế độ Giao diện (Dark Mode)
                   </h4>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-600 dark:text-slate-400">
                     Chuyển đổi giao diện sáng hoặc tối để bảo vệ mắt khi học tập ban đêm
                   </p>
                 </div>
@@ -127,7 +127,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 type="button"
                 onClick={() => onToggleDarkMode(!isDarkMode)}
                 className={`w-12 h-6 rounded-full p-0.5 transition-colors cursor-pointer ${
-                  isDarkMode ? 'bg-slate-900' : 'bg-slate-300'
+                  isDarkMode ? 'bg-white dark:bg-slate-900' : 'bg-slate-300'
                 }`}
               >
                 <div
@@ -153,12 +153,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 onClick={() => setResponseStyle('barem_full')}
                 className={`p-3 rounded-xl border text-left transition-all ${
                   responseStyle === 'barem_full'
-                    ? 'border-red-500 bg-red-50/50 text-slate-900 font-semibold shadow-xs'
+                    ? 'border-red-200 dark:border-red-800 bg-red-50/50 text-slate-900 font-semibold shadow-xs'
                     : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                 }`}
               >
                 <span className="block font-bold text-xs text-[#ec2227]">Chuẩn Giáo trình Bộ GD&ĐT</span>
-                <span className="text-[11px] text-slate-500 mt-0.5 block leading-relaxed">
+                <span className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 block leading-relaxed">
                   Đầy đủ căn cứ điều luật, lý luận và bảng đối chiếu
                 </span>
               </button>
@@ -168,12 +168,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 onClick={() => setResponseStyle('concise')}
                 className={`p-3 rounded-xl border text-left transition-all ${
                   responseStyle === 'concise'
-                    ? 'border-red-500 bg-red-50/50 text-slate-900 font-semibold shadow-xs'
+                    ? 'border-red-200 dark:border-red-800 bg-red-50/50 text-slate-900 font-semibold shadow-xs'
                     : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                 }`}
               >
                 <span className="block font-bold text-xs text-slate-900">Tóm tắt ngắn gọn</span>
-                <span className="text-[11px] text-slate-500 mt-0.5 block leading-relaxed">
+                <span className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 block leading-relaxed">
                   Trọng tâm cốt lõi, tiết kiệm thời gian đọc
                 </span>
               </button>
@@ -185,7 +185,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div className="flex items-center justify-between text-xs">
               <div>
                 <span className="font-bold text-slate-900 block">Kích thước chữ đọc văn bản</span>
-                <span className="text-slate-500 text-[11px]">Tùy chỉnh kích thước hiển thị của bài giảng và điều luật</span>
+                <span className="text-slate-600 dark:text-slate-400 text-xs">Tùy chỉnh kích thước hiển thị của bài giảng và điều luật</span>
               </div>
               <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-xs">
                 <button
@@ -212,13 +212,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div className="border-t border-slate-100 pt-3 flex items-center justify-between text-xs">
               <div>
                 <span className="font-bold text-slate-900 block">Tự động ghi vết vào Lịch sử sử dụng</span>
-                <span className="text-slate-500 text-[11px]">Lưu lại câu hỏi sau khi Trợ lý giải xong</span>
+                <span className="text-slate-600 dark:text-slate-400 text-xs">Lưu lại câu hỏi sau khi Trợ lý giải xong</span>
               </div>
               <button
                 type="button"
                 onClick={() => setAutoSaveHistory(!autoSaveHistory)}
                 className={`w-10 h-5 rounded-full p-0.5 transition-colors ${
-                  autoSaveHistory ? 'bg-emerald-500' : 'bg-slate-300'
+                  autoSaveHistory ? 'bg-blue-700' : 'bg-slate-300'
                 }`}
               >
                 <div
@@ -236,7 +236,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <button
             type="button"
             onClick={handleReset}
-            className="text-slate-500 hover:text-slate-800 flex items-center gap-1 font-semibold"
+            className="text-slate-600 dark:text-slate-400 hover:text-slate-800 flex items-center gap-1 font-semibold"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Khôi phục mặc định</span>
@@ -249,7 +249,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <Button
               size="sm"
               onClick={handleSave}
-              className="bg-[#ec2227] hover:bg-[#d01c21] text-white text-xs font-bold gap-1.5"
+              className="bg-[#ec2227] hover:bg-[#d01c21] text-slate-900 dark:text-white text-xs font-bold gap-1.5"
             >
               <Save className="w-3.5 h-3.5" />
               <span>Lưu cài đặt</span>

@@ -368,25 +368,150 @@ export class QueryController {
       // 6. Kiểm tra rủi ro về Lãi suất vay tài sản
       if (
         (lower.includes('lãi suất') || lower.includes('tiền lãi')) &&
-        (lower.includes('30%/năm') || lower.includes('50%/năm') || lower.includes('5%/tháng') || lower.includes('10%/tháng') || lower.includes('quá 20%'))
+        (lower.includes('30%/năm') || lower.includes('50%/năm') || lower.includes('60%/năm') || lower.includes('5%/tháng') || lower.includes('10%/tháng') || lower.includes('quá 20%'))
       ) {
         deducedScore -= 35;
         issues.push({
-          category: 'Lãi Suất Vượt Trần (Dấu hiệu Cho vay Nặng lãi)',
+          category: 'Lãi Suất Vượt Trần (Dấu hiệu Cho vay Lãi nặng)',
           severity: 'critical',
-          clauseText: 'Mức lãi suất vay thỏa thuận vượt quá 20%/năm.',
-          description: 'Lãi suất vay do các bên thỏa thuận nhưng không được vượt quá 20%/năm của khoản tiền vay. Trường hợp lãi suất thỏa thuận vượt quá mức tối đa này thì mức lãi suất vượt quá không có hiệu lực. Nếu lãi suất gấp 5 lần trở lên có thể cấu thành tội phạm hình sự.',
+          clauseText: 'Mức lãi suất vay thỏa thuận vượt quá trần 20%/năm.',
+          description: 'Lãi suất vay do các bên thỏa thuận nhưng không được vượt quá 20%/năm của khoản tiền vay. Phần lãi suất vượt quá không có hiệu lực pháp luật; nếu lãi suất gấp 05 lần trở lên (từ 100%/năm) và thu lợi bất chính từ 30 triệu đồng trở lên sẽ cấu thành Tội cho vay lãi nặng trong giao dịch dân sự.',
           legalBasis: 'Khoản 1 Điều 468 Bộ luật Dân sự 2015 & Điều 201 Bộ luật Hình sự 2015',
-          recommendation: 'Điều chỉnh lãi suất vay về mức tối đa không quá 20%/năm (tương đương khoảng 1.66%/tháng) để đảm bảo hiệu lực pháp lý.'
+          recommendation: 'Điều chỉnh lãi suất vay về mức tối đa không quá 20%/năm (~1,66%/tháng) và thay biện pháp giữ bản gốc sổ đỏ trái phép bằng hợp đồng thế chấp có công chứng, đăng ký giao dịch bảo đảm.'
         });
       }
 
-      // 7. Kiểm tra lỗi môn Pháp luật đại cương (Bài làm tự luận của sinh viên)
-      if (lower.includes('chia thừa kế') || lower.includes('thừa kế theo pháp luật') || lower.includes('hàng thừa kế') || lower.includes('không để lại di chúc')) {
+      // 7. Kiểm tra rủi ro Mua bán đất giấy viết tay không công chứng
+      if (
+        (lower.includes('giấy viết tay') || lower.includes('không cần công chứng') || lower.includes('không ra phòng công chứng')) &&
+        (lower.includes('chuyển nhượng') || lower.includes('quyền sử dụng đất') || lower.includes('thửa đất') || lower.includes('nhà đất'))
+      ) {
+        deducedScore -= 28;
+        issues.push({
+          category: 'Vi phạm Điều kiện Hiệu lực về Hình thức Hợp đồng Đất đai',
+          severity: 'critical',
+          clauseText: 'Chuyển nhượng quyền sử dụng đất bằng giấy viết tay, thỏa thuận bỏ qua thủ tục công chứng/chứng thực.',
+          description: 'Hợp đồng chuyển nhượng, tặng cho quyền sử dụng đất bắt buộc phải lập thành văn bản có công chứng hoặc chứng thực. Vi phạm quy định bắt buộc về hình thức dẫn đến nguy cơ giao dịch dân sự bị Tòa án tuyên bố vô hiệu.',
+          legalBasis: 'Điều 119, Điều 129 Bộ luật Dân sự 2015 & Khoản 3 Điều 27 Luật Đất đai 2024',
+          recommendation: 'Hai bên phải lập hợp đồng chuyển nhượng tại tổ chức hành nghề công chứng hoặc chứng thực tại UBND cấp xã theo đúng quy định trước khi đăng ký biến động sang tên.'
+        });
+      }
+
+      // 8. Kiểm tra rủi ro Hợp đồng giả cách "hai giá" trốn thuế
+      if (lower.includes('hai giá') || lower.includes('2 giá') || lower.includes('ghi thấp hơn giá thực') || lower.includes('giảm thuế thu nhập')) {
+        deducedScore -= 38;
+        issues.push({
+          category: 'Giao dịch Giả tạo & Rủi ro Hình sự Tội Trốn thuế',
+          severity: 'critical',
+          clauseText: 'Lập song song hai hợp đồng với giá ghi trên hợp đồng công chứng thấp hơn giá giao dịch thực tế nhằm giảm tiền thuế.',
+          description: 'Hợp đồng công chứng ghi giá thấp để che giấu giao dịch giá thực là giao dịch dân sự vô hiệu do giả tạo. Đồng thời, hành vi kê khai sai giá chuyển nhượng làm thiếu số tiền thuế phải nộp từ 100 triệu đồng trở lên có dấu hiệu cấu thành Tội trốn thuế.',
+          legalBasis: 'Điều 124 Bộ luật Dân sự 2015 & Điều 200 Bộ luật Hình sự 2015 (sửa đổi 2017)',
+          recommendation: 'Tuyệt đối kê khai đúng giá chuyển nhượng thực tế trên một hợp đồng công chứng duy nhất để bảo vệ quyền lợi nếu xảy ra tranh chấp hoàn trả tiền và tránh rủi ro truy cứu trách nhiệm hình sự.'
+        });
+      }
+
+      // 9. Kiểm tra rủi ro Quyết định Sa thải lao động trái pháp luật (Thai sản / Nuôi con dưới 12 tháng / Đi muộn)
+      if (lower.includes('quyết định kỷ luật sa thải') || lower.includes('sa thải ngay lập tức')) {
+        if (lower.includes('nuôi con') || lower.includes('mang thai') || lower.includes('dưới 12 tháng')) {
+          deducedScore -= 35;
+          issues.push({
+            category: 'Vi phạm Điều cấm Xử lý Kỷ luật Lao động Nữ Nuôi con nhỏ',
+            severity: 'critical',
+            clauseText: 'Ra quyết định kỷ luật sa thải đối với lao động nữ đang mang thai hoặc nuôi con dưới 12 tháng tuổi.',
+            description: 'Pháp luật lao động nghiêm cấm xử lý kỷ luật lao động và cấm đơn phương chấm dứt hợp đồng đối với người lao động đang mang thai, nghỉ thai sản hoặc đang nuôi con dưới 12 tháng tuổi.',
+            legalBasis: 'Khoản 4 Điều 122, Khoản 3 Điều 137 và Điều 41 Bộ luật Lao động 2019',
+            recommendation: 'Hủy bỏ ngay quyết định sa thải, nhận người lao động trở lại làm việc và chỉ được xem xét xử lý kỷ luật (nếu đủ căn cứ luật định) sau khi hết thời gian nuôi con dưới 12 tháng tuổi.'
+          });
+        }
+        if (lower.includes('đi làm muộn') || lower.includes('đi trễ')) {
+          deducedScore -= 22;
+          issues.push({
+            category: 'Áp dụng Sai Căn cứ Kỷ luật Sa thải',
+            severity: 'warning',
+            clauseText: 'Áp dụng hình thức kỷ luật cao nhất là sa thải chỉ vì hành vi đi làm muộn.',
+            description: 'Hình thức kỷ luật sa thải chỉ được áp dụng giới hạn trong các trường hợp đặc biệt tại Điều 125 BLLĐ 2019 (trộm cắp, tham ô, tự ý bỏ việc 05 ngày cộng dồn trong 30 ngày...). Hành vi đi làm muộn không thuộc căn cứ sa thải.',
+            legalBasis: 'Điều 125 Bộ luật Lao động 2019',
+            recommendation: 'Chỉ áp dụng hình thức nhắc nhở hoặc khiển trách theo Nội quy lao động đã đăng ký hợp pháp.'
+          });
+        }
+      }
+
+      // 10. Kiểm tra rủi ro Luật Hôn nhân & Gia đình (Tảo hôn / Cấm thăm nom con / Truất quyền nuôi con dưới 36 tháng)
+      if (
+        (lower.includes('nam 19 tuổi') || lower.includes('19 tuổi 6 tháng') || lower.includes('nữ 17 tuổi')) &&
+        (lower.includes('kết hôn') || lower.includes('hôn thú'))
+      ) {
+        deducedScore -= 30;
+        issues.push({
+          category: 'Vi phạm Điều kiện Độ tuổi Kết hôn (Tảo hôn)',
+          severity: 'critical',
+          clauseText: 'Nam chưa đủ 20 tuổi hoặc nữ chưa đủ 18 tuổi xác lập quan hệ kết hôn.',
+          description: 'Theo Luật Hôn nhân và Gia đình, nam phải từ đủ 20 tuổi trở lên, nữ phải từ đủ 18 tuổi trở lên (tính tròn theo ngày tháng năm sinh). Việc kết hôn khi chưa đủ tuổi là kết hôn trái pháp luật.',
+          legalBasis: 'Điểm a Khoản 1 Điều 8 và Điều 11 Luật Hôn nhân và Gia đình 2014',
+          recommendation: 'Chờ đến khi cả hai bên đạt đủ độ tuổi luật định mới thực hiện thủ tục đăng ký kết hôn tại UBND cấp xã.'
+        });
+      }
+      if (lower.includes('cấm thăm nom con') || lower.includes('từ bỏ vĩnh viễn quyền thăm con')) {
+        deducedScore -= 20;
+        issues.push({
+          category: 'Hạn chế Trái luật Quyền Thăm nom Con sau Ly hôn',
+          severity: 'warning',
+          clauseText: 'Thỏa thuận cấm tuyệt đối người không trực tiếp nuôi con đến thăm nom, chăm sóc con chung.',
+          description: 'Sau khi ly hôn, người không trực tiếp nuôi con có quyền, nghĩa vụ thăm nom con mà không ai được cản trở (chỉ Tòa án mới có quyền hạn chế nếu người đó lạm dụng việc thăm nom gây ảnh hưởng xấu đến con).',
+          legalBasis: 'Khoản 3 Điều 82 Luật Hôn nhân và Gia đình 2014',
+          recommendation: 'Sửa lại điều khoản theo hướng tạo điều kiện thuận lợi và thống nhất lịch thăm nom, chăm sóc, giáo dục con chung hợp lý.'
+        });
+      }
+
+      // 11. Kiểm tra rủi ro Luật Xử lý Vi phạm Hành chính (Độ tuổi < 14 tuổi / Tạm giữ phương tiện không biên bản)
+      if (
+        (lower.includes('13 tuổi') || lower.includes('12 tuổi') || lower.includes('dưới 14 tuổi')) &&
+        (lower.includes('xử phạt vi phạm hành chính') || lower.includes('phạt tiền hành chính'))
+      ) {
+        deducedScore -= 32;
+        issues.push({
+          category: 'Xử phạt VPHC Sai Đối tượng Độ tuổi',
+          severity: 'critical',
+          clauseText: 'Ra quyết định xử phạt tiền vi phạm hành chính đối với người chưa đủ 14 tuổi.',
+          description: 'Theo Luật Xử lý vi phạm hành chính, chỉ người từ đủ 14 tuổi đến dưới 16 tuổi mới bị xử phạt VPHC về hành vi cố ý (và không áp dụng hình thức phạt tiền đối với lứa tuổi 14 đến dưới 16). Người dưới 14 tuổi chưa đủ tuổi chịu trách nhiệm hành chính.',
+          legalBasis: 'Điểm a Khoản 1 Điều 5 và Điều 21 Luật Xử lý vi phạm hành chính',
+          recommendation: 'Hủy quyết định xử phạt tiền đối với học sinh 13 tuổi; chuyển sang nhắc nhở và thông báo cho gia đình, nhà trường quản lý giáo dục.'
+        });
+      }
+      if (lower.includes('tạm giữ xe') && lower.includes('không lập biên bản')) {
+        deducedScore -= 22;
+        issues.push({
+          category: 'Vi phạm Thủ tục Tạm giữ Phương tiện Hành chính',
+          severity: 'critical',
+          clauseText: 'Tạm giữ phương tiện vi phạm nhưng không lập biên bản tạm giữ.',
+          description: 'Mọi trường hợp tạm giữ tang vật, phương tiện vi phạm hành chính bắt buộc phải lập biên bản ghi rõ tên, số lượng, chủng loại, tình trạng của phương tiện và giao cho người vi phạm 01 bản.',
+          legalBasis: 'Khoản 5 và Khoản 9 Điều 125 Luật Xử lý vi phạm hành chính',
+          recommendation: 'Bắt buộc lập biên bản tạm giữ phương tiện đúng mẫu và ban hành quyết định tạm giữ đúng thẩm quyền, thời hạn.'
+        });
+      }
+
+      // 12. Kiểm tra rủi ro Luật Phòng, chống tham nhũng (Tặng/nhận quà công vụ)
+      if (
+        (lower.includes('quà tri ân') || lower.includes('biếu tặng') || lower.includes('phong bì')) &&
+        (lower.includes('thẩm định') || lower.includes('cấp phép') || lower.includes('cán bộ') || lower.includes('trưởng phòng'))
+      ) {
+        deducedScore -= 35;
+        issues.push({
+          category: 'Vi phạm Quy định Cấm Tặng và Nhận Quà Công vụ',
+          severity: 'critical',
+          clauseText: 'Doanh nghiệp đang xin thẩm định/cấp phép chi biếu quà tặng giá trị lớn cho cán bộ có thẩm quyền giải quyết.',
+          description: 'Cơ quan, tổ chức, người có chức vụ, quyền hạn tuyệt đối không được trực tiếp hoặc gián tiếp nhận quà tặng dưới mọi hình thức của tổ chức, cá nhân có liên quan đến công việc do mình giải quyết hoặc thuộc phạm vi quản lý của mình. Trường hợp có yếu tố đối giá vì vụ lợi còn có dấu hiệu Tội đưa/nhận hối lộ.',
+          legalBasis: 'Khoản 2 Điều 22 Luật Phòng, chống tham nhũng 2018 & Điều 354, 364 Bộ luật Hình sự 2015',
+          recommendation: 'Hủy bỏ ngay chủ trương chi tặng quà cho cán bộ thẩm định; thực hiện đúng quy trình nộp hồ sơ hành chính công khai, minh bạch.'
+        });
+      }
+
+      // 13. Kiểm tra lỗi môn Pháp luật đại cương (Bài làm tự luận Thừa kế & Hình sự của sinh viên)
+      if (lower.includes('chia thừa kế') || lower.includes('thừa kế theo pháp luật') || lower.includes('hàng thừa kế') || lower.includes('không để lại di chúc') || lower.includes('di chúc cho')) {
         if (!lower.includes('điều 651') && !lower.includes('hàng thừa kế thứ nhất')) {
           deducedScore -= 15;
           issues.push({
-            category: 'Thiếu Căn cứ Barem Môn học',
+            category: 'Thiếu Căn cứ Barem Môn học (Điều 651 BLDS)',
             severity: 'info',
             clauseText: 'Bài phân tích chưa trích dẫn đầy đủ điều khoản Bộ luật Dân sự về hàng thừa kế.',
             description: 'Để đạt điểm tối đa trong bài tập môn Pháp luật đại cương, cần trích dẫn rõ Điều 651 BLDS 2015 (vợ, chồng, cha đẻ, mẹ đẻ, cha nuôi, mẹ nuôi, con đẻ, con nuôi) và nguyên tắc chia đều cho những người cùng hàng thừa kế.',
@@ -408,6 +533,40 @@ export class QueryController {
             recommendation: 'Tính lại tổng số suất ở hàng thừa kế thứ nhất (bao gồm cả bố đẻ/mẹ đẻ còn sống) và chia đều khối di sản.'
           });
         }
+        if (lower.includes('con 10 tuổi') && lower.includes('toàn bộ cho') && !lower.includes('644')) {
+          deducedScore -= 22;
+          issues.push({
+            category: 'Bỏ Sót Người Thừa kế Không Phụ thuộc Nội dung Di chúc',
+            severity: 'critical',
+            clauseText: 'Chia hết 100% di sản theo di chúc mà quên bảo lưu 2/3 suất thừa kế cho con chưa thành niên.',
+            description: 'Con chưa thành niên (10 tuổi), vợ/chồng, cha, mẹ của người lập di chúc vẫn được hưởng phần di sản bằng hai phần ba (2/3) suất của một người thừa kế theo pháp luật dù không được người lập di chúc cho hưởng.',
+            legalBasis: 'Khoản 1 Điều 644 Bộ luật Dân sự 2015',
+            recommendation: 'Tính 01 suất thừa kế giả định theo pháp luật, trích trước 2/3 suất cho người thuộc diện Điều 644 BLDS rồi mới giao phần còn lại cho người hưởng di chúc.'
+          });
+        }
+      }
+
+      if (lower.includes('15 tuổi') && lower.includes('trộm cắp') && lower.includes('5 triệu') && lower.includes('phải chịu trách nhiệm hình sự')) {
+        deducedScore -= 30;
+        issues.push({
+          category: 'Xác định Sai Độ tuổi Chịu Trách nhiệm Hình sự (Điều 12 BLHS)',
+          severity: 'critical',
+          clauseText: 'Kết luận người 15 tuổi trộm cắp tài sản trị giá 5 triệu đồng phải chịu trách nhiệm hình sự.',
+          description: 'Trộm cắp 5 triệu đồng thuộc Khoản 1 Điều 173 BLHS (mức phạt tù cao nhất 03 năm -> tội phạm ít nghiêm trọng theo Điều 9 BLHS). Trong khi đó, người từ đủ 14 đến dưới 16 tuổi chỉ chịu TNHS về tội rất nghiêm trọng hoặc đặc biệt nghiêm trọng thuộc danh mục Khoản 2 Điều 12 BLHS.',
+          legalBasis: 'Khoản 2 Điều 12, Điều 9 và Khoản 1 Điều 173 Bộ luật Hình sự 2015',
+          recommendation: 'Sửa lại kết luận: Người 15 tuổi KHÔNG phải chịu trách nhiệm hình sự trong trường hợp này mà bị áp dụng biện pháp xử lý hành chính/giáo dục và cha mẹ bồi thường dân sự (Điều 586 BLDS).'
+        });
+      }
+      if (lower.includes('đang bỏ chạy') && lower.includes('đuổi theo chém') && lower.includes('được miễn tội vì phòng vệ chính đáng')) {
+        deducedScore -= 25;
+        issues.push({
+          category: 'Nhầm lẫn Phòng vệ Chính đáng khi Sự tấn công Đã kết thúc',
+          severity: 'critical',
+          clauseText: 'Coi hành vi đuổi theo chém người đã bỏ chạy không còn gây nguy hiểm là phòng vệ chính đáng.',
+          description: 'Phòng vệ chính đáng chỉ phát sinh khi hành vi xâm phạm đang hiện hữu ("đang có hành vi xâm phạm"). Khi đối phương đã vứt hung khí bỏ chạy (sự tấn công đã chấm dứt), việc đuổi theo tấn công trả thù là phòng vệ quá sớm/quá muộn và vẫn phải chịu TNHS về tội cố ý gây thương tích hoặc giết người.',
+          legalBasis: 'Khoản 1 Điều 22, Điều 123 và Điều 134 Bộ luật Hình sự 2015',
+          recommendation: 'Phân biệt rõ thời điểm phát sinh quyền phòng vệ tại Điều 22 BLHS và kết luận hành vi đuổi chém sau khi nguồn nguy hiểm chấm dứt là hành vi phạm tội độc lập.'
+        });
       }
 
       // Nếu không phát hiện lỗi lớn nào

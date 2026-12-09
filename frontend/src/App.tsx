@@ -4,6 +4,13 @@ import { Header } from './components/common/Header';
 import { HomePage } from './components/home/HomePage';
 import { StudyMode } from './components/student/StudyMode';
 import { AuthModal } from './components/auth/AuthModal';
+import {
+  AdminTabId,
+  MainTabId,
+  navigateToRoute,
+  updateDocumentTitle,
+  useUrlLocation
+} from './utils/urlRouter';
 
 // Code Splitting / Lazy Loading cho các module nặng
 const LawSearchMode = lazy(() => import('./components/student/LawSearchMode').then(m => ({ default: m.LawSearchMode })));
@@ -13,15 +20,16 @@ const AdminHub = lazy(() => import('./components/admin/AdminHub').then(m => ({ d
 
 const MainContent: React.FC = () => {
   const { role, isAuthenticated, isLoading } = useAuth();
-  const [currentTab, setCurrentTab] = useState<'home' | 'study' | 'laws' | 'review' | 'council' | 'admin'>('home');
+  const { mainTab: currentTab, adminTab } = useUrlLocation();
+  const [pendingRoute, setPendingRoute] = useState<{ mainTab: MainTabId; adminTab?: AdminTabId } | null>(null);
   const [initialChatQuery, setInitialChatQuery] = useState<string>('');
   const [initialReviewContent, setInitialReviewContent] = useState<string>('');
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [authInitialTab, setAuthInitialTab] = useState<'login' | 'register'>('login');
 
-  // Quản lý trạng thái giao diện Sáng / Tối toàn hệ thống
+  // Quản lý trạng thái giao diện Sáng / Tối toàn hệ thống (Mặc định Sáng rõ ràng)
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
-    const saved = localStorage.getItem('vlaw_theme');
+    const saved = localStorage.getItem('vlaw_theme_v2');
     if (saved) return saved === 'dark';
     return false;
   });
@@ -30,10 +38,10 @@ const MainContent: React.FC = () => {
     setIsDarkMode(dark);
     if (dark) {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('vlaw_theme', 'dark');
+      localStorage.setItem('vlaw_theme_v2', 'dark');
     } else {
       document.documentElement.classList.remove('dark');
-      localStorage.setItem('vlaw_theme', 'light');
+      localStorage.setItem('vlaw_theme_v2', 'light');
     }
   };
 
@@ -51,51 +59,78 @@ const MainContent: React.FC = () => {
   };
 
   const handleTabChange = (targetTab: string) => {
+    const nextTab = targetTab as MainTabId;
     // Chức năng cần đăng nhập: Hỏi đáp, Rà soát, Hội đồng, Quản trị
-    if (!isAuthenticated && (targetTab === 'study' || targetTab === 'review' || targetTab === 'council' || targetTab === 'admin')) {
+    if (!isAuthenticated && (nextTab === 'study' || nextTab === 'review' || nextTab === 'council' || nextTab === 'admin')) {
+      setPendingRoute({ mainTab: nextTab, adminTab: nextTab === 'admin' ? 'dashboard' : undefined });
       handleOpenAuth('login');
       return;
     }
     // Chức năng chỉ dành cho Admin
-    if ((targetTab === 'council' || targetTab === 'admin') && role !== 'admin') {
+    if ((nextTab === 'council' || nextTab === 'admin') && role !== 'admin') {
       handleOpenAuth('login');
       return;
     }
-    setCurrentTab(targetTab as any);
+    navigateToRoute(nextTab, {
+      adminTab: nextTab === 'admin' ? adminTab || 'dashboard' : undefined,
+      query: nextTab === 'laws' ? { page: 1 } : undefined
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleStartChatFromHome = (query?: string) => {
     if (!isAuthenticated) {
       if (query) setInitialChatQuery(query);
+      setPendingRoute({ mainTab: 'study' });
       handleOpenAuth('login');
       return;
     }
     if (query) {
       setInitialChatQuery(query);
     }
-    setCurrentTab('study');
+    navigateToRoute('study');
   };
 
   const handleStartReviewWithContent = (text: string) => {
     if (!isAuthenticated) {
       setInitialReviewContent(text);
+      setPendingRoute({ mainTab: 'review' });
       handleOpenAuth('login');
       return;
     }
     setInitialReviewContent(text);
-    setCurrentTab('review');
+    navigateToRoute('review');
   };
 
-  // Tự động out ra trang chủ khi đăng xuất khỏi tài khoản
+  // Khi đăng nhập thành công mà trước đó bấm vào route cần đăng nhập -> chuyển tới route đó
   React.useEffect(() => {
+    if (!isLoading && isAuthenticated && pendingRoute) {
+      const canAccess =
+        (pendingRoute.mainTab !== 'admin' && pendingRoute.mainTab !== 'council') || role === 'admin';
+      if (canAccess) {
+        navigateToRoute(pendingRoute.mainTab, { adminTab: pendingRoute.adminTab });
+      }
+      setPendingRoute(null);
+    }
+  }, [isLoading, isAuthenticated, role, pendingRoute]);
+
+  // Bảo vệ URL khi chưa đăng nhập hoặc đăng xuất (chỉ chạy sau khi Auth khởi tạo xong để F5 giữ nguyên URL)
+  React.useEffect(() => {
+    if (isLoading) return;
+    updateDocumentTitle(currentTab, adminTab);
+
     if (!isAuthenticated) {
       if (currentTab !== 'home' && currentTab !== 'laws') {
-        setCurrentTab('home');
+        setPendingRoute({ mainTab: currentTab, adminTab });
+        navigateToRoute('home', { replace: true });
+        setIsAuthOpen(true);
       }
       setInitialChatQuery('');
       setInitialReviewContent('');
+    } else if (role !== 'admin' && (currentTab === 'council' || currentTab === 'admin')) {
+      navigateToRoute('home', { replace: true });
     }
-  }, [isAuthenticated, currentTab]);
+  }, [isLoading, isAuthenticated, role, currentTab, adminTab]);
 
   // Đang tải phiên làm việc
   if (isLoading) {
@@ -119,14 +154,14 @@ const MainContent: React.FC = () => {
     safeTab = 'home';
   }
 
-  // Tab chủ đề tối: Trang chủ (Featurebase Void Canvas), Hội đồng, Quản trị
-  const isDarkTab = isDarkMode || safeTab === 'council' || safeTab === 'admin';
+  // Đồng bộ giao diện Sáng / Tối xuyên suốt mọi trang (bao gồm cả Quản trị & Hội đồng)
+  const isDarkTab = isDarkMode;
 
   return (
     <div
       className={`min-h-screen flex flex-col ${
-        isDarkTab ? 'bg-[#0b0f19] text-[#f1f5f9]' : 'bg-[#f8fafc] text-[#0f172a]'
-      } selection:bg-indigo-500/30 selection:text-white transition-colors duration-200`}
+        isDarkTab ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'
+      } selection:bg-blue-600/20 selection:text-blue-900 transition-colors duration-200`}
     >
       {safeTab !== 'home' && (
         <Header

@@ -444,7 +444,9 @@ export class RagService {
       'kết hôn', 'ly hôn', 'hôn nhân', 'gia đình', 'lao động', 'tiền lương', 'mức lương', 'thử việc', 'tuyển dụng',
       'lương thử việc', 'trợ cấp thôi việc', 'trợ cấp thất nghiệp', 'thời giờ làm việc', 'biệt tích', 'mất tích',
       'sa thải', 'kỷ luật lao động', 'nuôi con nhỏ', 'mang thai', 'thai sản', 'hợp đồng lao động',
-      'đuổi việc', 'nghỉ việc', 'trốn thuế', 'né thuế', 'đòi nợ', 'laptop', 'xe ô tô', 'ô tô', 'ủy quyền ly hôn', 'ủy quyền ra tòa'
+      'đuổi việc', 'nghỉ việc', 'trốn thuế', 'né thuế', 'đòi nợ', 'laptop', 'xe ô tô', 'ô tô', 'ủy quyền ly hôn', 'ủy quyền ra tòa',
+      'súc vật', 'chó cắn', 'thả rông', 'rọ mõm', 'viện phí', 'đền viện phí', 'đập nát', 'đập phá', 'hủy hoại', 'hư hỏng tài sản',
+      'bằng lái', 'giấy phép lái xe', 'phân khối'
     ];
 
     for (const kw of legalKeywords) {
@@ -813,7 +815,7 @@ export class RagService {
     const qLower = query.toLowerCase();
 
     const isOutOfDatabaseDomain =
-      /(?:mặt trăng|sao hỏa|ngoài hành tinh|thiên hà|xuyên không|ma thuật|phép thuật|năm 3000|hàng không vũ trụ)/i.test(
+      /(?:mặt trăng|sao hỏa|ngoài hành tinh|thiên hà|xuyên không|ma thuật|phép thuật|năm 3000|hàng không vũ trụ|hợp chủng quốc hoa kỳ|second amendment|tu chính án thứ|bang texas|bang california|luật liên bang mỹ)/i.test(
         qLower
       );
 
@@ -1954,12 +1956,13 @@ export class RagService {
         break;
     }
 
-    // 2.05. Kết hợp Hybrid Statutory Search trên toàn bộ kho LawArticle (lọc cứng score >= 18)
+    // 2.05. Kết hợp Hybrid Statutory Search trên toàn bộ kho LawArticle
+    let hybridArticles: ILawArticle[] = [];
     if (intentCode !== 'DEFINITION') {
-      const hybridArticles = await this.hybridSearchLawArticles(query, 5);
+      hybridArticles = await this.hybridSearchLawArticles(query, 6);
       const seenIds = new Set(matchedArticles.map((a) => a.articleId));
       for (const hArt of hybridArticles) {
-        if (!seenIds.has(hArt.articleId) && matchedArticles.length < 5) {
+        if (!seenIds.has(hArt.articleId) && matchedArticles.length < 8) {
           matchedArticles.push(hArt);
           seenIds.add(hArt.articleId);
         }
@@ -1982,10 +1985,19 @@ export class RagService {
         if (!hasSecondaryFocus && (targetLower.includes('tội cướp') || targetLower.includes('cướp tài sản'))) {
           dynamicConditions.push({ articleId: 'BLHS2015_D168' });
         }
+        if (/(?:đập nát|đập phá|hủy hoại|làm hư hỏng)/.test(qLower)) {
+          dynamicConditions.push({ articleId: 'BLHS2015_D178' }, { articleId: 'BLDS2015_D589' });
+        }
+        if (/(?:tuyên bố.*đã chết|tuyên bố một người là đã chết|mất tích.*5 năm|biệt tích)/.test(qLower)) {
+          dynamicConditions.push({ articleId: 'BLDS2015_D71' }, { articleId: 'BLDS2015_D68' }, { articleId: 'BLDS2015_D611' });
+        }
+        if (/(?:xả nước thải|xả thải|nhà máy đường|ô nhiễm)/.test(qLower)) {
+          dynamicConditions.push({ articleId: 'BLDS2015_D584' }, { articleId: 'BLDS2015_D601' }, { articleId: 'BLDS2015_D74' });
+        }
         if (/(?:thương tích|đánh người|đánh đập|hành hung|dùng gậy|hung khí)/.test(qLower) && !hasSecondaryFocus) {
           dynamicConditions.push({ articleId: 'BLHS2015_D134' }, { articleId: 'BLDS2015_D590' });
         }
-        if (qLower.includes('con chó') || qLower.includes('chó dữ') || qLower.includes('chó săn') || qLower.includes('súc vật')) {
+        if (qLower.includes('con chó') || qLower.includes('chó becgie') || qLower.includes('chó dữ') || qLower.includes('chó săn') || qLower.includes('súc vật') || (qLower.includes('chó') && qLower.includes('cắn'))) {
           dynamicConditions.push({ articleId: 'BLDS2015_D603' }, { articleId: 'BLDS2015_D590' }, { articleId: 'BLDS2015_D584' });
         }
         if (qLower.includes('đặt cọc') || qLower.includes('phạt cọc') || qLower.includes('tiền trả trước') || qLower.includes('chuyển trước tiền mua')) {
@@ -2096,7 +2108,7 @@ export class RagService {
       }
 
       if (dynamicConditions.length > 0) {
-        const extraArticles = await LawArticle.find({ $or: dynamicConditions }).limit(5);
+        const extraArticles = await LawArticle.find({ $or: dynamicConditions }).limit(6);
         const existingIds = new Set(matchedArticles.map((a) => a.articleId));
         for (const art of extraArticles) {
           if (!existingIds.has(art.articleId)) {
@@ -2104,6 +2116,38 @@ export class RagService {
             existingIds.add(art.articleId);
           }
         }
+      }
+
+      // 2.2. Reciprocal Rank Fusion & Exact-Statute Reranker:
+      // Đưa điều luật khớp chính xác số Điều hoặc đạt điểm cao nhất từ Hybrid Search lên Top-1 thay vì thứ tự chèn CSDL
+      if (matchedArticles.length > 1) {
+        const hybridRankMap = new Map<string, number>();
+        hybridArticles.forEach((ha, idx) => hybridRankMap.set(ha.articleId, idx));
+        const dynOrderMap = new Map<string, number>();
+        dynamicConditions.forEach((dc, idx) => {
+          if (dc?.articleId && !dynOrderMap.has(dc.articleId)) dynOrderMap.set(dc.articleId, idx);
+        });
+        const mentionedNums = new Set(qCtx.mentionedArticles.map((m) => Number(m.articleNumber)));
+
+        matchedArticles = matchedArticles
+          .map((art, origIdx) => {
+            let rrfScore = 1 / (10 + origIdx);
+            const hIdx = hybridRankMap.get(art.articleId);
+            if (hIdx !== undefined) {
+              rrfScore += 2.2 / (2 + hIdx);
+            }
+            const dIdx = dynOrderMap.get(art.articleId);
+            if (dIdx !== undefined) {
+              rrfScore += 1.5 / (3 + dIdx);
+            }
+            if (mentionedNums.has(Number(art.articleNumber))) {
+              rrfScore += hIdx === 0 ? 3.0 : 1.4;
+            }
+            return { art, rrfScore };
+          })
+          .sort((a, b) => b.rrfScore - a.rrfScore)
+          .slice(0, 6)
+          .map((x) => x.art);
       }
     } catch (err) {
       console.warn('⚠️ [RAG] Lỗi tìm kiếm bổ sung điều luật:', err);

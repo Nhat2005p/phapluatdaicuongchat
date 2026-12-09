@@ -53,6 +53,10 @@ apiRouter.get('/admin/quota/config', authenticate, requireRole(['admin']), Admin
 apiRouter.put('/admin/quota/config', authenticate, requireRole(['admin']), AdminController.updateQuotaConfig);
 apiRouter.get('/admin/pipeline', authenticate, requireRole(['admin']), AdminController.getPipelineStatus);
 apiRouter.get('/admin/analytics', authenticate, requireRole(['admin']), AdminController.getDashboardAnalytics);
+apiRouter.get('/admin/dataset/stats', authenticate, requireRole(['admin']), AdminController.getDatasetStats);
+apiRouter.get('/admin/dataset/samples', authenticate, requireRole(['admin']), AdminController.getDatasetSamples);
+apiRouter.get('/admin/dataset/samples/:sampleId', authenticate, requireRole(['admin']), AdminController.getDatasetSampleDetail);
+apiRouter.post('/admin/dataset/evaluate-retrieval', authenticate, requireRole(['admin']), AdminController.evaluateRetrievalBenchmark);
 
 // --- Law Corpus & Textbook Routes ---
 apiRouter.get('/laws/articles', LawController.getLawArticles);

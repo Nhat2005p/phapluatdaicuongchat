@@ -20,6 +20,7 @@ import {
 import { QueryHistoryItem } from '../../types';
 import { api } from '../../services/api';
 import { Button } from '../ui/Button';
+import { Pagination } from '../ui/Pagination';
 
 interface SavedConversationsModalProps {
   isOpen: boolean;
@@ -41,6 +42,12 @@ export const SavedConversationsModal: React.FC<SavedConversationsModalProps> = (
   const [tempNote, setTempNote] = useState('');
   const [feedbackMsg, setFeedbackMsg] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(5);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
 
   const fetchBookmarks = async () => {
     setIsLoading(true);
@@ -136,10 +143,15 @@ export const SavedConversationsModal: React.FC<SavedConversationsModalProps> = (
     );
   });
 
+  const paginatedBookmarks = filteredBookmarks.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
+
   return createPortal(
     <div className="fixed inset-0 z-[999] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onClick={onClose} />
+      <div className="fixed inset-0 bg-white dark:bg-slate-900 backdrop-blur-sm transition-opacity" onClick={onClose} />
 
       {/* Main Modal Card */}
       <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-100 z-10 my-auto text-slate-800 animate-modal-in max-h-[92vh] flex flex-col overflow-hidden">
@@ -158,7 +170,7 @@ export const SavedConversationsModal: React.FC<SavedConversationsModalProps> = (
                   {bookmarks.length} câu hỏi ôn tập
                 </span>
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 Các phiên giải đáp pháp luật và tình huống tự luận quan trọng bạn đã đánh dấu để ôn thi
               </p>
             </div>
@@ -170,7 +182,7 @@ export const SavedConversationsModal: React.FC<SavedConversationsModalProps> = (
               e.stopPropagation();
               onClose();
             }}
-            className="p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors z-30 cursor-pointer"
+            className="p-2 rounded-full text-slate-600 dark:text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors z-30 cursor-pointer"
             title="Đóng"
             aria-label="Đóng"
           >
@@ -189,7 +201,7 @@ export const SavedConversationsModal: React.FC<SavedConversationsModalProps> = (
         {/* Search Bar */}
         <div className="px-6 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3 bg-white">
           <div className="relative w-full">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-600 dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Tìm kiếm trong danh sách bài lưu hoặc ghi chú..."
@@ -203,20 +215,21 @@ export const SavedConversationsModal: React.FC<SavedConversationsModalProps> = (
         {/* Content Area */}
         <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-slate-50/40">
           {isLoading ? (
-            <div className="text-center py-12 text-slate-400 text-sm">
-              <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+            <div className="text-center py-12 text-slate-600 dark:text-slate-400 text-sm">
+              <div className="w-8 h-8 border-2 border-amber-200 dark:border-amber-800 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
               <span>Đang tải các hội thoại đã lưu...</span>
             </div>
           ) : filteredBookmarks.length === 0 ? (
             <div className="text-center py-16 bg-white rounded-2xl border border-dashed border-slate-200 p-8">
-              <Bookmark className="w-10 h-10 text-amber-200 mx-auto mb-2" />
+              <Bookmark className="w-10 h-10 text-amber-800 dark:text-amber-300 mx-auto mb-2" />
               <p className="text-sm font-semibold text-slate-700">Chưa có hội thoại nào được lưu</p>
-              <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-md mx-auto">
                 Khi hỏi đáp hoặc xem lịch sử, bạn có thể bấm biểu tượng bookmark ⭐ để lưu các câu hỏi quan trọng phục vụ ôn thi vào danh mục này.
               </p>
             </div>
           ) : (
-            filteredBookmarks.map((item) => (
+            <>
+              {paginatedBookmarks.map((item) => (
               <div
                 key={item._id}
                 onClick={() => setSelectedDetail(item)}
@@ -224,12 +237,12 @@ export const SavedConversationsModal: React.FC<SavedConversationsModalProps> = (
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
                       <Bookmark className="w-3 h-3 fill-amber-500" />
                       <span>{item.intentCode || 'BÀI TẬP PHÁP LUẬT'}</span>
                     </span>
 
-                    <span className="text-[11px] text-slate-400 flex items-center gap-1">
+                    <span className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1">
                       <Clock className="w-3 h-3" />
                       <span>{new Date(item.bookmarkedAt || item.createdAt).toLocaleDateString('vi-VN')}</span>
                     </span>
@@ -240,7 +253,7 @@ export const SavedConversationsModal: React.FC<SavedConversationsModalProps> = (
                     <button
                       type="button"
                       onClick={(e) => handleCopyText(item, e)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                      className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
                       title="Sao chép câu hỏi & đáp án"
                     >
                       {copiedId === item._id ? (
@@ -254,7 +267,7 @@ export const SavedConversationsModal: React.FC<SavedConversationsModalProps> = (
                     <button
                       type="button"
                       onClick={(e) => handleUnbookmark(item._id, e)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                      className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
                       title="Bỏ lưu khỏi danh sách"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -286,14 +299,14 @@ export const SavedConversationsModal: React.FC<SavedConversationsModalProps> = (
                       <Button
                         size="sm"
                         onClick={() => handleSaveNote(item._id)}
-                        className="text-xs bg-amber-500 hover:bg-amber-600 text-white gap-1 py-1"
+                        className="text-xs bg-amber-500 hover:bg-amber-600 text-slate-900 dark:text-white gap-1 py-1"
                       >
                         <Save className="w-3 h-3" />
                         <span>Lưu</span>
                       </Button>
                       <button
                         onClick={() => setEditingNoteId(null)}
-                        className="text-xs text-slate-400 hover:text-slate-600"
+                        className="text-xs text-slate-600 dark:text-slate-400 hover:text-slate-600"
                       >
                         Hủy
                       </button>
@@ -314,7 +327,7 @@ export const SavedConversationsModal: React.FC<SavedConversationsModalProps> = (
                           setEditingNoteId(item._id);
                           setTempNote(item.bookmarkNote || '');
                         }}
-                        className="text-amber-600 hover:text-amber-700 font-semibold text-[11px] flex items-center gap-1 ml-2 shrink-0"
+                        className="text-amber-600 hover:text-amber-700 font-semibold text-xs flex items-center gap-1 ml-2 shrink-0"
                       >
                         <Edit3 className="w-3 h-3" />
                         <span>Sửa ghi chú</span>
@@ -324,7 +337,7 @@ export const SavedConversationsModal: React.FC<SavedConversationsModalProps> = (
                 </div>
 
                 {/* Card footer */}
-                <div className="flex items-center justify-between mt-3 pt-2 text-[11px] text-slate-500 border-t border-slate-100">
+                <div className="flex items-center justify-between mt-3 pt-2 text-xs text-slate-600 dark:text-slate-400 border-t border-slate-100">
                   <span>
                     Trích dẫn:{' '}
                     <strong className="text-slate-700">
@@ -337,13 +350,23 @@ export const SavedConversationsModal: React.FC<SavedConversationsModalProps> = (
                   </span>
                 </div>
               </div>
-            ))
+            ))}
+              <Pagination
+                currentPage={currentPage}
+                totalItems={filteredBookmarks.length}
+                pageSize={pageSize}
+                onPageChange={setCurrentPage}
+                onPageSizeChange={setPageSize}
+                pageSizeOptions={[5, 10, 20]}
+                itemLabel="hội thoại đã lưu"
+              />
+            </>
           )}
         </div>
 
         {/* Footer */}
         <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-between bg-white text-xs">
-          <div className="text-slate-500">
+          <div className="text-slate-600 dark:text-slate-400">
             Hội thoại được lưu vĩnh viễn trên tài khoản của bạn để ôn thi môn Pháp luật đại cương.
           </div>
           <Button variant="outline" size="sm" onClick={onClose} className="text-xs">
@@ -355,7 +378,7 @@ export const SavedConversationsModal: React.FC<SavedConversationsModalProps> = (
       {/* Detail Modal */}
       {selectedDetail && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
-          <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs" onClick={() => setSelectedDetail(null)} />
+          <div className="fixed inset-0 bg-white dark:bg-slate-900 backdrop-blur-xs" onClick={() => setSelectedDetail(null)} />
           <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl p-6 sm:p-8 border border-slate-100 z-10 max-h-[85vh] flex flex-col animate-modal-in">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2">
@@ -363,7 +386,7 @@ export const SavedConversationsModal: React.FC<SavedConversationsModalProps> = (
                   <Bookmark className="w-3 h-3 fill-amber-500" />
                   <span>HỘI THOẠI ĐÃ LƯU</span>
                 </span>
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-600 dark:text-slate-400">
                   {new Date(selectedDetail.createdAt).toLocaleString('vi-VN')}
                 </span>
               </div>
@@ -374,7 +397,7 @@ export const SavedConversationsModal: React.FC<SavedConversationsModalProps> = (
                   e.stopPropagation();
                   setSelectedDetail(null);
                 }}
-                className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer z-30"
+                className="p-1.5 rounded-full text-slate-600 dark:text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer z-30"
                 title="Đóng"
                 aria-label="Đóng"
               >
@@ -384,7 +407,7 @@ export const SavedConversationsModal: React.FC<SavedConversationsModalProps> = (
 
             <div className="flex-1 overflow-y-auto py-4 space-y-4 text-xs sm:text-sm">
               <div>
-                <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
+                <p className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">
                   Đề bài / Tình huống ôn tập:
                 </p>
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-medium leading-relaxed">
@@ -394,25 +417,25 @@ export const SavedConversationsModal: React.FC<SavedConversationsModalProps> = (
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                  <p className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                     Lời giải đáp & Phân tích Barem chi tiết:
                   </p>
                   <button
                     onClick={() => handleCopyText(selectedDetail)}
-                    className="text-xs text-slate-500 hover:text-slate-800 flex items-center gap-1 font-semibold"
+                    className="text-xs text-slate-600 dark:text-slate-400 hover:text-slate-800 flex items-center gap-1 font-semibold"
                   >
                     {copiedId === selectedDetail._id ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedId === selectedDetail._id ? 'Đã chép' : 'Sao chép'}</span>
                   </button>
                 </div>
-                <div className="p-4 rounded-xl bg-slate-900 text-slate-100 leading-relaxed font-mono text-xs whitespace-pre-wrap max-h-64 overflow-y-auto">
+                <div className="p-4 rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white leading-relaxed font-mono text-xs whitespace-pre-wrap max-h-64 overflow-y-auto">
                   {selectedDetail.response}
                 </div>
               </div>
 
               {selectedDetail.citations && selectedDetail.citations.length > 0 && (
                 <div>
-                  <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <p className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">
                     Căn cứ pháp lý trích dẫn:
                   </p>
                   <div className="space-y-1.5">
@@ -424,7 +447,7 @@ export const SavedConversationsModal: React.FC<SavedConversationsModalProps> = (
                         <span className="font-semibold">
                           {c.lawTitle || c.rawText} - {c.lawCode}
                         </span>
-                        <span className="text-[10px] bg-emerald-200/60 text-emerald-800 px-2 py-0.5 rounded-full font-bold">
+                        <span className="text-xs bg-emerald-200/60 text-emerald-800 px-2 py-0.5 rounded-full font-bold">
                           Đã xác minh
                         </span>
                       </div>
@@ -453,7 +476,7 @@ export const SavedConversationsModal: React.FC<SavedConversationsModalProps> = (
                     setSelectedDetail(null);
                     onClose();
                   }}
-                  className="bg-[#ec2227] hover:bg-[#d01c21] text-white text-xs gap-1.5"
+                  className="bg-[#ec2227] hover:bg-[#d01c21] text-slate-900 dark:text-white text-xs gap-1.5"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Mở lại câu hỏi trong Hỏi đáp</span>

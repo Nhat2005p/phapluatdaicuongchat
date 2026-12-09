@@ -399,9 +399,19 @@ export const api = {
     return parseJsonSafe(res);
   },
 
-  async getKnowledgeChunks(params?: { search?: string; lawCode?: string; status?: string }): Promise<{
+  async getKnowledgeChunks(params?: {
+    search?: string;
+    lawCode?: string;
+    status?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<{
     success: boolean;
     count: number;
+    total?: number;
+    page?: number;
+    limit?: number;
+    totalPages?: number;
     totalInVectorDb: number;
     chunks: KnowledgeChunkItem[];
   }> {
@@ -409,6 +419,8 @@ export const api = {
     if (params?.search) q.append('search', params.search);
     if (params?.lawCode) q.append('lawCode', params.lawCode);
     if (params?.status) q.append('status', params.status);
+    if (params?.page) q.append('page', String(params.page));
+    if (params?.limit) q.append('limit', String(params.limit));
     const res = await fetch(`${API_BASE}/admin/knowledge/chunks?${q.toString()}`, {
       headers: getAuthHeaders()
     });
@@ -512,6 +524,70 @@ export const api = {
   async togglePartnerApiKey(id: string): Promise<{ success: boolean; message: string; apiKey: PartnerApiKeyItem }> {
     const res = await fetch(`${API_BASE}/admin/apikeys/${id}/toggle`, {
       method: 'PATCH',
+      headers: getAuthHeaders()
+    });
+    return parseJsonSafe(res);
+  },
+
+  // --- Admin Dataset Explorer ---
+  async getDatasetStats(): Promise<{ success: boolean; stats: any; message?: string }> {
+    const res = await fetch(`${API_BASE}/admin/dataset/stats`, {
+      headers: getAuthHeaders()
+    });
+    return parseJsonSafe(res);
+  },
+
+  async getDatasetSamples(params: {
+    source?: 'llm_finetune' | 'retrieval_test' | 'sft_master' | 'rag_textbook';
+    search?: string;
+    split?: string;
+    intent?: string;
+    taxonomy?: string;
+    taskType?: string;
+    category?: string;
+    evalStatus?: string;
+    canonical?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<{
+    success: boolean;
+    source: string;
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+    items: any[];
+    message?: string;
+  }> {
+    const qs = new URLSearchParams();
+    if (params.source) qs.append('source', params.source);
+    if (params.search) qs.append('search', params.search);
+    if (params.split) qs.append('split', params.split);
+    if (params.intent) qs.append('intent', params.intent);
+    if (params.taxonomy) qs.append('taxonomy', params.taxonomy);
+    if (params.taskType) qs.append('taskType', params.taskType);
+    if (params.category) qs.append('category', params.category);
+    if (params.evalStatus) qs.append('evalStatus', params.evalStatus);
+    if (params.canonical) qs.append('canonical', params.canonical);
+    if (params.page) qs.append('page', String(params.page));
+    if (params.limit) qs.append('limit', String(params.limit));
+
+    const res = await fetch(`${API_BASE}/admin/dataset/samples?${qs.toString()}`, {
+      headers: getAuthHeaders()
+    });
+    return parseJsonSafe(res);
+  },
+
+  async getDatasetSampleDetail(sampleId: string): Promise<{ success: boolean; sample: any; message?: string }> {
+    const res = await fetch(`${API_BASE}/admin/dataset/samples/${encodeURIComponent(sampleId)}`, {
+      headers: getAuthHeaders()
+    });
+    return parseJsonSafe(res);
+  },
+
+  async evaluateRetrievalBenchmark(): Promise<{ success: boolean; message?: string; report: any }> {
+    const res = await fetch(`${API_BASE}/admin/dataset/evaluate-retrieval`, {
+      method: 'POST',
       headers: getAuthHeaders()
     });
     return parseJsonSafe(res);

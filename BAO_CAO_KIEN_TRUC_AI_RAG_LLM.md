@@ -341,3 +341,27 @@ Chi tiết bảng đối soát 15 ca kiểm thử cốt lõi (`tests/test_benchm
   - Với các truy vấn qua tầng Dynamic RAG + Textbook Synthesis & SFT Fast-Path: **15ms – 80ms**.
   - Với các truy vấn sinh văn bản trực tiếp qua Local LLM (`Qwen2.5-3B GGUF`): Được bảo vệ không bao giờ đứt câu giữa chừng nhờ `max_tokens = 1280` và cơ chế hậu kiểm ghép nối tự động.
 - **Mức độ an toàn (`Safety & Anti-Injection`)**: Chặn **100%** các truy vấn Prompt Injection, câu hỏi ngoài phạm vi môn học và hành vi tiếp tay vi phạm pháp luật.
+
+---
+
+### 6.2. Hai Bộ Dữ liệu Chuẩn hóa Tách biệt (Fine-tune LLM & Đánh giá Retrieval)
+
+Để đảm bảo tính chuẩn mực học thuật trong đánh giá độc lập giữa tầng Truy xuất tri thức (Retriever) và tầng Sinh ngôn ngữ (Generator), hệ thống thiết kế và quản lý **02 bộ Dataset chuyên biệt** tại thư mục `data/datasets/` (có thể tra cứu và chạy chấm điểm trực tiếp trên giao diện **Admin Hub -> Kho Dataset AI**):
+
+1. **Bộ 1 — Dataset Fine-tune LLM (`data/datasets/llm_finetune_dataset.json` — 1.500 mẫu QLoRA Context-Aware)**:
+   - **Mục đích**: Huấn luyện có giám sát (Supervised Fine-Tuning — QLoRA 4-bit NF4, `r=16, alpha=32`) cho mô hình `Qwen/Qwen2.5-3B-Instruct`.
+   - **Cấu trúc chuẩn hóa**: Mỗi mẫu bao gồm đầy đủ `sample_id`, `split` (`1.210 Train / 145 Validation / 145 Test` — phân tầng theo Intent với **0% Data Leakage**), `task_type` (`GROUNDED_STATUTORY_QA`, `CASE_STUDY_REASONING`, `TRUE_FALSE_DEDUCTION`, `THEORY_STRUCTURE_BAREM`, `NEGATIVE_REJECTION_GUARD`), `<context>` đóng đinh căn cứ pháp lý và mảng hội thoại `messages` chuẩn ChatML (`system` / `user` / `assistant`).
+   - **Tệp xuất bản**: `llm_finetune_dataset.json`, `llm_finetune_train.jsonl`, `llm_finetune_val.jsonl`, `llm_finetune_test.jsonl`, `llm_finetune_report.json`.
+
+2. **Bộ 2 — Dataset Test Phần Retrieval (`data/datasets/retrieval_test_dataset.json` — 150 ca kiểm thử Ground-Truth IR)**:
+   - **Mục đích**: Đánh giá khách quan tầng Truy xuất Kép (`RagService` + `TextbookKnowledgeService` + `Hybrid RRF Reranker`) độc lập hoàn toàn với LLM thông qua bộ nhãn chuẩn `expected_doc_ids` (mã điều luật thực định `LawArticle` và mã mục Giáo trình `TB:<sectionCode>`).
+   - **Kết quả thực nghiệm trên 150 truy vấn (135 Positive + 15 Negative Out-of-KB)** (`tests/test_retrieval_benchmark.mjs` & `data/datasets/retrieval_eval_report.json`):
+     - **`Hit@1` (Top-1 Accuracy)**: **75,56%**
+     - **`Hit@3`**: **88,15%**
+     - **`Hit@5`**: **97,78%**
+     - **`Recall@5`**: **89,01%**
+     - **`MRR@5` (Mean Reciprocal Rank)**: **83,41%**
+     - **`nDCG@5` (Normalized Discounted Cumulative Gain)**: **80,47%**
+     - **`Intent Routing Accuracy`**: **98,67%**
+     - **`Out-of-KB Negative Rejection Rate`**: **100,00%** (15/15 bẫy điều luật giả mạo như Điều 999 BLDS, Điều 500 BLHS và câu hỏi ngoài phạm vi bị ngắt mạch chính xác)
+     - **Độ trễ truy xuất trung bình (`Avg Retrieval Latency`)**: **~25,5 ms / truy vấn**.

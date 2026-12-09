@@ -113,7 +113,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
   return createPortal(
     <div className="fixed inset-0 z-[999] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onClick={onClose} />
+      <div className="fixed inset-0 bg-white dark:bg-slate-900 backdrop-blur-sm transition-opacity" onClick={onClose} />
 
       {/* Modal Card */}
       <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl p-6 sm:p-8 border border-slate-100 z-10 my-auto text-slate-800 animate-modal-in max-h-[92vh] overflow-y-auto">
@@ -124,7 +124,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
             e.stopPropagation();
             onClose();
           }}
-          className="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors z-30 cursor-pointer"
+          className="absolute top-5 right-5 p-2 rounded-full text-slate-600 dark:text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors z-30 cursor-pointer"
           title="Đóng"
           aria-label="Đóng"
         >
@@ -140,7 +140,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
           <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
             Thông tin tài khoản & Cập nhật
           </h2>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             Xem và chỉnh sửa họ tên, email và ảnh đại diện hiển thị của bạn
           </p>
         </div>
@@ -164,7 +164,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
           <div className="flex flex-col items-center justify-center gap-3 pb-2">
             <div className="relative group">
               <div
-                className="w-20 h-20 rounded-full overflow-hidden border-4 border-white shadow-lg flex items-center justify-center text-white"
+                className="w-20 h-20 rounded-full overflow-hidden border-4 border-white shadow-lg flex items-center justify-center text-slate-900 dark:text-white"
                 style={{
                   backgroundColor:
                     PRESET_AVATARS.find((a) => a.id === selectedAvatar)?.bg || '#70ad47'
@@ -230,11 +230,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
           {/* Read-only account info row */}
           <div className="grid grid-cols-2 gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100 text-xs">
             <div>
-              <span className="text-slate-400 block mb-0.5">Tên tài khoản</span>
+              <span className="text-slate-600 dark:text-slate-400 block mb-0.5">Tên tài khoản</span>
               <span className="font-bold text-slate-800 font-mono">@{user.username}</span>
             </div>
             <div>
-              <span className="text-slate-400 block mb-0.5">Hạn mức tuần này</span>
+              <span className="text-slate-600 dark:text-slate-400 block mb-0.5">Hạn mức tuần này</span>
               <span className="font-bold text-[#ec2227]">
                 {user.role === 'admin'
                   ? '∞ Không giới hạn (Admin)'
@@ -292,7 +292,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
             <Button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 bg-[#ec2227] hover:bg-[#d01c21] text-white font-bold rounded-xl shadow-md shadow-red-500/20 flex items-center justify-center gap-2"
+              className="w-full py-3 bg-[#ec2227] hover:bg-[#d01c21] text-slate-900 dark:text-white font-bold rounded-xl shadow-md shadow-red-500/20 flex items-center justify-center gap-2"
             >
               <Save className="w-4 h-4" />
               <span>{isLoading ? 'Đang lưu thay đổi...' : 'Lưu cập nhật hồ sơ'}</span>

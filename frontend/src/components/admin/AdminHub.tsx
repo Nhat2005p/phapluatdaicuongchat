@@ -1,10 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { LayoutDashboard, Users, Globe, Settings, Database, Cpu, Shield, Search, Check, RefreshCw, ShieldAlert } from 'lucide-react';
+import {
+  LayoutDashboard,
+  Users,
+  Globe,
+  Settings,
+  Database,
+  Cpu,
+  Shield,
+  RefreshCw,
+  ShieldAlert,
+  FileSpreadsheet
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
-import { Input } from '../ui/Input';
 import { api } from '../../services/api';
 import { User, LawArticle, TextbookPrinciple } from '../../types';
 import { AdminDashboardOverview } from './AdminDashboardOverview';
@@ -12,27 +22,37 @@ import { UserManagementView } from './UserManagementView';
 import { KnowledgeCrawlManagementView } from './KnowledgeCrawlManagementView';
 import { SystemSettingsServicesView } from './SystemSettingsServicesView';
 import { LawKnowledgeBaseView } from './LawKnowledgeBaseView';
+import { DatasetExplorerView } from './DatasetExplorerView';
+import { AdminTabId, navigateToRoute, useUrlLocation } from '../../utils/urlRouter';
 
 export const AdminHub: React.FC = () => {
   const { role, isAuthenticated } = useAuth();
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'users' | 'knowledge' | 'settings' | 'laws' | 'pipeline'>('dashboard');
-  const [users, setUsers] = useState<User[]>([]);
+  const { adminTab: activeTab } = useUrlLocation();
+
+  const handleSelectAdminTab = (nextTab: AdminTabId) => {
+    const defaultQuery =
+      nextTab === 'users' || nextTab === 'dataset' || nextTab === 'knowledge' || nextTab === 'laws'
+        ? { page: 1 }
+        : undefined;
+    navigateToRoute('admin', { adminTab: nextTab, query: defaultQuery });
+  };
+  const [, setUsers] = useState<User[]>([]);
   const [laws, setLaws] = useState<LawArticle[]>([]);
-  const [principles, setPrinciples] = useState<TextbookPrinciple[]>([]);
+  const [, setPrinciples] = useState<TextbookPrinciple[]>([]);
   const [pipelineData, setPipelineData] = useState<any>(null);
-  const [lawSearch, setLawSearch] = useState('');
-  const [lawCodeFilter, setLawCodeFilter] = useState('');
+  const [lawSearch] = useState('');
+  const [lawCodeFilter] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [feedbackMsg, setFeedbackMsg] = useState('');
+  const [feedbackMsg] = useState('');
 
   if (!isAuthenticated || role !== 'admin') {
     return (
-      <div className="max-w-xl mx-auto my-16 p-8 text-center bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl text-slate-100">
-        <div className="w-16 h-16 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center mx-auto mb-4 text-rose-500">
-          <ShieldAlert className="w-8 h-8" />
+      <div className="max-w-xl mx-auto my-16 p-8 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm text-slate-900 dark:text-slate-100">
+        <div className="w-14 h-14 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 flex items-center justify-center mx-auto mb-4 text-red-600">
+          <ShieldAlert className="w-7 h-7" />
         </div>
         <h2 className="text-xl font-bold mb-2">Yêu cầu quyền Quản trị viên (Admin)</h2>
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
           Khu vực này chỉ dành cho quản trị viên hệ thống. Vui lòng đăng nhập bằng tài khoản được cấp quyền để truy cập.
         </p>
       </div>
@@ -70,177 +90,138 @@ export const AdminHub: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    loadData();
+    void loadData();
   }, [activeTab, lawCodeFilter]);
 
+  const navTabs = [
+    { id: 'dashboard', label: 'Tổng quan Dashboard', icon: LayoutDashboard },
+    { id: 'users', label: 'Quản lý Người dùng & Hạn mức', icon: Users },
+    { id: 'dataset', label: 'Kho Dataset AI (Fine-tune & Retrieval)', icon: FileSpreadsheet },
+    { id: 'knowledge', label: 'Quản lý Tri thức & Thu thập', icon: Globe },
+    { id: 'settings', label: 'Cấu hình Hệ thống & Dịch vụ', icon: Settings },
+    { id: 'laws', label: `Kho Dữ liệu Luật (${laws.length || 116})`, icon: Database },
+    { id: 'pipeline', label: 'Giám sát Pipeline & Model', icon: Cpu }
+  ] as const;
+
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
-      {/* Admin Banner with Magic UI Border Beam & Ambient Glow */}
-      <div className="relative rounded-3xl p-[1.5px] magic-border-beam overflow-hidden shadow-2xl">
-        <div className="relative rounded-[23px] p-6 bg-gradient-to-r from-emerald-950/80 via-slate-900/90 to-teal-950/80 border border-emerald-500/20 backdrop-blur-xl overflow-hidden">
-          {/* Ambient Glow Orbs */}
-          <div className="absolute -top-12 -left-12 w-48 h-48 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none animate-float-orb"></div>
-          <div className="absolute -bottom-12 -right-12 w-48 h-48 rounded-full bg-teal-500/15 blur-3xl pointer-events-none animate-float-orb-slow"></div>
-
-          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shadow-xs">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                <Shield className="w-3.5 h-3.5" />
-                <span>Bảng Điều khiển Quản trị Hệ thống (Admin Hub)</span>
-              </div>
-              <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight font-display">
-                Quản trị Người dùng, Hạn mức Quota & Giám sát Hệ thống
-              </h1>
-              <p className="text-xs text-slate-400">
-                Theo dõi số liệu thực tế thời gian thực từ CSDL, quản lý thành viên và điều phối tài nguyên AI.
-              </p>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      {/* Clean Authoritative Light Header Card */}
+      <div className="rounded-2xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+              <Shield className="w-3.5 h-3.5" />
+              <span>Trung tâm Quản trị Hệ thống (Admin Hub)</span>
             </div>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={loadData}
-              isLoading={isLoading}
-              className="gap-2 text-xs border-emerald-500/30 hover:border-emerald-400 hover:bg-emerald-500/10 text-emerald-300 transition-all cursor-pointer shadow-sm active:scale-95"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span>Làm mới dữ liệu</span>
-            </Button>
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+              Quản trị Người dùng, Kho Dataset AI & Giám sát Hệ thống
+            </h1>
+            <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+              Theo dõi số liệu thực tế từ cơ sở dữ liệu, kiểm định bộ dữ liệu huấn luyện & truy xuất và điều phối tài nguyên.
+            </p>
           </div>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={loadData}
+            isLoading={isLoading}
+            className="gap-2 shrink-0"
+          >
+            <RefreshCw className="w-4 h-4" />
+            <span>Làm mới dữ liệu</span>
+          </Button>
         </div>
       </div>
 
       {feedbackMsg && (
-        <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs">
+        <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-sm">
           {feedbackMsg}
         </div>
       )}
 
-      {/* Tabs */}
-      <div className="flex border-b border-slate-800 text-sm overflow-x-auto gap-1">
-        <button
-          onClick={() => setActiveTab('dashboard')}
-          className={`flex items-center gap-2 pb-3 px-4 font-semibold transition-all shrink-0 cursor-pointer ${
-            activeTab === 'dashboard' ? 'text-emerald-400 border-b-2 border-emerald-400' : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <LayoutDashboard className="w-4 h-4" />
-          <span>Tổng quan Dashboard</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('users')}
-          className={`flex items-center gap-2 pb-3 px-4 font-semibold transition-all shrink-0 cursor-pointer ${
-            activeTab === 'users' ? 'text-emerald-400 border-b-2 border-emerald-400' : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Users className="w-4 h-4" />
-          <span>Quản lý Người dùng & Hạn mức</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('knowledge')}
-          className={`flex items-center gap-2 pb-3 px-4 font-semibold transition-all shrink-0 cursor-pointer ${
-            activeTab === 'knowledge' ? 'text-emerald-400 border-b-2 border-emerald-400' : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Globe className="w-4 h-4" />
-          <span>Quản lý Tri thức & Thu thập</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('settings')}
-          className={`flex items-center gap-2 pb-3 px-4 font-semibold transition-all shrink-0 cursor-pointer ${
-            activeTab === 'settings' ? 'text-emerald-400 border-b-2 border-emerald-400' : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Settings className="w-4 h-4" />
-          <span>Cấu hình Hệ thống & Dịch vụ</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('laws')}
-          className={`flex items-center gap-2 pb-3 px-4 font-medium transition-colors shrink-0 ${
-            activeTab === 'laws' ? 'text-emerald-400 border-b-2 border-emerald-400' : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Database className="w-4 h-4" />
-          <span>Kho Dữ liệu Luật & Barem ({laws.length || 33})</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('pipeline')}
-          className={`flex items-center gap-2 pb-3 px-4 font-medium transition-colors shrink-0 ${
-            activeTab === 'pipeline'
-              ? 'text-emerald-400 border-b-2 border-emerald-400'
-              : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Cpu className="w-4 h-4" />
-          <span>Giám sát Pipeline Thu thập & Model</span>
-        </button>
+      {/* Clean Minimal Navigation Tabs */}
+      <div className="flex border-b border-slate-200 dark:border-slate-800 text-sm overflow-x-auto gap-1 bg-white dark:bg-slate-900 px-3 pt-2 rounded-t-2xl border-x border-t">
+        {navTabs.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => handleSelectAdminTab(tab.id)}
+              className={`flex items-center gap-2 pb-3 pt-2 px-3.5 font-semibold transition-colors shrink-0 cursor-pointer border-b-2 ${
+                isActive
+                  ? 'text-blue-700 dark:text-blue-400 border-blue-700 dark:border-blue-400'
+                  : 'text-slate-600 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-slate-200'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Tab 0: Dashboard Overview */}
       {activeTab === 'dashboard' && <AdminDashboardOverview />}
-
-      {/* Tab 1: Users & Quota Management */}
       {activeTab === 'users' && <UserManagementView />}
-
-      {/* Tab 2: Knowledge Base & Crawl Management */}
+      {activeTab === 'dataset' && <DatasetExplorerView />}
       {activeTab === 'knowledge' && <KnowledgeCrawlManagementView />}
-
-      {/* Tab 3: System Settings & Services */}
       {activeTab === 'settings' && <SystemSettingsServicesView />}
-
-      {/* Tab 4: Laws & Principles Knowledge Base */}
       {activeTab === 'laws' && <LawKnowledgeBaseView />}
 
-      {/* Tab 5: Pipeline */}
       {activeTab === 'pipeline' && pipelineData && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Card className="border-slate-800 bg-slate-950">
+          <Card>
             <CardHeader>
-              <CardTitle className="text-sm font-semibold flex items-center gap-2 text-white">
-                <Database className="w-4 h-4 text-emerald-400" />
+              <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                <Database className="w-4 h-4 text-blue-700" />
                 <span>Trạng thái Pipeline Thu thập Dữ liệu (Crawler)</span>
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3 text-xs text-slate-300">
-              <div className="flex justify-between py-1 border-b border-slate-800">
-                <span className="text-slate-400">Trạng thái crawler:</span>
+            <CardContent className="space-y-3 text-sm text-slate-700 dark:text-slate-300">
+              <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
+                <span className="text-slate-600 dark:text-slate-400">Trạng thái crawler:</span>
                 <Badge variant="success">{pipelineData.crawler.status}</Badge>
               </div>
-              <div className="flex justify-between py-1 border-b border-slate-800">
-                <span className="text-slate-400">Số điều luật đã chỉ mục:</span>
-                <span className="font-semibold text-white">{pipelineData.crawler.totalLawsIndexed} điều</span>
+              <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
+                <span className="text-slate-600 dark:text-slate-400">Số điều luật đã chỉ mục:</span>
+                <span className="font-semibold text-slate-900 dark:text-white">
+                  {pipelineData.crawler.totalLawsIndexed} điều
+                </span>
               </div>
-              <div className="flex justify-between py-1 border-b border-slate-800">
-                <span className="text-slate-400">Nguồn pháp lý:</span>
-                <span>{pipelineData.crawler.sources.join(', ')}</span>
+              <div className="flex justify-between py-2">
+                <span className="text-slate-600 dark:text-slate-400">Nguồn pháp lý:</span>
+                <span className="text-right">{pipelineData.crawler.sources.join(', ')}</span>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-slate-800 bg-slate-950">
+          <Card>
             <CardHeader>
-              <CardTitle className="text-sm font-semibold flex items-center gap-2 text-white">
-                <Cpu className="w-4 h-4 text-purple-400" />
+              <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                <Cpu className="w-4 h-4 text-blue-700" />
                 <span>Trạng thái Mô hình & Checkpoint Huấn luyện</span>
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3 text-xs text-slate-300">
-              <div className="flex justify-between py-1 border-b border-slate-800">
-                <span className="text-slate-400">Base LLM:</span>
-                <span className="font-medium text-white">{pipelineData.training.baseModel}</span>
+            <CardContent className="space-y-3 text-sm text-slate-700 dark:text-slate-300">
+              <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
+                <span className="text-slate-600 dark:text-slate-400">Base LLM:</span>
+                <span className="font-semibold text-slate-900 dark:text-white">{pipelineData.training.baseModel}</span>
               </div>
-              <div className="flex justify-between py-1 border-b border-slate-800">
-                <span className="text-slate-400">Checkpoint LoRA Adapter:</span>
-                <Badge variant="purple">{pipelineData.training.fineTunedCheckpoint}</Badge>
+              <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
+                <span className="text-slate-600 dark:text-slate-400">Checkpoint LoRA Adapter:</span>
+                <Badge variant="default">{pipelineData.training.fineTunedCheckpoint}</Badge>
               </div>
-              <div className="flex justify-between py-1 border-b border-slate-800">
-                <span className="text-slate-400">Số mẫu SFT Barem:</span>
-                <span className="font-semibold text-sky-400">{pipelineData.training.datasetSamples} mẫu</span>
+              <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
+                <span className="text-slate-600 dark:text-slate-400">Số mẫu SFT Barem:</span>
+                <span className="font-semibold text-blue-700 dark:text-blue-400">
+                  {pipelineData.training.datasetSamples} mẫu
+                </span>
               </div>
-              <div className="flex justify-between py-1 border-b border-slate-800">
-                <span className="text-slate-400">Định dạng nén phục vụ:</span>
-                <span>{pipelineData.training.quantization}</span>
+              <div className="flex justify-between py-2">
+                <span className="text-slate-600 dark:text-slate-400">Định dạng nén phục vụ:</span>
+                <span className="font-medium">{pipelineData.training.quantization}</span>
               </div>
             </CardContent>
           </Card>
