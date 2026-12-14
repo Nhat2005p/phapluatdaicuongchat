@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { User, UserRole } from '../types';
-import { api } from '../services/api';
+import { api, API_BASE } from '../services/api';
 
 export interface OAuthProviderStatus {
   configured: boolean;
@@ -192,7 +192,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       localStorage.removeItem('vlaw_oauth_result');
 
-      const oauthUrl = `/api/v1/auth/oauth/${provider}?origin=${encodeURIComponent(window.location.origin)}`;
+      const oauthUrl = `${API_BASE}/auth/oauth/${provider}?origin=${encodeURIComponent(window.location.origin)}`;
       const popup = window.open(
         oauthUrl,
         `vlaw_oauth_${provider}`,
@@ -465,7 +465,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     info = currentMap?.[provider];
 
     if (!info || !info.configured || info.mode === 'unconfigured') {
-      const defaultCallback = `${window.location.origin}/api/v1/auth/oauth/${provider}/callback`;
+      const defaultCallback = `${API_BASE.startsWith('http') ? API_BASE : `${window.location.origin}${API_BASE}`}/auth/oauth/${provider}/callback`;
       return {
         success: false,
         unconfigured: true,
