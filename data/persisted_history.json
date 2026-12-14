@@ -1,5 +1,64 @@
 [
   {
+    "_id": "6b18fede2e53cf5f076a64ae",
+    "userId": "6b18fd960dcdd0aec51eb573",
+    "userEmail": "student@dut.udn.vn",
+    "query": "Ông hàng xóm nhà tôi chết không để lại giấy tờ chia của gì cả, giờ vợ ông ấy với 2 đứa con tranh nhau mảnh đất thì chia kiểu gì?",
+    "intentCode": "TRUE_FALSE",
+    "response": "### 1. Kết luận\nTrong tình huống trên, sau khi xác định đúng tài sản thuộc di sản (tài sản riêng của người chết và phần tài sản của người chết trong tài sản chung với vợ chồng), di sản được chia theo pháp luật gồm hàng thừa kế thứ nhất (vợ, 2 con) và hàng thừa kế thứ hai (ông nội, bà nội). Theo Điều 651 Bộ luật Dân sự 2015, những người sau đây vẫn được hưởng phần di sản bằng hai phần ba suất của một người thừa kế theo pháp luật nếu di sản được chia theo pháp luật, trong trường hợp họ không được người lập di chúc cho hưởng di sản hoặc chỉ cho hưởng phần di sản ít hơn hai phần ba: cha mẹ đẻ, vợ chồng, con đẻ, con nuôi. Vì vậy, cần xác định các đồng thừa kế thứ nhất và phân chia đều cho những người thuộc hàng thừa kế thứ nhất.\n\n### 2. Căn cứ pháp lý\n- **Điều 651 Bộ luật Dân sự 2015**\n- **Điều 644 Bộ luật Dân sự 2015**\n- **Điều 612 Bộ luật Dân sự 2015**\n\n### 3. Phân tích tình huống\nPhần di sản của người chết được chia đều cho những người thuộc hàng thừa kế thứ nhất, bao gồm vợ và hai con trong trường hợp này. Các đồng thừa kế thứ hai chỉ được tham gia phân chia nếu không có người thuộc hàng thừa kế thứ nhất hoặc họ không được hưởng theo Điều 651 Bộ luật Dân sự 2015.\n\n---\n\n📚 *Căn cứ tham khảo: Giáo trình Pháp luật đại cương (Bộ GD&ĐT) — Chương 6: Một số nội dung cơ bản của Luật Dân sự & Luật Hôn nhân Gia đình (Mục 6.6: Chế độ tài sản của vợ chồng và Nguyên tắc phân chia tài sản khi ly hôn).*",
+    "activityType": "solver",
+    "isBookmarked": false,
+    "bookmarkNote": "",
+    "reviewMetadata": {},
+    "citations": [
+      {
+        "rawText": "Điều 651 Bộ luật Dân sự 2015",
+        "lawCode": "BLDS2015",
+        "articleNumber": 651,
+        "verified": true,
+        "lawTitle": "Người thừa kế theo pháp luật",
+        "_id": "6b18fede2e53cf5f076a64af"
+      },
+      {
+        "rawText": "Điều 644 Bộ luật Dân sự 2015",
+        "lawCode": "BLDS2015",
+        "articleNumber": 644,
+        "verified": true,
+        "lawTitle": "Người thừa kế không phụ thuộc vào nội dung của di chúc",
+        "_id": "6b18fede2e53cf5f076a64b0"
+      },
+      {
+        "rawText": "Điều 612 Bộ luật Dân sự 2015",
+        "lawCode": "BLDS2015",
+        "articleNumber": 612,
+        "verified": true,
+        "lawTitle": "Di sản",
+        "_id": "6b18fede2e53cf5f076a64b1"
+      }
+    ],
+    "verifiedCitationsCount": 3,
+    "tier": "Tier 4 - Fine-tuned LoRA",
+    "latencyMs": 47243,
+    "createdAt": "2026-12-09T07:10:22.798Z"
+  },
+  {
+    "_id": "6b18fe1b2e53cf5f076a648d",
+    "userId": "6b18fd960dcdd0aec51eb573",
+    "userEmail": "student@dut.udn.vn",
+    "query": "Nhận định: \"Người từ đủ 18 tuổi trở lên luôn có năng lực hành vi dân sự đầy đủ.\" Đúng hay Sai? Nêu căn cứ pháp lý và giải thích?",
+    "intentCode": "TRUE_FALSE",
+    "response": "### 1. Kết luận\nĐó là một **SAI**.\n\n### 2. Căn cứ pháp lý\n- [Bộ luật Dân sự năm 2015 | Điều 20: Người thành niên]\n- [Bộ luật Dân sự năm 2015 | Điều 19: Năng lực hành vi dân sự của cá nhân]\n- [Bộ luật Dân sự 2015 | Điều 117: Điều kiện có hiệu lực của giao dịch dân sự]\n\n### 3. Phân tích tình huống\n- **Kết luận:** Đúng một phần không hoàn toàn.\n- **Căn cứ pháp lý & Giải thích:** Người thành niên từ đủ mười tám tuổi trở lên có năng lực hành vi dân sự đầy đủ, trừ trường hợp bị hạn chế hoặc mất năng lực do bệnh tâm thần, giao dịch bị lừa dối, cưỡng ép hay nhầm lẫn thông tin. Vì vậy kết luận luôn đúng là sai.\n\n### 4. Lưu ý\n- Không tự nhận định trách nhiệm pháp lý nếu còn thiếu điều kiện luật định hoặc dữ liệu chưa đầy đủ.\n\n---\n\n📚 *Căn cứ tham khảo: Giáo trình Pháp luật đại cương (Bộ GD&ĐT) — Chương 4: Quan hệ pháp luật (Mục 4.1 – 4.2: Khái niệm, Đặc điểm và Cơ cấu 3 yếu tố của Quan hệ pháp luật).*",
+    "activityType": "solver",
+    "isBookmarked": false,
+    "bookmarkNote": "",
+    "reviewMetadata": {},
+    "citations": [],
+    "verifiedCitationsCount": 0,
+    "tier": "Tier 4 - Fine-tuned LoRA",
+    "latencyMs": 40465,
+    "createdAt": "2026-12-09T07:07:07.172Z"
+  },
+  {
     "_id": "6afbd98a3dff72bd79b646f7",
     "userId": "6afbd779bf19d3e858f7bfd9",
     "userEmail": "student@dut.udn.vn",

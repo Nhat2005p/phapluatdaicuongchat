@@ -15,7 +15,12 @@ import {
   PartnerApiKeyItem
 } from '../types';
 
-const API_BASE = '/api/v1';
+const RAW_API_BASE = ((import.meta as any).env?.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+const API_BASE = RAW_API_BASE
+  ? RAW_API_BASE.endsWith('/api/v1')
+    ? RAW_API_BASE
+    : `${RAW_API_BASE}/api/v1`
+  : '/api/v1';
 
 function getAuthHeaders(): HeadersInit {
   const token = localStorage.getItem('vietlaw_token');

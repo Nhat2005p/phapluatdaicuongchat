@@ -10,7 +10,10 @@
     "status": "active",
     "questionsQuota": 100,
     "questionsUsed": 0,
-    "quotaResetDate": "2026-11-19T13:39:25.646Z"
+    "quotaResetDate": "2026-12-14T00:00:00.000Z",
+    "googleId": "",
+    "facebookId": "",
+    "authProvider": "local"
   },
   {
     "username": "longvu",
@@ -22,8 +25,11 @@
     "avatarUrl": "",
     "status": "active",
     "questionsQuota": 80,
-    "questionsUsed": 25,
-    "quotaResetDate": "2026-11-19T13:50:55.687Z"
+    "questionsUsed": 0,
+    "quotaResetDate": "2026-12-14T00:00:00.000Z",
+    "googleId": "",
+    "facebookId": "",
+    "authProvider": "local"
   },
   {
     "username": "admin_council",
@@ -36,7 +42,10 @@
     "status": "active",
     "questionsQuota": 30,
     "questionsUsed": 0,
-    "quotaResetDate": "2026-11-20T00:26:33.041Z"
+    "quotaResetDate": "2026-12-14T00:00:00.000Z",
+    "googleId": "",
+    "facebookId": "",
+    "authProvider": "local"
   },
   {
     "username": "student_dut",
@@ -48,8 +57,11 @@
     "avatarUrl": "https://api.dicebear.com/7.x/initials/svg?seed=Sinh%20vi%C3%AAn%20B%C3%A1ch%20Khoa%20(DUT)",
     "status": "active",
     "questionsQuota": 30,
-    "questionsUsed": 0,
-    "quotaResetDate": "2026-11-22T15:54:42.970Z"
+    "questionsUsed": 2,
+    "quotaResetDate": "2026-12-14T00:00:00.000Z",
+    "googleId": "",
+    "facebookId": "",
+    "authProvider": "local"
   },
   {
     "username": "nhattt",
@@ -62,7 +74,10 @@
     "status": "active",
     "questionsQuota": 30,
     "questionsUsed": 0,
-    "quotaResetDate": "2026-11-22T16:08:31.525Z"
+    "quotaResetDate": "2026-12-14T00:00:00.000Z",
+    "googleId": "",
+    "facebookId": "",
+    "authProvider": "local"
   },
   {
     "username": "nnnn",
@@ -75,6 +90,9 @@
     "status": "active",
     "questionsQuota": 30,
     "questionsUsed": 0,
-    "quotaResetDate": "2026-11-22T16:15:05.247Z"
+    "quotaResetDate": "2026-12-14T00:00:00.000Z",
+    "googleId": "",
+    "facebookId": "",
+    "authProvider": "local"
   }
 ]
