@@ -2468,7 +2468,8 @@ Tôi là Trợ lý AI học thuật môn **Pháp luật Đại cương (VietLawA
     }
 
     // BƯỚC 0.2: Khớp trực tiếp với 1 mẫu định sẵn trong SFT Dataset / Solver chuyên sâu
-    const llmFirstActive = config.llmFirst && (await LlamaManager.isHealthy());
+    const hasGeminiKey = Boolean(config.geminiApiKey);
+    const llmFirstActive = (config.llmFirst || hasGeminiKey) && (hasGeminiKey || (await LlamaManager.isHealthy()));
     const sftMatch = !llmFirstActive ? this.matchSftSample(query, effectiveIntent) : null;
     if (sftMatch && sftMatch.output && sftMatch.output.trim().length > 20) {
       const { bodyWithoutCitation, existingCitation } = this.splitEmbeddedCitation(this.cleanRubricText(sftMatch.output));
@@ -2684,10 +2685,110 @@ ${matchedArt.contentRaw.trim()}`;
       }
     }
 
-    // BƯỚC 4: GỌI THUẦN MODEL QWEN (KHÔNG CHÈN RAG CONTEXT / KHÔNG TRỘN FALLBACK RAG)
+    // BƯỚC 4: ƯU TIÊN GỌI RAG + GEMINI API (KHI CÓ GEMINI_API_KEY), TỰ ĐỘNG RETRY 503/429 & FALLBACK VỀ QWEN
     const adaptiveMaxTokens = parseInt(process.env.LLM_MAX_TOKENS || '900', 10);
     const adaptiveTimeoutMs = (config.llmFirst || shouldRouteScenarioToLlm) ? Math.max(config.llmTimeoutMs, 240000) : config.llmTimeoutMs;
 
+    if (config.geminiApiKey) {
+      let ragContextForGemini = '';
+      if (retrievedArticles.length > 0) {
+        retrievedArticles.slice(0, 4).forEach((art) => {
+          const snippet = art.contentRaw ? art.contentRaw.slice(0, 1500).trim() : '';
+          ragContextForGemini += `[Điều luật thực định | ${art.lawName} | Điều ${art.articleNumber}: ${art.title}]\n${snippet}\n\n`;
+        });
+      }
+      if (topTextbooks.length > 0) {
+        topTextbooks.slice(0, 2).forEach((t, idx) => {
+          if (t.chunk && t.chunk.baremContent) {
+            const chunkSnippet = t.chunk.baremContent.slice(0, idx === 0 ? 1800 : 900).trim();
+            ragContextForGemini += `[Giáo trình Bộ GD&ĐT | ${t.chunk.chapterTitle} - ${t.chunk.sectionTitle}]\n${chunkSnippet}\n\n`;
+          }
+        });
+      }
+      if (!ragContextForGemini && fullRagContext) {
+        ragContextForGemini = fullRagContext.slice(0, 2000).trim();
+      }
+
+      const geminiSystemPrompt = `Bạn là giảng viên môn Pháp luật đại cương (Bộ GD&ĐT). Hãy dựa vào tài liệu truy xuất trong <rag_context> kết hợp với kiến thức pháp luật Việt Nam để trả lời đầy đủ, mạch lạc, chuẩn xác bằng Markdown cho câu hỏi trong <user_query>.
+Quy tắc bắt buộc:
+- Nếu là câu hỏi lý thuyết / so sánh: trình bày rõ ràng theo dàn ý (khái niệm, đặc điểm/bản chất, bảng so sánh nếu được yêu cầu, ví dụ minh họa cụ thể).
+- Nếu là bài tập tình huống / nhận định đúng-sai: trình bày rõ Kết luận, Căn cứ pháp lý, và Phân tích chi tiết từng ý; chú ý thời điểm xảy ra sự kiện pháp lý (ví dụ: mở thừa kế giai đoạn 2006–2016 áp dụng BLDS 2005 & Luật HNGĐ 2000 kèm đối chiếu BLDS 2015; từ 01/01/2017 áp dụng BLDS 2015, BLHS 2015, BLLĐ 2019, Luật HNGĐ 2014).
+- Tuyệt đối không bịa số điều luật; ưu tiên trích dẫn chính xác các điều luật trong <rag_context>.`;
+
+      const geminiUserPrompt = ragContextForGemini
+        ? `<rag_context>\n${ragContextForGemini.trim()}\n</rag_context>\n\n<user_query>\n${rawQuery.trim()}\n</user_query>`
+        : rawQuery.trim();
+
+      const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.geminiModel)}:generateContent?key=${encodeURIComponent(config.geminiApiKey)}`;
+      const maxAttempts = 3;
+
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          const geminiRes = await fetch(geminiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: geminiSystemPrompt }] },
+              contents: [{ role: 'user', parts: [{ text: geminiUserPrompt }] }],
+              generationConfig: {
+                temperature: 0.15,
+                topP: 0.9,
+                maxOutputTokens: 2048
+              }
+            }),
+            signal: signal
+              ? AbortSignal.any([signal, AbortSignal.timeout(Math.min(adaptiveTimeoutMs, 60000))])
+              : AbortSignal.timeout(Math.min(adaptiveTimeoutMs, 60000))
+          });
+
+          if (!geminiRes.ok) {
+            const errText = await geminiRes.text().catch(() => '');
+            if ((geminiRes.status === 503 || geminiRes.status === 429) && attempt < maxAttempts && !signal?.aborted) {
+              console.warn(`⚠️ [RAG + Gemini] HTTP ${geminiRes.status}, thử lại lần ${attempt + 1}/${maxAttempts}...`);
+              await new Promise((r) => setTimeout(r, attempt * 1500));
+              continue;
+            }
+            console.warn(`⚠️ [RAG + Gemini] Lỗi HTTP ${geminiRes.status}: ${errText.slice(0, 200)}. Chuyển fallback sang Qwen.`);
+            break;
+          }
+
+          const geminiData: any = await geminiRes.json();
+          const parts = geminiData.candidates?.[0]?.content?.parts;
+          const geminiText = Array.isArray(parts)
+            ? parts.map((p: any) => p?.text || '').join('').trim()
+            : '';
+
+          if (geminiText.length > 20) {
+            console.log(`✅ [RAG + Gemini] ${config.geminiModel} trả lời trong ${Date.now() - startTime}ms (lần thử ${attempt}).`);
+            const extraCitation =
+              topTextbooks.length > 0 && topTextbooks[0].score >= 8
+                ? TextbookKnowledgeService.buildDetailedCitation(topTextbooks[0].chunk, retrievedArticles, displayQuery)
+                : '';
+            const evalRes = this.evaluateAndSelfCorrect(
+              query,
+              geminiText + extraCitation,
+              effectiveIntent,
+              topTextbooks.length,
+              retrievedArticles.length
+            );
+            return {
+              text: evalRes.correctedText,
+              latencyMs: Date.now() - startTime,
+              evaluationMetrics: evalRes.metrics
+            };
+          }
+          break;
+        } catch (err: any) {
+          if (attempt < maxAttempts && !signal?.aborted) {
+            await new Promise((r) => setTimeout(r, attempt * 1500));
+            continue;
+          }
+          console.warn(`⚠️ [RAG + Gemini] Lỗi kết nối (${err?.message}). Chuyển fallback sang Qwen.`);
+        }
+      }
+    }
+
+    // FALLBACK: GỌI THUẦN MODEL QWEN (KHI KHÔNG CÓ GEMINI_API_KEY HOẶC GEMINI QUÁ TẢI)
     const qwenSystemInstruction = `Bạn là giảng viên Pháp luật đại cương (Bộ GD&ĐT). Hãy trả lời trực tiếp, đầy đủ, mạch lạc và chuẩn xác bằng Markdown theo pháp luật Việt Nam hiện hành (BLDS 2015, BLHS 2015, BLLĐ 2019, Luật HNGĐ 2014). Tuyệt đối không bịa số điều luật.`;
 
     LlamaManager.isFullGenerating = true;
