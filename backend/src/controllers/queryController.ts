@@ -137,6 +137,10 @@ export class QueryController {
           : ragContext.articles;
 
       const totalLatency = Date.now() - startTime;
+      if (!llmResult.text || !llmResult.text.trim()) {
+        llmResult.text =
+          'Tôi là Trợ lý AI học thuật chuyên về môn **Pháp luật Đại cương Việt Nam**. Câu hỏi của bạn hiện nằm ngoài phạm vi môn học hoặc chưa có dữ liệu pháp lý tương ứng. Bạn vui lòng đặt câu hỏi liên quan đến Nhà nước, Pháp luật, Hiến pháp, Dân sự, Hình sự, Hôn nhân & Gia đình hoặc Lao động nhé!';
+      }
 
       // Lưu trữ phiên hỏi đáp vào lịch sử (cả DB memory và file ổ cứng vĩnh viễn)
       if (req.user) {
