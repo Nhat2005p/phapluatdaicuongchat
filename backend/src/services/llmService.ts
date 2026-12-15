@@ -2684,47 +2684,11 @@ ${matchedArt.contentRaw.trim()}`;
       }
     }
 
-    // BƯỚC 4: GỌI FINE-TUNED LLM (Qwen2.5-3B-Legal-VN) VỚI CẤU TRÚC XML TAGGING, OUTLINE-FIRST PROMPTING & FOCUSED CONTEXT COMPRESSION
-    const adaptiveMaxTokens = parseInt(process.env.LLM_MAX_TOKENS || '900', 10); // Đủ dài không bị cắt ngang câu trả lời
+    // BƯỚC 4: GỌI THUẦN MODEL QWEN (KHÔNG CHÈN RAG CONTEXT / KHÔNG TRỘN FALLBACK RAG)
+    const adaptiveMaxTokens = parseInt(process.env.LLM_MAX_TOKENS || '900', 10);
     const adaptiveTimeoutMs = (config.llmFirst || shouldRouteScenarioToLlm) ? Math.max(config.llmTimeoutMs, 240000) : config.llmTimeoutMs;
 
-    let compactLlmContext = '';
-    if (retrievedArticles.length > 0) {
-      const topArts = retrievedArticles.slice(0, 3);
-      topArts.forEach((art, idx) => {
-        const maxLen = idx === 0 ? 1100 : 450;
-        const snippet = art.contentRaw ? art.contentRaw.slice(0, maxLen).replace(/\s+/g, ' ').trim() : '';
-        compactLlmContext += `[Văn bản: ${art.lawName} | Điều ${art.articleNumber}: ${art.title} | Trạng thái: con_hieu_luc]\n${snippet}\n\n`;
-      });
-    }
-    if (topTextbooks.length > 0) {
-      topTextbooks.slice(0, 2).forEach((t, idx) => {
-        if (t.chunk && t.chunk.baremContent) {
-          const chunkSnippet = t.chunk.baremContent.slice(0, idx === 0 ? 900 : 400).trim();
-          compactLlmContext += `[Chunk ${idx + 1} | Giáo trình: ${t.chunk.chapterTitle} - ${t.chunk.sectionTitle} | Trạng thái: con_hieu_luc | Rerank Score: ${t.rerankScoreNormalized}]\n${chunkSnippet}\n\n`;
-        }
-      });
-    }
-    if (!compactLlmContext) {
-      compactLlmContext = fullRagContext.slice(0, 500);
-    }
-
-    const xmlSystemInstruction = `<system_instruction>
-Bạn là giảng viên Pháp luật đại cương (Bộ GD&ĐT). Hãy giải quyết trực tiếp tình huống trong <user_query> dựa trên <context> và pháp luật Việt Nam hiện hành (BLDS 2015, BLHS 2015, BLLĐ 2019, Luật HNGĐ 2014). Tuyệt đối không bịa số điều luật.
-Trình bày ngắn gọn, rõ ràng theo đúng 3 mục:
-### 1. Kết luận
-### 2. Căn cứ pháp lý
-### 3. Phân tích tình huống
-Bám sát tên nhân vật, số tiền và hành vi trong đề bài; không chép lại đề bài và không viết câu kết sáo rỗng.
-</system_instruction>`;
-
-    const xmlUserPrompt = `<context>
-${compactLlmContext.trim()}
-</context>
-
-<user_query>
-${query}
-</user_query>`;
+    const qwenSystemInstruction = `Bạn là giảng viên Pháp luật đại cương (Bộ GD&ĐT). Hãy trả lời trực tiếp, đầy đủ, mạch lạc và chuẩn xác bằng Markdown theo pháp luật Việt Nam hiện hành (BLDS 2015, BLHS 2015, BLLĐ 2019, Luật HNGĐ 2014). Tuyệt đối không bịa số điều luật.`;
 
     LlamaManager.isFullGenerating = true;
     try {
@@ -2741,11 +2705,11 @@ ${query}
           messages: [
             {
               role: 'system',
-              content: xmlSystemInstruction
+              content: qwenSystemInstruction
             },
             {
               role: 'user',
-              content: xmlUserPrompt
+              content: rawQuery.trim()
             }
           ],
           temperature: 0.0,
@@ -2763,35 +2727,12 @@ ${query}
         const data: any = await response.json();
         const text = data.choices?.[0]?.message?.content;
         const finishReason = data.choices?.[0]?.finish_reason;
-        if (text && text.trim().length > 100) {
+        if (text && text.trim().length > 10) {
           const cleanedLlm = this.sanitizeTruncatedTail(this.cleanRubricText(text.trim()));
-          const { bodyWithoutCitation } = this.splitEmbeddedCitation(cleanedLlm);
-          const hasDanglingHeader = /(?:^|\n)\s*(?:\d+[.)]?|[IVX]+[.)]?|[a-z][.)]|[-•*])\s*[^\n.!?]{0,45}:?\s*$/i.test(bodyWithoutCitation);
-          const isTruncated = finishReason === 'length' || hasDanglingHeader || bodyWithoutCitation.length < 220;
-
-          const { bodyWithoutCitation: fallbackBody } = this.splitEmbeddedCitation(generatedRaw);
-          const finalBody =
-            isTruncated && !rawWasGenericOrTextbookOnly && !fallbackBody.includes('### I. TỔNG QUAN LÝ THUYẾT PHÁP LUẬT ĐẠI CƯƠNG')
-              ? `${bodyWithoutCitation}\n\n${fallbackBody}`
-              : bodyWithoutCitation;
-
-          console.log(`✅ [RAG + Fine-tuned LLM] Mô hình Qwen2.5-3B sinh lời giải trong ${Date.now() - startTime}ms (Truncated=${isTruncated}).`);
-          const enrichedText = this.enrichCompoundSingleAnswer(query, finalBody, retrievedArticles);
-          const extraCitation =
-            topTextbooks.length > 0 && topTextbooks[0].score >= 8
-              ? TextbookKnowledgeService.buildDetailedCitation(topTextbooks[0].chunk, retrievedArticles, displayQuery)
-              : '';
-          const evalRes = this.evaluateAndSelfCorrect(
-            query,
-            enrichedText + extraCitation,
-            effectiveIntent,
-            topTextbooks.length,
-            retrievedArticles.length
-          );
+          console.log(`✅ [Pure Qwen LLM] Mô hình Qwen2.5-3B sinh lời giải thuần (không RAG) trong ${Date.now() - startTime}ms (finish=${finishReason}).`);
           return {
-            text: evalRes.correctedText,
-            latencyMs: Date.now() - startTime,
-            evaluationMetrics: evalRes.metrics
+            text: cleanedLlm,
+            latencyMs: Date.now() - startTime
           };
         }
       }
