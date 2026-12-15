@@ -2711,71 +2711,77 @@ Quy tắc bắt buộc:
         ? `<rag_context>\n${ragContextForGemini.trim()}\n</rag_context>\n\n<user_query>\n${rawQuery.trim()}\n</user_query>`
         : rawQuery.trim();
 
-      const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.geminiModel)}:generateContent?key=${encodeURIComponent(config.geminiApiKey)}`;
-      const maxAttempts = 3;
+      const candidateModels = Array.from(
+        new Set([config.geminiModel, 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest'].filter(Boolean))
+      );
 
-      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-        try {
-          const geminiRes = await fetch(geminiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              system_instruction: { parts: [{ text: geminiSystemPrompt }] },
-              contents: [{ role: 'user', parts: [{ text: geminiUserPrompt }] }],
-              generationConfig: {
-                temperature: 0.15,
-                topP: 0.9,
-                maxOutputTokens: 2048
+      for (const targetModel of candidateModels) {
+        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(targetModel)}:generateContent?key=${encodeURIComponent(config.geminiApiKey)}`;
+        const maxAttempts = 2;
+
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+          try {
+            const geminiRes = await fetch(geminiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                system_instruction: { parts: [{ text: geminiSystemPrompt }] },
+                contents: [{ role: 'user', parts: [{ text: geminiUserPrompt }] }],
+                generationConfig: {
+                  temperature: 0.15,
+                  topP: 0.9,
+                  maxOutputTokens: 2048
+                }
+              }),
+              signal: signal
+                ? AbortSignal.any([signal, AbortSignal.timeout(20000)])
+                : AbortSignal.timeout(20000)
+            });
+
+            if (!geminiRes.ok) {
+              const errText = await geminiRes.text().catch(() => '');
+              if ((geminiRes.status === 503 || geminiRes.status === 429) && attempt < maxAttempts && !signal?.aborted) {
+                console.warn(`⚠️ [RAG + Gemini] ${targetModel} HTTP ${geminiRes.status}, thử lại lần ${attempt + 1}/${maxAttempts}...`);
+                await new Promise((r) => setTimeout(r, 1200));
+                continue;
               }
-            }),
-            signal: signal
-              ? AbortSignal.any([signal, AbortSignal.timeout(Math.min(adaptiveTimeoutMs, 60000))])
-              : AbortSignal.timeout(Math.min(adaptiveTimeoutMs, 60000))
-          });
+              console.warn(`⚠️ [RAG + Gemini] ${targetModel} lỗi HTTP ${geminiRes.status}: ${errText.slice(0, 200)}. Thử model dự phòng tiếp theo...`);
+              break;
+            }
 
-          if (!geminiRes.ok) {
-            const errText = await geminiRes.text().catch(() => '');
-            if ((geminiRes.status === 503 || geminiRes.status === 429) && attempt < maxAttempts && !signal?.aborted) {
-              console.warn(`⚠️ [RAG + Gemini] HTTP ${geminiRes.status}, thử lại lần ${attempt + 1}/${maxAttempts}...`);
-              await new Promise((r) => setTimeout(r, attempt * 1500));
+            const geminiData: any = await geminiRes.json();
+            const parts = geminiData.candidates?.[0]?.content?.parts;
+            const geminiText = Array.isArray(parts)
+              ? parts.map((p: any) => p?.text || '').join('').trim()
+              : '';
+
+            if (geminiText.length > 20) {
+              console.log(`✅ [RAG + Gemini] ${targetModel} trả lời trong ${Date.now() - startTime}ms (lần thử ${attempt}).`);
+              const extraCitation =
+                topTextbooks.length > 0 && topTextbooks[0].score >= 8
+                  ? TextbookKnowledgeService.buildDetailedCitation(topTextbooks[0].chunk, retrievedArticles, displayQuery)
+                  : '';
+              const evalRes = this.evaluateAndSelfCorrect(
+                query,
+                geminiText + extraCitation,
+                effectiveIntent,
+                topTextbooks.length,
+                retrievedArticles.length
+              );
+              return {
+                text: evalRes.correctedText,
+                latencyMs: Date.now() - startTime,
+                evaluationMetrics: evalRes.metrics
+              };
+            }
+            break;
+          } catch (err: any) {
+            if (attempt < maxAttempts && !signal?.aborted) {
+              await new Promise((r) => setTimeout(r, 1200));
               continue;
             }
-            console.warn(`⚠️ [RAG + Gemini] Lỗi HTTP ${geminiRes.status}: ${errText.slice(0, 200)}. Chuyển fallback sang Bộ giải Động RAG.`);
-            break;
+            console.warn(`⚠️ [RAG + Gemini] ${targetModel} timeout/lỗi (${err?.message}). Thử model dự phòng tiếp theo...`);
           }
-
-          const geminiData: any = await geminiRes.json();
-          const parts = geminiData.candidates?.[0]?.content?.parts;
-          const geminiText = Array.isArray(parts)
-            ? parts.map((p: any) => p?.text || '').join('').trim()
-            : '';
-
-          if (geminiText.length > 20) {
-            console.log(`✅ [RAG + Gemini] ${config.geminiModel} trả lời trong ${Date.now() - startTime}ms (lần thử ${attempt}).`);
-            const extraCitation =
-              topTextbooks.length > 0 && topTextbooks[0].score >= 8
-                ? TextbookKnowledgeService.buildDetailedCitation(topTextbooks[0].chunk, retrievedArticles, displayQuery)
-                : '';
-            const evalRes = this.evaluateAndSelfCorrect(
-              query,
-              geminiText + extraCitation,
-              effectiveIntent,
-              topTextbooks.length,
-              retrievedArticles.length
-            );
-            return {
-              text: evalRes.correctedText,
-              latencyMs: Date.now() - startTime,
-              evaluationMetrics: evalRes.metrics
-            };
-          }
-          break;
-        } catch (err: any) {
-          if (attempt < maxAttempts && !signal?.aborted) {
-            await new Promise((r) => setTimeout(r, attempt * 1500));
-            continue;
-          }
-          console.warn(`⚠️ [RAG + Gemini] Lỗi kết nối (${err?.message}). Chuyển fallback sang Bộ giải Động RAG.`);
         }
       }
     }
