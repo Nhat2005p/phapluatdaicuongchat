@@ -55,7 +55,7 @@ export const config = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   // Google Gemini API (dùng kèm RAG để sinh câu trả lời hoàn chỉnh)
   geminiApiKey: cleanEnvVal(process.env.GEMINI_API_KEY),
-  geminiModel: process.env.GEMINI_MODEL || 'gemini-3.8-flash',
+  geminiModel: process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite',
   // LLM_FIRST=1: ưu tiên gọi RAG + Gemini API thay vì để Bộ giải Động rule-based trả lời sớm
   llmFirst: process.env.LLM_FIRST === '1',
   llmTimeoutMs: parseInt(process.env.LLM_TIMEOUT_MS || '90000', 10),
