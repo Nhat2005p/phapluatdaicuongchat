@@ -16,11 +16,15 @@ import {
 } from '../types';
 
 const RAW_API_BASE = ((import.meta as any).env?.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+const IS_VERCEL_HOST =
+  typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app');
 export const API_BASE = RAW_API_BASE
   ? RAW_API_BASE.endsWith('/api/v1')
     ? RAW_API_BASE
     : `${RAW_API_BASE}/api/v1`
-  : '/api/v1';
+  : IS_VERCEL_HOST
+    ? 'https://vietlaw-if59.onrender.com/api/v1'
+    : '/api/v1';
 
 function getAuthHeaders(): HeadersInit {
   const token = localStorage.getItem('vietlaw_token');
