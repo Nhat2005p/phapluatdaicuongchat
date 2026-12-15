@@ -8,8 +8,6 @@ import { runSeed } from './scripts/seed.js';
 import { QuotaService } from './services/quotaService.js';
 import { getDefaultNewUserQuota, isWeeklyAutoResetEnabled } from './controllers/adminController.js';
 
-import { LlamaManager } from './services/llamaManager.js';
-
 const app = express();
 
 // Middleware
@@ -50,11 +48,6 @@ async function startServer() {
     server.timeout = 300000;
     server.requestTimeout = 300000;
     server.headersTimeout = 305000;
-
-    // Start LLM model in background so Auth & API routes respond instantly
-    LlamaManager.ensureRunning().catch((err) => {
-      console.warn('⚠️ [Llama-Server] Khởi động mô hình trong nền gặp sự cố:', err);
-    });
   } catch (err) {
     console.error('Failed to start server:', err);
     process.exit(1);

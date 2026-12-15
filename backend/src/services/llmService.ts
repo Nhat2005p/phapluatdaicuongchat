@@ -6,7 +6,6 @@ import { config } from '../config/env.js';
 import { ExamArchetype, RagService } from './ragService.js';
 import { ILawArticle } from '../models/LawArticle.js';
 import { TextbookKnowledgeService, TextbookChunk } from './textbookKnowledgeService.js';
-import { LlamaManager } from './llamaManager.js';
 
 interface SftSample {
   sample_id: string;
@@ -2244,13 +2243,6 @@ Một quy phạm pháp luật hoàn chỉnh thường bao gồm **ba bộ phận
     const query = RagService.rewriteLegalQuery(sanitizedRaw);
     const effectiveIntent = intentCode || RagService.detectIntent(query, forcedCategory);
 
-    // Kích hoạt lượt suy luận trực tiếp trên cổng 8088 sau 15ms (nếu BƯỚC 4 chạy full generation hoặc signal bị abort thì tự hủy)
-    setTimeout(() => {
-      if (!signal?.aborted) {
-        void LlamaManager.triggerLiveModelPass(query, effectiveIntent);
-      }
-    }, 15);
-
     // =========================================================================
     // BƯỚC -1.55: CHỐT CHẶN ĐIỀU LUẬT VƯỢT QUÁ SỐ ĐIỀU TỐI ĐA & TÊN VĂN BẢN LUẬT HƯ CẤU (ANTI-HALLUCINATION)
     // =========================================================================
@@ -2469,7 +2461,7 @@ Tôi là Trợ lý AI học thuật môn **Pháp luật Đại cương (VietLawA
 
     // BƯỚC 0.2: Khớp trực tiếp với 1 mẫu định sẵn trong SFT Dataset / Solver chuyên sâu
     const hasGeminiKey = Boolean(config.geminiApiKey);
-    const llmFirstActive = (config.llmFirst || hasGeminiKey) && (hasGeminiKey || (await LlamaManager.isHealthy()));
+    const llmFirstActive = hasGeminiKey;
     const sftMatch = !llmFirstActive ? this.matchSftSample(query, effectiveIntent) : null;
     if (sftMatch && sftMatch.output && sftMatch.output.trim().length > 20) {
       const { bodyWithoutCitation, existingCitation } = this.splitEmbeddedCitation(this.cleanRubricText(sftMatch.output));
@@ -2593,7 +2585,7 @@ Tôi là Trợ lý AI học thuật môn **Pháp luật Đại cương (VietLawA
       (questionMarkCount >= 2 && generatedRaw.includes('KHÁI NIỆM SỰ KIỆN PHÁP LÝ')) ||
       (qLowerCheck.includes('tai nạn') && generatedRaw.includes('PHÂN BIỆT QUY PHẠM PHÁP LUẬT VỚI QUY PHẠM ĐẠO ĐỨC'));
 
-    const localModelAvailable = await LlamaManager.isHealthy();
+    const localModelAvailable = Boolean(config.geminiApiKey);
     const shouldRouteScenarioToLlm = isNovelScenarioQuery && rawWasGenericOrTextbookOnly && localModelAvailable;
 
     if (
@@ -2633,7 +2625,7 @@ Tôi là Trợ lý AI học thuật môn **Pháp luật Đại cương (VietLawA
     }
 
     if (shouldRouteScenarioToLlm) {
-      console.log(`🧠 [Novel Scenario -> Local LLM] Phát hiện tình huống mới chưa có mẫu cứng, chuyển trực tiếp sang Qwen2.5-3B phân tích thực tế!`);
+      console.log(`🧠 [Novel Scenario -> RAG + Gemini] Phát hiện tình huống mới chưa có mẫu cứng, chuyển trực tiếp sang Gemini API phân tích thực tế!`);
     }
 
     // BƯỚC 3.5: CHỐT CHẶN CỨNG Ở BƯỚC RERANKING (HARD-CODED RERANKER SCORE THRESHOLD GUARDRAIL < 0.35)
@@ -2748,7 +2740,7 @@ Quy tắc bắt buộc:
               await new Promise((r) => setTimeout(r, attempt * 1500));
               continue;
             }
-            console.warn(`⚠️ [RAG + Gemini] Lỗi HTTP ${geminiRes.status}: ${errText.slice(0, 200)}. Chuyển fallback sang Qwen.`);
+            console.warn(`⚠️ [RAG + Gemini] Lỗi HTTP ${geminiRes.status}: ${errText.slice(0, 200)}. Chuyển fallback sang Bộ giải Động RAG.`);
             break;
           }
 
@@ -2783,64 +2775,9 @@ Quy tắc bắt buộc:
             await new Promise((r) => setTimeout(r, attempt * 1500));
             continue;
           }
-          console.warn(`⚠️ [RAG + Gemini] Lỗi kết nối (${err?.message}). Chuyển fallback sang Qwen.`);
+          console.warn(`⚠️ [RAG + Gemini] Lỗi kết nối (${err?.message}). Chuyển fallback sang Bộ giải Động RAG.`);
         }
       }
-    }
-
-    // FALLBACK: GỌI THUẦN MODEL QWEN (KHI KHÔNG CÓ GEMINI_API_KEY HOẶC GEMINI QUÁ TẢI)
-    const qwenSystemInstruction = `Bạn là giảng viên Pháp luật đại cương (Bộ GD&ĐT). Hãy trả lời trực tiếp, đầy đủ, mạch lạc và chuẩn xác bằng Markdown theo pháp luật Việt Nam hiện hành (BLDS 2015, BLHS 2015, BLLĐ 2019, Luật HNGĐ 2014). Tuyệt đối không bịa số điều luật.`;
-
-    LlamaManager.isFullGenerating = true;
-    try {
-      if (!(await LlamaManager.isHealthy())) {
-        await LlamaManager.ensureRunning();
-      }
-
-      const response = await fetch(`${config.llamaServerUrl}/chat/completions`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'qwen2.5-3b-legal-vn',
-          cache_prompt: true,
-          messages: [
-            {
-              role: 'system',
-              content: qwenSystemInstruction
-            },
-            {
-              role: 'user',
-              content: rawQuery.trim()
-            }
-          ],
-          temperature: 0.0,
-          top_p: 0.9,
-          repeat_penalty: 1.12,
-          frequency_penalty: 0.3,
-          max_tokens: adaptiveMaxTokens
-        }),
-        signal: signal
-          ? AbortSignal.any([signal, AbortSignal.timeout(adaptiveTimeoutMs)])
-          : AbortSignal.timeout(adaptiveTimeoutMs)
-      });
-
-      if (response.ok) {
-        const data: any = await response.json();
-        const text = data.choices?.[0]?.message?.content;
-        const finishReason = data.choices?.[0]?.finish_reason;
-        if (text && text.trim().length > 10) {
-          const cleanedLlm = this.sanitizeTruncatedTail(this.cleanRubricText(text.trim()));
-          console.log(`✅ [Pure Qwen LLM] Mô hình Qwen2.5-3B sinh lời giải thuần (không RAG) trong ${Date.now() - startTime}ms (finish=${finishReason}).`);
-          return {
-            text: cleanedLlm,
-            latencyMs: Date.now() - startTime
-          };
-        }
-      }
-    } catch (err: any) {
-      console.warn(`⚠️ [RAG Pipeline] Llama-Server không khả dụng hoặc timeout (${err.message}). Sử dụng Bộ giải Động RAG.`);
-    } finally {
-      LlamaManager.isFullGenerating = false;
     }
 
     const { bodyWithoutCitation } = this.splitEmbeddedCitation(generatedRaw);

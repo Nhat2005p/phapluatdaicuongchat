@@ -53,11 +53,10 @@ export const config = {
   mongodbUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/vietlaw_assist',
   jwtSecret: process.env.JWT_SECRET || 'vietlaw_secret_key_pbl6_2026_dut',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  llamaServerUrl: process.env.LLAMA_SERVER_URL || 'http://127.0.0.1:8088/v1',
-  // Google Gemini API (ưu tiên dùng kèm RAG khi có GEMINI_API_KEY; tự động fallback về Qwen nếu lỗi/quá tải)
+  // Google Gemini API (dùng kèm RAG để sinh câu trả lời hoàn chỉnh)
   geminiApiKey: cleanEnvVal(process.env.GEMINI_API_KEY),
   geminiModel: process.env.GEMINI_MODEL || 'gemini-3.8-flash',
-  // LLM_FIRST=1: ưu tiên gọi Fine-tuned LLM (khi llama-server sẵn sàng) thay vì để Bộ giải Động rule-based trả lời sớm
+  // LLM_FIRST=1: ưu tiên gọi RAG + Gemini API thay vì để Bộ giải Động rule-based trả lời sớm
   llmFirst: process.env.LLM_FIRST === '1',
   llmTimeoutMs: parseInt(process.env.LLM_TIMEOUT_MS || '90000', 10),
   nodeEnv: process.env.NODE_ENV || 'development',
