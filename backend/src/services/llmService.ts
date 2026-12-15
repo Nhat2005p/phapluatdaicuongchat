@@ -2649,6 +2649,39 @@ Dựa trên cơ sở dữ liệu pháp luật hiện tại, tôi không tìm th�
       };
     }
 
+    // BƯỚC 3.6: TRA CỨU TRỰC TIẾP ĐIỀU LUẬT CỤ THỂ (Nếu người dùng hỏi đích danh "Điều X" / "Khoản Y Điều X" và RAG đã tìm thấy đúng điều luật)
+    const directArtLookup = query.match(/^(?:(?:cho\s+(?:tôi\s+|mình\s+)?hỏi|trình\s+bày|nêu|nội\s+dung|tra\s+cứu|quy\s+định\s+(?:tại|về))\s+)?(?:khoản\s+(\d+)\s+)?điều\s+(\d+[a-z]?)\b/i);
+    if (directArtLookup && query.trim().length <= 130 && !isNovelScenarioQuery && retrievedArticles.length > 0) {
+      const requestedClause = directArtLookup[1];
+      const requestedArtNum = directArtLookup[2].toLowerCase();
+      const matchedArt = retrievedArticles.find(
+        (a) => String(a.articleNumber || '').toLowerCase() === requestedArtNum
+      );
+      if (matchedArt && matchedArt.contentRaw && matchedArt.contentRaw.trim().length > 20) {
+        const headerTitle = requestedClause
+          ? `### Khoản ${requestedClause} Điều ${matchedArt.articleNumber} ${matchedArt.lawName}`
+          : `### Điều ${matchedArt.articleNumber} ${matchedArt.lawName}`;
+        const directBody = `${headerTitle}${matchedArt.title ? ` — ${matchedArt.title}` : ''}
+
+**Căn cứ pháp lý:** **Điều ${matchedArt.articleNumber} ${matchedArt.lawName}** *(văn bản còn hiệu lực)*.
+
+#### Nội dung quy định:
+${matchedArt.contentRaw.trim()}`;
+        const evalRes = this.evaluateAndSelfCorrect(
+          query,
+          directBody,
+          effectiveIntent,
+          topTextbooks.length,
+          retrievedArticles.length
+        );
+        return {
+          text: evalRes.correctedText,
+          latencyMs: Date.now() - startTime,
+          evaluationMetrics: evalRes.metrics
+        };
+      }
+    }
+
     // BƯỚC 4: GỌI FINE-TUNED LLM (Qwen2.5-3B-Legal-VN) VỚI CẤU TRÚC XML TAGGING, OUTLINE-FIRST PROMPTING & FOCUSED CONTEXT COMPRESSION
     const adaptiveMaxTokens = parseInt(process.env.LLM_MAX_TOKENS || '900', 10); // Đủ dài không bị cắt ngang câu trả lời
     const adaptiveTimeoutMs = (config.llmFirst || shouldRouteScenarioToLlm) ? Math.max(config.llmTimeoutMs, 240000) : config.llmTimeoutMs;
@@ -2656,15 +2689,16 @@ Dựa trên cơ sở dữ liệu pháp luật hiện tại, tôi không tìm th�
     let compactLlmContext = '';
     if (retrievedArticles.length > 0) {
       const topArts = retrievedArticles.slice(0, 3);
-      topArts.forEach((art) => {
-        const snippet = art.contentRaw ? art.contentRaw.slice(0, 260).replace(/\s+/g, ' ').trim() : '';
+      topArts.forEach((art, idx) => {
+        const maxLen = idx === 0 ? 1100 : 450;
+        const snippet = art.contentRaw ? art.contentRaw.slice(0, maxLen).replace(/\s+/g, ' ').trim() : '';
         compactLlmContext += `[Văn bản: ${art.lawName} | Điều ${art.articleNumber}: ${art.title} | Trạng thái: con_hieu_luc]\n${snippet}\n\n`;
       });
     }
     if (topTextbooks.length > 0) {
       topTextbooks.slice(0, 2).forEach((t, idx) => {
         if (t.chunk && t.chunk.baremContent) {
-          const chunkSnippet = t.chunk.baremContent.slice(0, 280).trim();
+          const chunkSnippet = t.chunk.baremContent.slice(0, idx === 0 ? 900 : 400).trim();
           compactLlmContext += `[Chunk ${idx + 1} | Giáo trình: ${t.chunk.chapterTitle} - ${t.chunk.sectionTitle} | Trạng thái: con_hieu_luc | Rerank Score: ${t.rerankScoreNormalized}]\n${chunkSnippet}\n\n`;
         }
       });
