@@ -2650,12 +2650,14 @@ Dựa trên cơ sở dữ liệu pháp luật hiện tại, tôi không tìm th�
     }
 
     // BƯỚC 3.6: TRA CỨU TRỰC TIẾP ĐIỀU LUẬT CỤ THỂ (Nếu người dùng hỏi đích danh "Điều X" / "Khoản Y Điều X" và RAG đã tìm thấy đúng điều luật)
-    const directArtLookup = query.match(/^(?:(?:cho\s+(?:tôi\s+|mình\s+)?hỏi|trình\s+bày|nêu|nội\s+dung|tra\s+cứu|quy\s+định\s+(?:tại|về))\s+)?(?:khoản\s+(\d+)\s+)?điều\s+(\d+[a-z]?)\b/i);
-    if (directArtLookup && query.trim().length <= 130 && !isNovelScenarioQuery && retrievedArticles.length > 0) {
+    const cleanLookupText = rawQuery.trim();
+    const directArtLookup = cleanLookupText.match(/(?:khoản\s+(\d+)\s+)?điều\s+(\d+[a-z]?)\b/i);
+    const hasScenarioActor = /\b(?:ông|bà|anh|chị|tình huống|bài tập|ly hôn|thừa kế|chết|mất|vay|trộm|đánh|đâm)\b/i.test(cleanLookupText);
+    if (directArtLookup && cleanLookupText.length <= 130 && !hasScenarioActor && retrievedArticles.length > 0) {
       const requestedClause = directArtLookup[1];
       const requestedArtNum = directArtLookup[2].toLowerCase();
       const matchedArt = retrievedArticles.find(
-        (a) => String(a.articleNumber || '').toLowerCase() === requestedArtNum
+        (a) => String(a.articleNumber || '').replace(/^điều\s*/i, '').trim().toLowerCase() === requestedArtNum
       );
       if (matchedArt && matchedArt.contentRaw && matchedArt.contentRaw.trim().length > 20) {
         const headerTitle = requestedClause
