@@ -638,8 +638,11 @@ export class RagService {
     }
 
     // 4. Dạng Cấu trúc Quy phạm pháp luật & Quan hệ pháp luật (QPPL_STRUCT)
+    const isHypotheticalOrFakeDocGiaDinh =
+      /(?:thông\s+tư|nghị\s+định|luật|quyết\s+định|văn\s+bản|tình\s+huống|trường\s+hợp|dữ\s+kiện|suất\s+thừa\s+kế)\s+giả\s+định|giả\s+định\s+(?:rằng|ông|bà|anh|chị|quốc\s+hội|số\s+\d)/i.test(q);
     if (
-      q.includes('giả định') ||
+      (q.includes('giả định') && !isHypotheticalOrFakeDocGiaDinh) ||
+      q.includes('bộ phận giả định') ||
       q.includes('chế tài') ||
       q.includes('bộ phận quy định') ||
       (q.includes('quy định') && (q.includes('cơ cấu') || q.includes('3 bộ phận') || q.includes('xác định quy định'))) ||
@@ -735,7 +738,19 @@ export class RagService {
     }
 
     // 6. Dạng Phân tích Cấu thành Vi phạm pháp luật (VPPL_4_ELEMENTS)
+    // TUYỆT ĐỐI không bắt nhầm "3 yếu tố cấu thành hình thức nhà nước", "yếu tố cấu thành quan hệ pháp luật", "bộ máy nhà nước"
+    const isNonVpplStructureTopic =
+      q.includes('hình thức nhà nước') ||
+      q.includes('bộ máy nhà nước') ||
+      q.includes('chính thể') ||
+      q.includes('chế độ chính trị') ||
+      q.includes('cấu trúc nhà nước') ||
+      q.includes('quan hệ pháp luật') ||
+      q.includes('quy phạm pháp luật') ||
+      q.includes('hệ thống pháp luật');
+
     const isVpplStatement =
+      isNonVpplStructureTopic ||
       q.includes('dấu hiệu bắt buộc') ||
       q.includes('bắt buộc') ||
       q.includes('đúng hay sai') ||
@@ -749,11 +764,12 @@ export class RagService {
       !isVpplStatement &&
       (q.includes('4 yếu tố') ||
         q.includes('cấu thành vi phạm') ||
-        q.includes('yếu tố cấu thành') ||
+        q.includes('cấu thành tội phạm') ||
+        (q.includes('yếu tố cấu thành') && (q.includes('vi phạm') || q.includes('tội phạm'))) ||
         q.includes('mặt khách quan') ||
         q.includes('mặt chủ quan') ||
-        q.includes('khách thể') ||
-        q.includes('chủ thể') ||
+        (q.includes('khách thể') && q.includes('vi phạm')) ||
+        (q.includes('chủ thể') && q.includes('vi phạm')) ||
         q.includes('vi phạm pháp luật'))
     ) {
       return 'VPPL_4_ELEMENTS';
@@ -879,7 +895,12 @@ export class RagService {
     ) {
       questionForm = 'SUMMARIZATION';
     } else if (
-      (qLower.includes('giả định') || qLower.includes('chế tài') || qLower.includes('3 bộ phận') || qLower.includes('bộ phận nào bị ẩn')) &&
+      (
+        (qLower.includes('giả định') && !/(?:thông\s+tư|nghị\s+định|luật|văn\s+bản|tình\s+huống)\s+giả\s+định|giả\s+định\s+rằng/i.test(qLower)) ||
+        qLower.includes('chế tài') ||
+        qLower.includes('3 bộ phận') ||
+        qLower.includes('bộ phận nào bị ẩn')
+      ) &&
       (quotedClause !== null || qLower.includes('quy phạm'))
     ) {
       questionForm = 'QPPL_DISSECTION';
@@ -949,7 +970,21 @@ export class RagService {
       'vừa nêu', 'ở trên', 'điều kiện thứ', 'điều kiện số', 'giao dịch đó', 'giao dịch này', 'ý thứ', 'mục thứ', 'hình thức thứ'
     ];
 
-    const hasAnaphora = anaphoraPatterns.some((p) => qLower.includes(p));
+    const matchedAnaphoras = anaphoraPatterns.filter((p) => qLower.includes(p));
+    let hasAnaphora = matchedAnaphoras.length > 0;
+
+    // Nếu câu hỏi hiện tại có >= 2 câu (tự nêu tình huống/mệnh đề ở câu 1 rồi hỏi "Giao dịch này...", "Hành vi trên...", "Yếu tố nào..." ở câu 2),
+    // và đại từ chỉ định KHÔNG nằm ngay ở vế đầu tiên cũng không chứa "vừa nêu" / "câu trước", thì đó là tham chiếu NỘI TẠI trong cùng lượt hỏi!
+    if (hasAnaphora && !qLower.includes('vừa nêu') && !qLower.includes('câu trước') && !qLower.includes('lượt trước')) {
+      const firstClauseBreak = cleanCurrent.search(/[.?!;\n]/);
+      if (firstClauseBreak >= 18 && firstClauseBreak < cleanCurrent.length - 6) {
+        const firstClauseLower = cleanCurrent.slice(0, firstClauseBreak).toLowerCase();
+        const hasAnaphoraInFirstClause = matchedAnaphoras.some((p) => firstClauseLower.includes(p));
+        if (!hasAnaphoraInFirstClause) {
+          hasAnaphora = false;
+        }
+      }
+    }
 
     // Các câu hỏi nối tiếp ngắn gọn tỉnh lược chủ đề
     const followUpPrefixes = [
@@ -962,8 +997,12 @@ export class RagService {
       'hình phạt thế nào', 'mức phạt bao nhiêu', 'xử lý sao', 'xử lý thế nào', 'chia thế nào', 'chia ra sao'
     ];
 
+    const hasSelfContainedExampleTopic =
+      /(?:cho|lấy|nêu)\s+(?:tôi\s+|1\s+|một\s+)?ví\s+dụ(?:\s+minh\s+họa)?\s+về\s+(?:vi\s+phạm|quy\s+phạm|quan\s+hệ\s+pháp\s+luật|thừa\s+kế|hợp\s+đồng|tội\s+phạm|trách\s+nhiệm|năng\s+lực|hình\s+thức|nhà\s+nước|hiến\s+pháp|phòng\s+vệ|tình\s+thế\s+cấp\s+thiết|sự\s+kiện\s+pháp\s+lý)/i.test(cleanCurrent);
+
     const hasFollowUpCue =
       cleanCurrent.length < 110 &&
+      !hasSelfContainedExampleTopic &&
       followUpPrefixes.some((p) => qLower.includes(p));
 
     if (!hasAnaphora && !hasFollowUpCue) {
@@ -1280,7 +1319,36 @@ export class RagService {
       }
     }
 
-    // 6. Nhiều câu nhận định Đúng/Sai không đánh số được dán liền nhau (ngăn cách bởi dấu chấm ".")
+    // 5b. Trên cùng 1 đoạn có nhiều câu ngăn cách bởi dấu chấm '.' hoặc ';' hỏi về các chủ đề pháp lý ĐỘC LẬP khác nhau
+    // (Ví dụ: "Trình bày khái niệm quy phạm pháp luật. Phân biệt lỗi cố ý trực tiếp và lỗi cố ý gián tiếp?")
+    // LƯU Ý: Nếu 2 câu cùng chủ đề (ví dụ: "Trình bày 3 yếu tố cấu thành hình thức nhà nước. Việt Nam thuộc hình thức nhà nước nào?")
+    // thì giữ nguyên thành 1 truy vấn thống nhất để Bộ giải Đa vế (Multi-Part Solver / Compound Enricher) trả lời liền mạch cả 2 vế!
+    if (!isCaseStudyNarrative(raw)) {
+      const multiSentenceSegments = raw
+        .split(/(?<=[.?!;])\s+(?=(?:Hãy\s+|Trình\s+bày\s+|Phân\s+tích\s+|Phân\s+biệt\s+|So\s+sánh\s+|Nêu\s+|Giải\s+thích\s+|Sắp\s+xếp\s+|Cho\s+biết\s+)[A-ZÀ-Ỹa-zà-ỹ])/g)
+        .map((s) => s.trim())
+        .filter((s) => s.length >= 18);
+
+      if (multiSentenceSegments.length >= 2 && multiSentenceSegments.length <= 6) {
+        const distinctTopicQuestions: string[] = [multiSentenceSegments[0]];
+        for (let i = 1; i < multiSentenceSegments.length; i++) {
+          const seg = multiSentenceSegments[i];
+          const prevSeg = distinctTopicQuestions[distinctTopicQuestions.length - 1];
+          const prevTopic = RagService.extractCoreTopicKeyword(prevSeg);
+          const currTopic = RagService.extractCoreTopicKeyword(seg);
+          const hasBackRef = /(?:^|[\s,.;:?!()])(trên|đó|này|chúng|hai loại|các văn bản trên|từng loại)(?=$|[\s,.;:?!()])/i.test(seg);
+
+          if (!hasBackRef && prevTopic && currTopic && prevTopic !== currTopic) {
+            distinctTopicQuestions.push(seg);
+          } else {
+            distinctTopicQuestions[distinctTopicQuestions.length - 1] += ` ${seg}`;
+          }
+        }
+        if (distinctTopicQuestions.length >= 2) {
+          return distinctTopicQuestions;
+        }
+      }
+    }
     const flatText = raw.replace(/\s*\n+\s*/g, ' ').trim();
     const isSingleFramedItem =
       /^(?:nhận\s*định|tình\s*huống|đề\s*bài|chủ\s*đề|giả\s*sử|giả\s*định|câu\s*hỏi|trường\s*hợp)\b/i.test(flatText) ||
@@ -1360,13 +1428,22 @@ export class RagService {
    */
   public static detectCompoundRequirements(query: string): {
     needsQpplStruct: boolean;
+    needsQpplAllThreeRequired: boolean;
     needsVpplElements: boolean;
     needsExample: boolean;
+    needsVietnamStateForm: boolean;
+    needsBranchIdentification: boolean;
+    needsLimitationInterruption: boolean;
+    needsMinor16TransactionCheck: boolean;
   } {
     const q = (query || '').toLowerCase();
     const needsQpplStruct =
       (q.includes('quy phạm pháp luật') || q.includes('qppl')) &&
       (q.includes('cấu trúc') || q.includes('cơ cấu') || q.includes('3 bộ phận') || q.includes('ba bộ phận') || (q.includes('giả định') && q.includes('chế tài')));
+
+    const needsQpplAllThreeRequired =
+      (q.includes('quy phạm pháp luật') || q.includes('điều luật') || q.includes('qppl')) &&
+      (q.includes('đủ 3 bộ phận') || q.includes('đủ ba bộ phận') || q.includes('đầy đủ cả 3 bộ phận') || q.includes('nhất thiết phải có đủ'));
 
     const needsVpplElements =
       (q.includes('vi phạm pháp luật') || q.includes('vppl') || q.includes('cấu thành tội phạm')) &&
@@ -1375,10 +1452,36 @@ export class RagService {
     const needsExample =
       q.includes('ví dụ') || q.includes('minh họa') || q.includes('cho vd');
 
+    const needsVietnamStateForm =
+      (q.includes('hình thức nhà nước') || q.includes('chính thể') || q.includes('cấu trúc nhà nước')) &&
+      (q.includes('việt nam') || q.includes('nước ta'));
+
+    const needsBranchIdentification =
+      (q.includes('cơ quan nào') || q.includes('thiết chế nào') || q.includes('ai ')) &&
+      (q.includes('quyền hành pháp') ||
+        q.includes('quyền lập pháp') ||
+        q.includes('quyền tư pháp') ||
+        q.includes('quyền công tố') ||
+        q.includes('kiểm sát hoạt động tư pháp') ||
+        q.includes('nguyên thủ quốc gia'));
+
+    const needsLimitationInterruption =
+      q.includes('thời hiệu') && (q.includes('gián đoạn') || q.includes('bắt đầu lại') || q.includes('tính lại'));
+
+    const needsMinor16TransactionCheck =
+      (q.includes('năng lực pháp luật') || q.includes('năng lực hành vi')) &&
+      (q.includes('15 tuổi') || q.includes('16 tuổi') || q.includes('17 tuổi') || q.includes('chưa thành niên')) &&
+      (q.includes('xe máy') || q.includes('bất động sản') || q.includes('bán') || q.includes('giao dịch'));
+
     return {
       needsQpplStruct,
+      needsQpplAllThreeRequired,
       needsVpplElements,
-      needsExample
+      needsExample,
+      needsVietnamStateForm,
+      needsBranchIdentification,
+      needsLimitationInterruption,
+      needsMinor16TransactionCheck
     };
   }
 

@@ -20,6 +20,7 @@ import { QueryHistoryItem } from '../../types';
 import { api } from '../../services/api';
 import { Button } from '../ui/Button';
 import { Pagination } from '../ui/Pagination';
+import { LegalMarkdown } from '../common/LegalMarkdown';
 
 interface UsageHistoryModalProps {
   isOpen: boolean;
@@ -309,7 +310,7 @@ export const UsageHistoryModal: React.FC<UsageHistoryModalProps> = ({
 
                   {/* Short snippet of response */}
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">
-                    {item.response}
+                    {(item.response || '').replace(/#{1,6}\s*|\*\*|\$\$/g, '').trim()}
                   </p>
 
                   {/* Metadata footer */}
@@ -415,8 +416,8 @@ export const UsageHistoryModal: React.FC<UsageHistoryModalProps> = ({
                 <p className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">
                   Kết quả giải đáp từ Trợ lý:
                 </p>
-                <div className="p-4 rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white leading-relaxed font-mono text-xs whitespace-pre-wrap max-h-60 overflow-y-auto">
-                  {selectedDetail.response}
+                <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 max-h-72 overflow-y-auto">
+                  <LegalMarkdown content={selectedDetail.response} />
                 </div>
               </div>
 

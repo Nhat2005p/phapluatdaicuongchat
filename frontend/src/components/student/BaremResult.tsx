@@ -3,6 +3,7 @@ import { QueryResponse } from '../../types';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { CitationGuardrailBadge } from './CitationGuardrailBadge';
+import { LegalMarkdown } from '../common/LegalMarkdown';
 import {
   ShieldCheck,
   Printer,
@@ -65,127 +66,6 @@ export const BaremResult: React.FC<BaremResultProps> = ({ result, query }) => {
   const archetypeInfo = ARCHETYPE_NAMES[result.intentCode] || {
     title: result.intentCode,
     color: 'text-blue-700'
-  };
-
-  const renderSafeInline = (rawCell: string) => {
-    const subLines = rawCell.split(/<br\s*\/?>|\n/gi);
-    return subLines.map((sub, sIdx) => {
-      const parts = sub.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g);
-      return (
-        <React.Fragment key={sIdx}>
-          {sIdx > 0 && <br />}
-          {parts.map((part, pIdx) => {
-            if (part.startsWith('**') && part.endsWith('**')) {
-              return <strong key={pIdx} className="font-semibold text-slate-900">{part.slice(2, -2)}</strong>;
-            }
-            if (part.startsWith('`') && part.endsWith('`')) {
-              return <code key={pIdx} className="px-1 py-0.5 rounded bg-slate-100 font-mono text-xs text-blue-700">{part.slice(1, -1)}</code>;
-            }
-            if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
-              return <em key={pIdx} className="italic">{part.slice(1, -1)}</em>;
-            }
-            return part;
-          })}
-        </React.Fragment>
-      );
-    });
-  };
-
-  // Convert markdown tables and headers to clean styled JSX
-  const formatMarkdown = (text: string) => {
-    const lines = text.split('\n');
-    const elements: React.ReactNode[] = [];
-    let tableRows: string[] = [];
-    let inTable = false;
-
-    lines.forEach((line, idx) => {
-      if (line.trim().startsWith('|')) {
-        inTable = true;
-        tableRows.push(line);
-      } else {
-        if (inTable) {
-          elements.push(renderTable(tableRows, `table-${idx}`));
-          tableRows = [];
-          inTable = false;
-        }
-
-        if (line.startsWith('### ')) {
-          elements.push(
-            <h3 key={idx} className="text-base font-bold text-blue-700 mt-5 mb-2 flex items-center gap-2">
-              <span className="w-1.5 h-4 bg-blue-600 rounded-full inline-block"></span>
-              {renderSafeInline(line.replace('### ', ''))}
-            </h3>
-          );
-        } else if (line.startsWith('## ')) {
-          elements.push(
-            <h2 key={idx} className="text-lg font-bold text-slate-900 mt-6 mb-3 border-b border-slate-200 pb-1.5">
-              {renderSafeInline(line.replace('## ', ''))}
-            </h2>
-          );
-        } else if (line.trim() === '---') {
-          elements.push(<hr key={idx} className="my-4 border-slate-200" />);
-        } else if (line.trim().startsWith('- ') || line.trim().startsWith('• ')) {
-          elements.push(
-            <li key={idx} className="text-slate-700 ml-4 list-disc text-sm my-1 leading-relaxed">
-              {renderSafeInline(line.replace(/^[-•]\s*/, ''))}
-            </li>
-          );
-        } else if (line.trim()) {
-          elements.push(
-            <p key={idx} className="text-slate-800 text-sm my-2 leading-relaxed">
-              {renderSafeInline(line)}
-            </p>
-          );
-        }
-      }
-    });
-
-    if (inTable && tableRows.length > 0) {
-      elements.push(renderTable(tableRows, 'table-end'));
-    }
-
-    return elements;
-  };
-
-  const renderTable = (rows: string[], key: string) => {
-    if (rows.length < 2) return null;
-    const headerRow = rows[0]
-      .split('|')
-      .map((c) => c.trim())
-      .filter(Boolean);
-    const bodyRows = rows.slice(2).map((r) =>
-      r
-        .split('|')
-        .map((c) => c.trim())
-        .filter(Boolean)
-    );
-
-    return (
-      <div key={key} className="overflow-x-auto my-4 rounded-xl border border-blue-200 bg-white shadow-xs">
-        <table className="w-full text-left text-xs text-slate-700">
-          <thead className="bg-blue-50/90 text-blue-900 border-b border-blue-200 uppercase tracking-wider text-xs font-semibold">
-            <tr>
-              {headerRow.map((col, i) => (
-                <th key={i} className="px-4 py-3 border-r border-blue-200/60 last:border-r-0">
-                  {renderSafeInline(col)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {bodyRows.map((row, rIdx) => (
-              <tr key={rIdx} className="hover:bg-blue-50/30 transition-colors">
-                {row.map((cell, cIdx) => (
-                  <td key={cIdx} className="px-4 py-3 align-top border-r border-slate-100 last:border-r-0 leading-relaxed">
-                    {renderSafeInline(cell)}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    );
   };
 
   return (
@@ -272,7 +152,9 @@ export const BaremResult: React.FC<BaremResultProps> = ({ result, query }) => {
           </div>
 
           {/* Formatted Answer Body */}
-          <div className="prose max-w-none text-slate-800 text-sm leading-relaxed">{formatMarkdown(result.response)}</div>
+          <div className="prose max-w-none text-slate-800 dark:text-slate-200 text-sm leading-relaxed">
+            <LegalMarkdown content={result.response} />
+          </div>
 
           {/* Collapsible Section: Tra cứu Căn cứ Pháp lý Thực định & Giáo trình Tham khảo */}
           {result.retrievedArticles && result.retrievedArticles.length > 0 && (

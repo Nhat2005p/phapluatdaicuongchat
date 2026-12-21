@@ -21,6 +21,7 @@ import { QueryHistoryItem } from '../../types';
 import { api } from '../../services/api';
 import { Button } from '../ui/Button';
 import { Pagination } from '../ui/Pagination';
+import { LegalMarkdown } from '../common/LegalMarkdown';
 
 interface SavedConversationsModalProps {
   isOpen: boolean;
@@ -281,8 +282,8 @@ export const SavedConversationsModal: React.FC<SavedConversationsModalProps> = (
                 </h3>
 
                 {/* Answer Preview */}
-                <p className="text-xs text-slate-600 mt-1.5 line-clamp-3 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100 font-mono">
-                  {item.response}
+                <p className="text-xs text-slate-600 mt-1.5 line-clamp-3 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+                  {(item.response || '').replace(/#{1,6}\s*|\*\*|\$\$/g, '').trim()}
                 </p>
 
                 {/* Personal Study Note */}
@@ -428,8 +429,8 @@ export const SavedConversationsModal: React.FC<SavedConversationsModalProps> = (
                     <span>{copiedId === selectedDetail._id ? 'Đã chép' : 'Sao chép'}</span>
                   </button>
                 </div>
-                <div className="p-4 rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white leading-relaxed font-mono text-xs whitespace-pre-wrap max-h-64 overflow-y-auto">
-                  {selectedDetail.response}
+                <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 max-h-72 overflow-y-auto">
+                  <LegalMarkdown content={selectedDetail.response} />
                 </div>
               </div>
 

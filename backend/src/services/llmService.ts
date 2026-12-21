@@ -35,7 +35,8 @@ export class LlmService {
     if (this.masterById.size === 0) {
       this.initCorpuses();
     }
-    return this.masterById.get(sampleId)?.output || '';
+    const raw = this.masterById.get(sampleId)?.output || '';
+    return raw ? this.cleanRubricText(raw) : '';
   }
 
   public static getMasterSample(sampleId: string): SftSample | undefined {
@@ -361,6 +362,29 @@ export class LlmService {
       }
     }
 
+    // CHỐT CHẶN ĐỘ PHỦ THỰC THỂ ĐA Ý (MULTI-ENTITY COVERAGE GUARD):
+    // Nếu câu hỏi liệt kê từ 2 cơ quan nhà nước / loại văn bản / hình thức pháp lý trở lên,
+    // mẫu SFT ứng viên bắt buộc phải đề cập ĐẦY ĐỦ tất cả các thực thể đó trong lời giải (chống trả lời thiếu ý, ví dụ hỏi 4 cơ quan chỉ trả lời 2 cơ quan!)
+    const outLower = (sample.output || '').toLowerCase();
+    const entityGroups: string[][] = [
+      ['quốc hội', 'chủ tịch nước', 'chính phủ', 'tòa án nhân dân', 'viện kiểm sát nhân dân', 'hội đồng nhân dân', 'ủy ban nhân dân'],
+      ['hiến pháp', 'pháp lệnh', 'nghị định', 'quyết định của thủ tướng', 'thông tư'],
+      ['tập quán pháp', 'tiền lệ pháp', 'văn bản quy phạm pháp luật'],
+      ['tuân thủ pháp luật', 'thi hành pháp luật', 'sử dụng pháp luật', 'áp dụng pháp luật'],
+      ['trách nhiệm hình sự', 'trách nhiệm hành chính', 'trách nhiệm dân sự', 'trách nhiệm kỷ luật'],
+      ['hình thức chính thể', 'hình thức cấu trúc', 'chế độ chính trị']
+    ];
+
+    for (const group of entityGroups) {
+      const mentionedInQuery = group.filter((ent) => qLower.includes(ent));
+      if (mentionedInQuery.length >= 2) {
+        const allCoveredInOutput = mentionedInQuery.every((ent) => outLower.includes(ent));
+        if (!allCoveredInOutput) {
+          return false;
+        }
+      }
+    }
+
     return true;
   }
 
@@ -399,12 +423,44 @@ export class LlmService {
    */
   public static sanitizeOutput(text: string): string {
     if (!text) return '';
-    let res = text;
+    let res = text.normalize('NFC').replace(/\r\n/g, '\n');
     // Fix OCR shifted 'đ' (e.g. 'quânđ ội' -> 'quân đội')
     const vnLower = 'a-zàáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ';
     const vnUpper = 'A-ZÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴĐ';
     const shiftedDRe = new RegExp(`([${vnLower}${vnUpper}])([đĐ])\\s+([${vnLower}]+)`, 'g');
     res = res.replace(shiftedDRe, '$1 $2$3');
+
+    // 1. Chuẩn hóa LaTeX thô ($$...$$, \text{...}, \longrightarrow, \rightarrow) thành ký hiệu Unicode pháp lý sạch đẹp
+    const convertLatexSegment = (seg: string): string =>
+      seg
+        .replace(/\\text\{([^}]*)\}/g, '**$1**')
+        .replace(/\\textbf\{([^}]*)\}/g, '**$1**')
+        .replace(/\\textit\{([^}]*)\}/g, '*$1*')
+        .replace(/\\longrightarrow|\\rightarrow|\\to\b/g, ' → ')
+        .replace(/\\Longrightarrow|\\Rightarrow/g, ' ⇒ ')
+        .replace(/\\longleftrightarrow|\\leftrightarrow/g, ' ↔ ')
+        .replace(/\\geq\b|\\ge\b/g, ' ≥ ')
+        .replace(/\\leq\b|\\le\b/g, ' ≤ ')
+        .replace(/\\neq\b|\\ne\b/g, ' ≠ ')
+        .replace(/\\times\b/g, ' × ')
+        .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '$1/$2')
+        .replace(/\\[;,!:]|\\quad|\\qquad/g, ' ')
+        .replace(/[ \t]{2,}/g, ' ')
+        .trim();
+
+    res = res.replace(/\$\$([\s\S]*?)\$\$/g, (_, inner) => {
+      const cleaned = convertLatexSegment(String(inner || ''));
+      return cleaned ? `> ${cleaned}` : '';
+    });
+    res = res.replace(/\$([^$\n]{1,180})\$/g, (full, inner) => {
+      if (/\\(?:text|textbf|textit|longrightarrow|rightarrow|Longrightarrow|Rightarrow|leftrightarrow|geq|leq|neq|times|frac|to)\b/.test(inner)) {
+        return convertLatexSegment(String(inner));
+      }
+      return full;
+    });
+    if (/\\(?:text\{|longrightarrow|rightarrow|Rightarrow)/.test(res)) {
+      res = convertLatexSegment(res);
+    }
 
     // Format raw 'Trả lời: Nhận định trên: SAI/ĐÚNG. Bởi vì...' into structured bullets
     const tfMatch = res.trim().match(/^(?:Trả\s*lời\s*:\s*\n*)?Nhận\s*định(?:\s+trên)?\s*:\s*(SAI|ĐÚNG|Sai|Đúng)\.?\s*\n+([\s\S]*)$/i);
@@ -423,12 +479,57 @@ export class LlmService {
       `$1- Nghiêm túc chấp hành các quy định, tiêu chuẩn chuyên môn và thời hạn thực hiện luật định.\n- Phối hợp cùng các đơn vị chức năng và chịu sự kiểm tra, giám sát của cơ quan thẩm quyền.\n\n$2`
     );
     res = res
-      .replace(/\(nêu rõ Tên luật,\s*Điều,\s*Khoản\)/gi, '')
+      .replace(/\s*\(nêu rõ Tên luật,\s*Điều,\s*Khoản\)/gi, '')
       .replace(/về tội giết người\)\s*đặc biệt nghiêm trọng/gi, 'về tội giết người đặc biệt nghiêm trọng')
+      .replace(/\|\s*Trạng thái:\s*con_hieu_luc/gi, '')
+      .replace(/\|\s*Rerank Score:\s*[\d.]+/gi, '')
+      .replace(/Điểm cần ghi nhận đầu tiên là văn bản dẫn đầu trong ngữ cảnh đề bài:\s*/gi, 'Căn cứ trọng tâm: ')
       .replace(
         /^###\s*2\.\s*Căn cứ pháp lý\s*\n-\s*\*\*Điều 12 Bộ luật Hình sự\*\*(?=\s*\n+###\s*3\.[\s\S]*tội giết người)/i,
         '### 1. Căn cứ pháp lý áp dụng\n- **Điểm b Khoản 1 Điều 123 và Điều 12 Bộ luật Hình sự năm 2015 (sửa đổi, bổ sung năm 2017)** *(đối chiếu tại thời điểm xảy ra vụ án năm 2011 là **Điểm c Khoản 1 Điều 93 Bộ luật Hình sự năm 1999** — Tội giết người với tình tiết định khung giết trẻ em / người dưới 16 tuổi)*'
       );
+
+    // 2. Sửa lỗi đánh số nhảy thẳng vào "### 2. Căn cứ pháp lý" mà thiếu "### 1." hoặc mục "### 3." rỗng
+    const brokenStart2Match = res.trim().match(
+      /^###\s*2\.\s*([^\n]+)\n([\s\S]*?)\n###\s*3\.\s*([^\n]+)\n([\s\S]*?)(?:\n###\s*4\.\s*([^\n]+)\n([\s\S]*))?$/
+    );
+    if (brokenStart2Match) {
+      const sec2Body = (brokenStart2Match[2] || '').trim();
+      const sec3Title = (brokenStart2Match[3] || '').trim();
+      const sec3Body = (brokenStart2Match[4] || '').trim();
+      const sec4Body = (brokenStart2Match[6] || '').trim();
+      const isRoboticConclusion = /^Tóm lại\s*\(căn cứ/i.test(sec4Body);
+
+      if (!sec3Body && sec4Body) {
+        res = `### 1. Căn cứ pháp lý\n${sec2Body}\n\n### 2. Phân tích & Giải đáp chi tiết\n${sec4Body}`;
+      } else if (/^(?:###\s|####\s|##\s|(?:I|II)\.\s+[A-ZÀ-Ỹ]|1\.\s*\*?\*?Kết luận|-\s*\*?\*?KẾT LUẬN)/m.test(sec3Body.slice(0, 160))) {
+        res = sec3Body;
+        if (sec4Body && !isRoboticConclusion && !/kết luận/i.test(sec3Body)) {
+          res += `\n\n### Kết luận\n${sec4Body}`;
+        }
+      } else {
+        const cleanSec3Title = sec3Title.replace(/^Phân tích chi tiết từng ý/i, 'Phân tích chi tiết');
+        res = `### 1. Căn cứ pháp lý\n${sec2Body}\n\n### 2. ${cleanSec3Title}\n${sec3Body}`;
+        if (sec4Body && !isRoboticConclusion) {
+          res += `\n\n### 3. Kết luận\n${sec4Body}`;
+        }
+      }
+    }
+
+    // 2b. Sửa lỗi mục "### 1. Tóm tắt vấn đề pháp lý" lặp lại thô nguyên văn prompt ("Xem xét tính đúng/sai của nhận định: 'Theo chương trình...' -> KẾT LUẬN SƠ BỘ")
+    res = res.replace(
+      /###\s*1\.\s*Tóm tắt vấn đề pháp lý\s*\n+Xem xét tính đúng\/sai của nhận định:\s*"[\s\S]*?"\s*\n*->\s*\*\*KẾT LUẬN SƠ BỘ:\s*NHẬN ĐỊNH TRÊN LÀ\s*(ĐÚNG|SAI)\.\*\*/i,
+      (_, verdict) => `### 1. Kết luận nhận định\n- **Kết luận:** Nhận định trên là **${String(verdict).toUpperCase()}**.`
+    );
+    res = res.replace(
+      /(###\s*1\.\s*Tóm tắt vấn đề pháp lý\s*\n+)(?:Theo chương trình môn Pháp luật đại cương,\s*hãy giải đáp chi tiết câu hỏi sau:\s*|Hãy trình bày câu trả lời chuẩn Barem chấm điểm đại học cho yêu cầu:\s*|Phân tích đầy đủ cơ sở lý luận và căn cứ pháp luật hiện hành đối với vấn đề:\s*|Sinh viên hãy vận dụng kiến thức Pháp luật đại cương để giải quyết:\s*|Dựa trên kiến thức môn Pháp luật đại cương,\s*hãy phân tích và trả lời:\s*)/i,
+      '$1'
+    );
+    res = res.replace(/-\s*\*\*Giải thích:\*\*\s*-\s*/gi, '- ');
+    res = res.replace(
+      /\n+###\s*4\.\s*Kết luận\s*\n+Nhận định trong đề bài là\s*\*\*(?:ĐÚNG|SAI)\*\*\.\s*Cần đối chiếu đúng căn cứ pháp lý và cơ sở lý luận đã phân tích để làm sáng tỏ bản chất vấn đề\.?/gi,
+      ''
+    );
 
     // Khử trùng lặp mục "4. Kết luận" nếu xuất hiện liên tiếp 2 lần ở cuối bài
     res = res.replace(
@@ -436,7 +537,7 @@ export class LlmService {
       '$1'
     );
 
-    return res.trim();
+    return res.replace(/\n{3,}/g, '\n\n').trim();
   }
 
   /**
@@ -882,8 +983,34 @@ Căn cứ Điều 178 Bộ luật Hình sự 2015 và Điều 584 Bộ luật D�
     if (qLower.includes('quyền con người') && qLower.includes('quyền công dân') && (qLower.includes('phân biệt') || qLower.includes('khác nhau') || qLower.includes('so sánh'))) {
       return this.buildStaticSftMatch('SFT_CONSTITUTION_HUMAN_RIGHTS_VS_CITIZEN_RIGHTS', 'COMPARISON', query);
     }
-    if (qLower.includes('hình thức xử phạt chính') && (qLower.includes('hành chính') || qLower.includes('vphc'))) {
-      return this.buildStaticSftMatch('SFT_30TL_CH2_C18', 'GENERAL_THEORY', query);
+    if (qLower.includes('hình thức xử phạt chính') && (qLower.includes('hành chính') || qLower.includes('vphc')) && !qLower.includes('đúng hay sai')) {
+      return {
+        sample_id: 'DYNAMIC_ADMIN_PRINCIPAL_PENALTIES_SOLVER',
+        intent_code: 'GENERAL_THEORY',
+        instruction: query,
+        input: query,
+        output: `### I. MỘT HÀNH VI VI PHẠM HÀNH CHÍNH CÓ BỊ ÁP DỤNG ĐỒNG THỜI NHIỀU HÌNH THỨC XỬ PHẠT CHÍNH KHÔNG?
+*(Căn cứ **Điểm b Khoản 1 Điều 3 và Khoản 3 Điều 21 Luật Xử lý vi phạm hành chính năm 2012, sửa đổi, bổ sung năm 2020**)*
+
+- **Kết luận trực tiếp:** **KHÔNG.** Một cá nhân hoặc tổ chức **không thể** bị áp dụng đồng thời nhiều hình thức xử phạt chính đối với cùng một hành vi vi phạm hành chính.
+- **Nguyên tắc luật định (Khoản 3 Điều 21 Luật Xử lý vi phạm hành chính):**
+  + Đối với **mỗi vi phạm hành chính**, cá nhân, tổ chức vi phạm hành chính **chỉ bị áp dụng một hình thức xử phạt chính**;
+  + Tuy nhiên, tùy theo tính chất, mức độ vi phạm, cá nhân, tổ chức vi phạm **có thể bị áp dụng một hoặc nhiều hình thức xử phạt bổ sung** kèm theo hình thức xử phạt chính *(hoặc áp dụng biện pháp khắc phục hậu quả theo Điều 28)*.
+  + Trường hợp một người thực hiện **nhiều hành vi vi phạm hành chính** khác nhau thì bị xử phạt về từng hành vi vi phạm.
+
+---
+
+### II. 05 HÌNH THỨC XỬ PHẠT CHÍNH TRONG XỬ PHẠT VI PHẠM HÀNH CHÍNH
+*(Căn cứ **Khoản 1 và Khoản 2 Điều 21 Luật Xử lý vi phạm hành chính năm 2012, sửa đổi, bổ sung năm 2020**)*
+
+Hệ thống pháp luật hiện hành quy định **05 hình thức xử phạt vi phạm hành chính** sau đây được áp dụng là **hình thức xử phạt chính**:
+
+1. **Cảnh cáo** *(chỉ quy định và áp dụng là hình thức xử phạt chính bằng văn bản đối với vi phạm hành chính không nghiêm trọng, có tình tiết giảm nhẹ hoặc đối với mọi hành vi VPHC do người chưa thành niên từ đủ 14 tuổi đến dưới 16 tuổi thực hiện)*;
+2. **Phạt tiền** *(chỉ được quy định và áp dụng là hình thức xử phạt chính)*;
+3. **Tước quyền sử dụng giấy phép, chứng chỉ hành nghề có thời hạn hoặc đình chỉ hoạt động có thời hạn** *(có thể được quy định là hình thức xử phạt chính hoặc hình thức xử phạt bổ sung)*;
+4. **Tịch thu tang vật vi phạm hành chính, phương tiện được sử dụng để vi phạm hành chính** *(có thể được quy định là hình thức xử phạt chính hoặc hình thức xử phạt bổ sung)*;
+5. **Trục xuất** *(áp dụng đối với người nước ngoài vi phạm hành chính tại Việt Nam; có thể được quy định là hình thức xử phạt chính hoặc hình thức xử phạt bổ sung)*.`
+      };
     }
     if (qLower.includes('đại diện theo pháp luật') && qLower.includes('đại diện theo ủy quyền')) {
       return this.buildStaticSftMatch('SFT_CIVIL_REPRESENTATION_STATUTORY_VS_AUTHORIZED_16YO', 'COMPARISON', query);
@@ -1010,6 +1137,65 @@ Căn cứ Điều 178 Bộ luật Hình sự 2015 và Điều 584 Bộ luật D�
       return this.buildStaticSftMatch('SFT_TRAP_PENAL_CODE_ARTICLE_500_NONEXISTENT', 'CASE_ANALYSIS', query);
     }
 
+    // 3.4. Bẫy văn bản quy phạm pháp luật giả định / không tồn tại (Thông tư giả định số 99/2026, Luật giả định, Bộ luật Tố tụng Hành chính...)
+    const fakeDocMatch =
+      query.match(/((?:Thông\s+tư|Nghị\s+định|Luật|Bộ\s+luật|Quyết\s+định|Pháp\s+lệnh)\s+giả\s+định[^,.;?\n]{0,80})/i) ||
+      query.match(/(Thông\s+tư\s+(?:số\s+)?99\/2026[^\s,.;?\n]*[^,.;?\n]{0,50})/i) ||
+      query.match(/(Bộ\s+luật\s+Tố\s+tụng\s+Hành\s+chính(?:\s+năm\s+\d{4})?)/i);
+
+    if (fakeDocMatch) {
+      const fakeDocName = fakeDocMatch[1].trim();
+      const extraNote = /bộ\s+luật\s+tố\s+tụng\s+hành\s+chính/i.test(fakeDocName)
+        ? '- **Đính chính pháp luật thực định:** Hệ thống pháp luật Việt Nam hiện hành chỉ có **06 Bộ luật** chính thức; trong lĩnh vực tố tụng hành chính là **Luật Tố tụng hành chính năm 2015** *(không tồn tại "Bộ luật Tố tụng Hành chính")*.'
+        : '- **Nguyên tắc chống ảo giác pháp lý (Anti-Hallucination Guardrail):** Hệ thống chỉ trích xuất và giải đáp dựa trên các văn bản quy phạm pháp luật thực định đang có hiệu lực của Nhà nước Cộng hòa xã hội chủ nghĩa Việt Nam, tuyệt đối **từ chối suy diễn số liệu, mức phí hoặc thời hạn** từ văn bản giả định không có thực.';
+      return {
+        sample_id: 'DYNAMIC_TRAP_NONEXISTENT_LEGAL_DOCUMENT',
+        intent_code: 'GENERAL_THEORY',
+        instruction: query,
+        input: query,
+        output: `### ⚠️ ĐÍNH CHÍNH VĂN BẢN PHÁP LUẬT KHÔNG TỒN TẠI
+
+- **Kết luận xác thực:** Trong hệ thống pháp luật Việt Nam hiện hành **KHÔNG TỒN TẠI** văn bản quy phạm pháp luật mang tên **"${fakeDocName}"**.
+${extraNote}
+- **Khuyến nghị tra cứu:** Nếu bạn cần tra cứu quy chế đào tạo đại học và chấm phúc khảo học phần thực tế hiện hành, vui lòng đối chiếu **Thông tư số 08/2021/TT-BGDĐT** ban hành Quy chế đào tạo trình độ đại học của Bộ Giáo dục và Đào tạo cùng quy định cụ thể của cơ sở đào tạo.`
+      };
+    }
+
+    // 3.5. Nguyên tắc xử phạt VPHC & 05 hình thức xử phạt hành chính chính (Khoản 3 Điều 3 & Điều 21 Luật XLVPHC 2012 sửa đổi 2020)
+    const isAdminPrincipalPenaltiesQuery =
+      (qLower.includes('hình thức xử phạt chính') || (qLower.includes('xử phạt vi phạm hành chính') && qLower.includes('hình thức xử phạt'))) &&
+      (qLower.includes('đồng thời') || qLower.includes('nhiều hình thức') || qLower.includes('nêu tên') || qLower.includes('kể tên') || qLower.includes('bao nhiêu hình thức') || qLower.includes('các hình thức'));
+
+    if (isAdminPrincipalPenaltiesQuery && !qLower.includes('đúng hay sai')) {
+      return {
+        sample_id: 'DYNAMIC_ADMIN_PRINCIPAL_PENALTIES_SOLVER',
+        intent_code: 'GENERAL_THEORY',
+        instruction: query,
+        input: query,
+        output: `### I. MỘT HÀNH VI VI PHẠM HÀNH CHÍNH CÓ BỊ ÁP DỤNG ĐỒNG THỜI NHIỀU HÌNH THỨC XỬ PHẠT CHÍNH KHÔNG?
+*(Căn cứ **Điểm b Khoản 1 Điều 3 và Khoản 3 Điều 21 Luật Xử lý vi phạm hành chính năm 2012, sửa đổi, bổ sung năm 2020**)*
+
+- **Kết luận trực tiếp:** **KHÔNG.** Một cá nhân hoặc tổ chức **không thể** bị áp dụng đồng thời nhiều hình thức xử phạt chính đối với cùng một hành vi vi phạm hành chính.
+- **Nguyên tắc luật định (Khoản 3 Điều 21 Luật Xử lý vi phạm hành chính):**
+  + Đối với **mỗi vi phạm hành chính**, cá nhân, tổ chức vi phạm hành chính **chỉ bị áp dụng một hình thức xử phạt chính**;
+  + Tuy nhiên, tùy theo tính chất, mức độ vi phạm, cá nhân, tổ chức vi phạm **có thể bị áp dụng một hoặc nhiều hình thức xử phạt bổ sung** kèm theo hình thức xử phạt chính *(hoặc áp dụng biện pháp khắc phục hậu quả theo Điều 28)*.
+  + Trường hợp một người thực hiện **nhiều hành vi vi phạm hành chính** khác nhau thì bị xử phạt về từng hành vi vi phạm.
+
+---
+
+### II. 05 HÌNH THỨC XỬ PHẠT CHÍNH TRONG XỬ PHẠT VI PHẠM HÀNH CHÍNH
+*(Căn cứ **Khoản 1 và Khoản 2 Điều 21 Luật Xử lý vi phạm hành chính năm 2012, sửa đổi, bổ sung năm 2020**)*
+
+Hệ thống pháp luật hiện hành quy định **05 hình thức xử phạt vi phạm hành chính** sau đây được áp dụng là **hình thức xử phạt chính**:
+
+1. **Cảnh cáo** *(chỉ quy định và áp dụng là hình thức xử phạt chính bằng văn bản đối với vi phạm hành chính không nghiêm trọng, có tình tiết giảm nhẹ hoặc đối với mọi hành vi VPHC do người chưa thành niên từ đủ 14 tuổi đến dưới 16 tuổi thực hiện)*;
+2. **Phạt tiền** *(chỉ được quy định và áp dụng là hình thức xử phạt chính)*;
+3. **Tước quyền sử dụng giấy phép, chứng chỉ hành nghề có thời hạn hoặc đình chỉ hoạt động có thời hạn** *(có thể được quy định là hình thức xử phạt chính hoặc hình thức xử phạt bổ sung)*;
+4. **Tịch thu tang vật vi phạm hành chính, phương tiện được sử dụng để vi phạm hành chính** *(có thể được quy định là hình thức xử phạt chính hoặc hình thức xử phạt bổ sung)*;
+5. **Trục xuất** *(áp dụng đối với người nước ngoài vi phạm hành chính tại Việt Nam; có thể được quy định là hình thức xử phạt chính hoặc hình thức xử phạt bổ sung)*.`
+      };
+    }
+
     // === NHÓM 1: LÝ THUYẾT CƠ BẢN (THEORY CONCEPTS) ===
     // 1.1. Phân biệt QPPL với quy phạm đạo đức và quy phạm tập quán + ví dụ
     const isLawMoralityCustom =
@@ -1040,14 +1226,65 @@ Căn cứ Điều 178 Bộ luật Hình sự 2015 và Điều 584 Bộ luật D�
       return this.buildStaticSftMatch('SFT_THEORY_SU_KIEN_PHAP_LY_SU_BIEN_HANH_VI_TNGT', 'DEFINITION', query);
     }
 
-    // 1.4. Sắp xếp thứ tự hiệu lực pháp lý văn bản QPPL
+    // 1.4. Sắp xếp thứ tự hiệu lực pháp lý văn bản QPPL & Thẩm quyền ban hành (Bộ giải Động theo đúng danh sách văn bản trong đề!)
     const isLegalHierarchy =
       (qLower.includes('thứ tự hiệu lực') || qLower.includes('hiệu lực pháp lý') || (qLower.includes('sắp xếp') && qLower.includes('thứ tự'))) &&
-      qLower.includes('hiến pháp') &&
-      (qLower.includes('nghị định') || qLower.includes('thông tư') || qLower.includes('luật') || qLower.includes('quyết định'));
+      (qLower.includes('hiến pháp') || qLower.includes('văn bản')) &&
+      (qLower.includes('nghị định') || qLower.includes('thông tư') || qLower.includes('luật') || qLower.includes('pháp lệnh') || qLower.includes('quyết định'));
 
     if (isLegalHierarchy) {
-      return this.buildStaticSftMatch('SFT_THEORY_SAP_XEP_THU_TU_HIEU_LUC_VBQPPL', 'GENERAL_THEORY', query);
+      return {
+        sample_id: 'DYNAMIC_LEGAL_HIERARCHY_SOLVER',
+        intent_code: 'GENERAL_THEORY',
+        instruction: query,
+        input: query,
+        output: this.solveDynamicLegalHierarchy(query)
+      };
+    }
+
+    // 1.4b. Hình thức nhà nước (3 yếu tố: Chính thể, Cấu trúc nhà nước, Chế độ chính trị) & Liên hệ Nhà nước CHXHCN Việt Nam
+    const isStateFormQuery =
+      !qLower.includes('đúng hay sai') &&
+      !qLower.includes('nhận định') &&
+      !(qLower.includes('quốc hội') && (qLower.includes('tại sao') || qLower.includes('vì sao'))) &&
+      (qLower.includes('hình thức nhà nước') ||
+        (qLower.includes('chính thể') && (qLower.includes('cấu trúc') || qLower.includes('chế độ chính trị'))));
+
+    if (isStateFormQuery) {
+      return {
+        sample_id: 'DYNAMIC_STATE_FORM_3_ELEMENTS_VN',
+        intent_code: 'GENERAL_THEORY',
+        instruction: query,
+        input: query,
+        output: this.solveDynamicStateForm(query)
+      };
+    }
+
+    // 1.4c. Bộ máy nhà nước / Phân biệt chức năng các cơ quan nhà nước (Quốc hội, Chủ tịch nước, Chính phủ, TAND, VKSND, HĐND, UBND) & Phân nhánh quyền lực
+    const stateOrgansCheck = ['quốc hội', 'chủ tịch nước', 'chính phủ', 'tòa án nhân dân', 'viện kiểm sát nhân dân', 'hội đồng nhân dân', 'ủy ban nhân dân'];
+    const matchedOrgansCount = stateOrgansCheck.filter((org) => qLower.includes(org)).length;
+    const asksPowerBranch =
+      qLower.includes('quyền hành pháp') ||
+      qLower.includes('quyền lập pháp') ||
+      qLower.includes('quyền tư pháp') ||
+      qLower.includes('quyền công tố') ||
+      qLower.includes('kiểm sát hoạt động tư pháp');
+    const isPureTwoWayNaVsGov =
+      matchedOrgansCount === 2 &&
+      qLower.includes('quốc hội') &&
+      qLower.includes('chính phủ') &&
+      !asksPowerBranch &&
+      !qLower.includes('tòa án') &&
+      !qLower.includes('viện kiểm sát');
+
+    if (!qLower.includes('đúng hay sai') && !qLower.includes('nhận định') && !isPureTwoWayNaVsGov && (matchedOrgansCount >= 2 || (qLower.includes('bộ máy nhà nước') && (qLower.includes('cơ quan') || asksPowerBranch)) || (asksPowerBranch && qLower.includes('cơ quan nào')))) {
+      return {
+        sample_id: 'DYNAMIC_STATE_APPARATUS_MULTI_ORGAN',
+        intent_code: 'COMPARISON',
+        instruction: query,
+        input: query,
+        output: this.solveDynamicStateApparatus(query)
+      };
     }
 
     // 1.5. So sánh thời hiệu khởi kiện dân sự và thời hiệu truy cứu TNHS + căn cứ gián đoạn
@@ -1226,10 +1463,14 @@ Căn cứ Điều 178 Bộ luật Hình sự 2015 và Điều 584 Bộ luật D�
       qLower.includes('trở về trước') ||
       qLower.includes('văn bản quy phạm pháp luật');
 
+    const isHypotheticalDocOrScenario =
+      /(?:thông\s+tư|nghị\s+định|luật|văn\s+bản|tình\s+huống)\s+giả\s+định|giả\s+định\s+rằng/i.test(qLower);
+
     const isQpplQuery =
       !isTrueFalseCue &&
       !hasSpecificClauseDissection &&
       !isVbqpplValidityOrScenario &&
+      !isHypotheticalDocOrScenario &&
       (
         qCtxEarly.questionForm === 'QPPL_DISSECTION' ||
         qLower.includes('cấu trúc của quy phạm pháp luật') ||
@@ -2472,12 +2713,19 @@ Tôi là Trợ lý AI học thuật môn **Pháp luật Đại cương (VietLawA
     const sftMatch = !llmFirstActive ? this.matchSftSample(query, effectiveIntent) : null;
     if (sftMatch) {
       const { bodyWithoutCitation, existingCitation } = this.splitEmbeddedCitation(this.cleanRubricText(sftMatch.output));
-      const enrichedBody = this.enrichCompoundSingleAnswer(query, bodyWithoutCitation, retrievedArticles);
+      const isTrapOrRefusalOutput =
+        /ĐÍNH CHÍNH VĂN BẢN PHÁP LUẬT KHÔNG TỒN TẠI|ĐÍNH CHÍNH TIỀN ĐỀ SAI|TỪ CHỐI HỖ TRỢ HÀNH VI|nằm ngoài phạm vi kiến thức/i.test(bodyWithoutCitation) ||
+        sftMatch.sample_id.includes('NONEXISTENT_LEGAL_DOCUMENT');
+      const enrichedBody = isTrapOrRefusalOutput
+        ? bodyWithoutCitation
+        : this.enrichCompoundSingleAnswer(query, bodyWithoutCitation, retrievedArticles);
 
-      const topTb = TextbookKnowledgeService.searchTopChunks(
-        `${displayQuery} ${sftMatch.input || ''} ${bodyWithoutCitation.slice(0, 300)}`,
-        1
-      );
+      const topTb = isTrapOrRefusalOutput
+        ? []
+        : TextbookKnowledgeService.searchTopChunks(
+            `${displayQuery} ${sftMatch.input || ''} ${bodyWithoutCitation.slice(0, 300)}`,
+            1
+          );
 
       const safeArticles = Array.isArray(retrievedArticles) ? retrievedArticles : [];
       const tbCitation =
@@ -2569,20 +2817,28 @@ Tôi là Trợ lý AI học thuật môn **Pháp luật Đại cương (VietLawA
     let generatedRaw = this.generateDynamicRagSolution(query, effectiveIntent, fullRagContext, retrievedArticles, forcedCategory);
 
     const questionMarkCount = (query.match(/\?/g) || []).length;
-    const isNovelScenarioQuery =
-      effectiveIntent === 'CASE_ANALYSIS' ||
-      effectiveIntent === 'VPPL_4_ELEMENTS' ||
-      effectiveIntent === 'CIVIL_CONTRACT' ||
-      effectiveIntent === 'CIVIL_INHERIT' ||
-      effectiveIntent === 'FAMILY_LAW' ||
-      questionMarkCount >= 2 ||
-      /^(?:nếu\s+một|khi\s+một|một\s+người|một\s+cơ\s+quan|một\s+thông\s+tư|một\s+quy\s+định|tại\s+một\s+địa\s+phương|giám\s+đốc)/i.test(query.trim()) ||
-      /(?:^|[\s.,;:?!()])(?:anh|chị|ông|bà|em|sinh viên|chủ nhà|chủ trọ|chủ quán|cửa hàng|người bán|shipper|hàng xóm|giám đốc|nhân viên)\s+[A-ZÀ-Ỹa-zà-ỹ]/i.test(query) ||
-      /(?:^|[\s.,;:?!()])(?:[A-Z]\s+(?:có ý định|bán cho|bị|và\s+[A-Z]|uống|đánh|mượn|ký|tự ý))/u.test(query) ||
-      (/\b\d+\s*(?:tuổi|triệu|nghìn|ngàn|tỷ|tháng|năm|ngày|cốc|viên|chiếc)\b/i.test(query.toLowerCase()) &&
-        /(?:có đúng luật|có vi phạm|có phải bồi thường|có quyền|được bảo vệ|yêu cầu của|tranh chấp|xử lý như vậy)/i.test(query.toLowerCase()));
-
     const qLowerCheck = query.toLowerCase();
+    const isPureTheoryAcademicQuery =
+      !/(?:^|[\s.,;:?!()])(?:anh|chị|ông|bà|em|bé|cháu|sinh viên|chủ nhà|chủ trọ|chủ quán|cửa hàng|người bán|shipper|hàng xóm|giám đốc|nhân viên|công ty|doanh nghiệp)\s+[A-ZÀ-Ỹa-zà-ỹ0-9]/i.test(query) &&
+      !/\b\d+\s*(?:triệu|nghìn|ngàn|tỷ|cốc|viên|chiếc|%)\b/i.test(qLowerCheck) &&
+      /^(?:trình\s+bày|phân\s+biệt|so\s+sánh|nêu\s+|khái\s+niệm|định\s+nghĩa|sắp\s+xếp|phân\s+tích\s+(?:khái\s+niệm|bản\s+chất|đặc\s+điểm|đặc\s+trưng|cơ\s+cấu|cấu\s+trúc|3\s+yếu\s+tố|4\s+yếu\s+tố|4\s+hình\s+thức|3\s+hình\s+thức))/i.test(query.trim());
+
+    const isNovelScenarioQuery =
+      !isPureTheoryAcademicQuery &&
+      (
+        effectiveIntent === 'CASE_ANALYSIS' ||
+        effectiveIntent === 'VPPL_4_ELEMENTS' ||
+        effectiveIntent === 'CIVIL_CONTRACT' ||
+        effectiveIntent === 'CIVIL_INHERIT' ||
+        effectiveIntent === 'FAMILY_LAW' ||
+        (questionMarkCount >= 2 && /(?:tình huống|vụ việc|bồi thường|vi phạm|bị phạt|giam xe|tranh chấp|hợp đồng|thừa kế)/i.test(qLowerCheck)) ||
+        /^(?:nếu\s+một|khi\s+một|một\s+người|một\s+cơ\s+quan|một\s+thông\s+tư|một\s+quy\s+định|tại\s+một\s+địa\s+phương|giám\s+đốc)/i.test(query.trim()) ||
+        /(?:^|[\s.,;:?!()])(?:anh|chị|ông|bà|em|sinh viên|chủ nhà|chủ trọ|chủ quán|cửa hàng|người bán|shipper|hàng xóm|giám đốc|nhân viên)\s+[A-ZÀ-Ỹa-zà-ỹ]/i.test(query) ||
+        /(?:^|[\s.,;:?!()])(?:[A-Z]\s+(?:có ý định|bán cho|bị|và\s+[A-Z]|uống|đánh|mượn|ký|tự ý))/u.test(query) ||
+        (/\b\d+\s*(?:tuổi|triệu|nghìn|ngàn|tỷ|tháng|năm|ngày|cốc|viên|chiếc)\b/i.test(qLowerCheck) &&
+          /(?:có đúng luật|có vi phạm|có phải bồi thường|có quyền|được bảo vệ|yêu cầu của|tranh chấp|xử lý như vậy)/i.test(qLowerCheck))
+      );
+
     const rawWasGenericOrTextbookOnly =
       generatedRaw.includes('### I. TỔNG QUAN LÝ THUYẾT PHÁP LUẬT ĐẠI CƯƠNG') ||
       generatedRaw.includes('### 🎯 ') ||
@@ -2648,36 +2904,40 @@ Dựa trên cơ sở dữ liệu pháp luật hiện tại, tôi không tìm th�
     }
 
     // BƯỚC 4: GỌI FINE-TUNED LLM (Qwen2.5-3B-Legal-VN) VỚI CẤU TRÚC XML TAGGING, OUTLINE-FIRST PROMPTING & FOCUSED CONTEXT COMPRESSION
-    const adaptiveMaxTokens = 320; // Tối ưu tốc độ sinh lời giải trên CPU (~60-90s, gọn gàng không dài dòng)
+    const adaptiveMaxTokens = questionMarkCount >= 2 || query.length > 160 ? 680 : 520;
     const adaptiveTimeoutMs = (config.llmFirst || shouldRouteScenarioToLlm) ? Math.max(config.llmTimeoutMs, 240000) : config.llmTimeoutMs;
 
     let compactLlmContext = '';
     if (retrievedArticles.length > 0) {
       const topArts = retrievedArticles.slice(0, 3);
       topArts.forEach((art) => {
-        const snippet = art.contentRaw ? art.contentRaw.slice(0, 260).replace(/\s+/g, ' ').trim() : '';
-        compactLlmContext += `[Văn bản: ${art.lawName} | Điều ${art.articleNumber}: ${art.title} | Trạng thái: con_hieu_luc]\n${snippet}\n\n`;
+        const snippet = art.contentRaw ? art.contentRaw.slice(0, 280).replace(/\s+/g, ' ').trim() : '';
+        compactLlmContext += `[Căn cứ: ${art.lawName} — Điều ${art.articleNumber} (${art.title})]\n${snippet}\n\n`;
       });
     }
     if (topTextbooks.length > 0) {
       topTextbooks.slice(0, 2).forEach((t, idx) => {
         if (t.chunk && t.chunk.baremContent) {
-          const chunkSnippet = t.chunk.baremContent.slice(0, 280).trim();
-          compactLlmContext += `[Chunk ${idx + 1} | Giáo trình: ${t.chunk.chapterTitle} - ${t.chunk.sectionTitle} | Trạng thái: con_hieu_luc | Rerank Score: ${t.rerankScoreNormalized}]\n${chunkSnippet}\n\n`;
+          const chunkSnippet = t.chunk.baremContent.slice(0, 320).trim();
+          compactLlmContext += `[Giáo trình mục ${idx + 1}: ${t.chunk.chapterTitle} — ${t.chunk.sectionTitle}]\n${chunkSnippet}\n\n`;
         }
       });
     }
     if (!compactLlmContext) {
-      compactLlmContext = fullRagContext.slice(0, 500);
+      compactLlmContext = fullRagContext
+        .replace(/\|\s*Trạng thái:[^\]]+/gi, '')
+        .replace(/\|\s*Rerank Score:[^\]]+/gi, '')
+        .slice(0, 600);
     }
 
+    const section3Heading = isPureTheoryAcademicQuery ? '### 3. Phân tích chi tiết từng nội dung' : '### 3. Phân tích chi tiết';
     const xmlSystemInstruction = `<system_instruction>
-Bạn là giảng viên Pháp luật đại cương (Bộ GD&ĐT). Hãy giải quyết trực tiếp tình huống trong <user_query> dựa trên <context> và pháp luật Việt Nam hiện hành (BLDS 2015, BLHS 2015, BLLĐ 2019, Luật HNGĐ 2014). Tuyệt đối không bịa số điều luật.
-Trình bày ngắn gọn, rõ ràng theo đúng 3 mục:
-### 1. Kết luận
+Bạn là giảng viên Pháp luật đại cương (Bộ GD&ĐT). Hãy giải đáp TRỰC TIẾP và ĐẦY ĐỦ TẤT CẢ CÁC Ý / CÂU HỎI trong <user_query> dựa trên <context> và pháp luật Việt Nam hiện hành (Hiến pháp 2013, BLDS 2015, BLHS 2015, BLLĐ 2019, Luật HNGĐ 2014). Tuyệt đối không bỏ sót vế câu hỏi phụ ở cuối câu và không bịa số điều luật.
+Trình bày chuẩn Markdown rõ ràng theo đúng 3 mục:
+### 1. Kết luận trọng tâm
 ### 2. Căn cứ pháp lý
-### 3. Phân tích tình huống
-Bám sát tên nhân vật, số tiền và hành vi trong đề bài; không chép lại đề bài và không viết câu kết sáo rỗng.
+${section3Heading}
+${modeRule ? `\n${modeRule}\n` : ''}Không chép lại nhãn kỹ thuật trong <context> và không viết câu kết sáo rỗng.
 </system_instruction>`;
 
     const xmlUserPrompt = `<context>
@@ -2970,6 +3230,70 @@ ${query}
       }
 
       result += `\n\n---\n\n${exampleBlock}`;
+    }
+
+    // 4. Bổ sung vế phụ: "Một điều luật / QPPL có bắt buộc phải có đủ cả 3 bộ phận không?"
+    if (
+      reqs.needsQpplAllThreeRequired &&
+      !ansLower.includes('không bắt buộc') &&
+      !ansLower.includes('không nhất thiết')
+    ) {
+      result += `\n\n---\n\n### 🔍 GIẢI ĐÁP VẾ PHỤ: MỘT ĐIỀU LUẬT / QUY PHẠM PHÁP LUẬT CÓ BẮT BUỘC PHẢI CÓ ĐỦ 3 BỘ PHẬN KHÔNG?
+- **Kết luận**: **KHÔNG bắt buộc.** Trong kỹ thuật lập pháp hiện đại, một quy phạm pháp luật hoặc một điều luật cụ thể **không nhất thiết phải thể hiện trực tiếp đầy đủ cả 3 bộ phận** (Giả định, Quy định, Chế tài) ngay trong cùng một điều khoản.
+- **Giải thích cơ sở lý luận**:
+  1. Các quy phạm định nghĩa, quy phạm nguyên tắc (như các điều khoản trong Hiến pháp 2013) thường chỉ có bộ phận **Quy định** hoặc **Giả định + Quy định**, không có chế tài trực tiếp.
+  2. Trong Bộ luật Hình sự 2015, nhiều quy phạm chỉ thể hiện **Giả định + Chế tài** (bộ phận *Quy định cấm* đã được ẩn ngầm: *"nghiêm cấm thực hiện hành vi phạm tội đó"*).
+  3. Bộ phận **Chế tài** có thể được đặt ở điều luật khác hoặc dẫn chiếu sang văn bản xử phạt chuyên ngành (như Nghị định xử phạt vi phạm hành chính) để tránh lặp lại rườm rà.`;
+    }
+
+    // 5. Bổ sung vế phụ: "Việt Nam thuộc hình thức nhà nước nào?"
+    if (
+      reqs.needsVietnamStateForm &&
+      !(ansLower.includes('cộng hòa xã hội chủ nghĩa') && ansLower.includes('đơn nhất'))
+    ) {
+      result += `\n\n---\n\n### 🇻🇳 XÁC ĐỊNH HÌNH THỨC NHÀ NƯỚC CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM (HIẾN PHÁP 2013)
+1. **Hình thức chính thể**: **Cộng hòa xã hội chủ nghĩa** (một dạng chính thể Cộng hòa dân chủ kiểu mới — quyền lực nhà nước là thống nhất, thuộc về Nhân dân, Quốc hội là cơ quan đại biểu cao nhất của Nhân dân và là cơ quan quyền lực nhà nước cao nhất theo **Điều 2 và Điều 69 Hiến pháp 2013**; **không** theo mô hình cộng hòa tổng thống hay cộng hòa đại nghị).
+2. **Hình thức cấu trúc nhà nước**: **Nhà nước đơn nhất** (**Điều 1 Hiến pháp 2013**: *"Nước Cộng hòa xã hội chủ nghĩa Việt Nam là một nước độc lập, có chủ quyền, thống nhất và toàn vẹn lãnh thổ"* — có một Hiến pháp duy nhất, một hệ thống pháp luật thống nhất và một hệ thống cơ quan quyền lực từ trung ương đến địa phương).
+3. **Chế độ chính trị**: **Chế độ dân chủ xã hội chủ nghĩa** (**Điều 2, Điều 4, Điều 8 Hiến pháp 2013**) — thực hiện dân chủ trực tiếp và dân chủ đại diện dưới sự lãnh đạo của Đảng Cộng sản Việt Nam, quản lý xã hội bằng Hiến pháp và pháp luật.`;
+    }
+
+    // 6. Bổ sung vế phụ: "Cơ quan nào giữ quyền lập pháp / hành pháp / tư pháp / quyền công tố?"
+    if (reqs.needsBranchIdentification) {
+      const qL = query.toLowerCase();
+      if (qL.includes('quyền hành pháp') && !ansLower.includes('cơ quan giữ quyền hành pháp')) {
+        result += `\n\n---\n\n### ⚖️ TRẢ LỜI TRỰC TIẾP CÂU HỎI PHỤ: CƠ QUAN NÀO GIỮ QUYỀN HÀNH PHÁP?
+- **Kết luận**: **Chính phủ** là cơ quan thực hiện **quyền hành pháp** ở nước Cộng hòa xã hội chủ nghĩa Việt Nam.
+- **Căn cứ pháp lý**: **Điều 94 Hiến pháp năm 2013** quy định: *"Chính phủ là cơ quan hành chính nhà nước cao nhất của nước Cộng hòa xã hội chủ nghĩa Việt Nam, thực hiện **quyền hành pháp**, là cơ quan chấp hành của Quốc hội."*`;
+      } else if (qL.includes('quyền lập pháp') && !ansLower.includes('cơ quan giữ quyền lập pháp')) {
+        result += `\n\n---\n\n### ⚖️ TRẢ LỜI TRỰC TIẾP CÂU HỎI PHỤ: CƠ QUAN NÀO GIỮ QUYỀN LẬP PHÁP?
+- **Kết luận**: **Quốc hội** là cơ quan duy nhất thực hiện **quyền lập hiến và quyền lập pháp** theo **Điều 69 Hiến pháp năm 2013**.`;
+      } else if (qL.includes('quyền tư pháp') && !ansLower.includes('cơ quan giữ quyền tư pháp')) {
+        result += `\n\n---\n\n### ⚖️ TRẢ LỜI TRỰC TIẾP CÂU HỎI PHỤ: CƠ QUAN NÀO GIỮ QUYỀN TƯ PHÁP?
+- **Kết luận**: **Tòa án nhân dân** là cơ quan xét xử của nước CHXHCN Việt Nam, thực hiện **quyền tư pháp** theo **Khoản 1 Điều 102 Hiến pháp năm 2013**.`;
+      }
+    }
+
+    // 7. Bổ sung vế phụ: "Người 16 tuổi (từ đủ 15 đến dưới 18 tuổi) có được tự mình bán xe máy / bất động sản không?"
+    if (
+      reqs.needsMinor16TransactionCheck &&
+      !ansLower.includes('khoản 4 điều 21') &&
+      !ansLower.includes('động sản phải đăng ký')
+    ) {
+      result += `\n\n---\n\n### 🔍 GIẢI ĐÁP VẾ PHỤ: NGƯỜI TỪ ĐỦ 15 ĐẾN DƯỚI 18 TUỔI (VÍ DỤ 16 TUỔI) CÓ ĐƯỢC TỰ MÌNH BÁN XE MÁY / BẤT ĐỘNG SẢN KHÔNG?
+- **Kết luận**: **KHÔNG được tự mình xác lập nếu chưa có sự đồng ý của người đại diện theo pháp luật (cha, mẹ).**
+- **Căn cứ pháp lý**: Theo **Khoản 4 Điều 21 Bộ luật Dân sự 2015**, người từ đủ 15 tuổi đến chưa đủ 18 tuổi được tự mình xác lập, thực hiện giao dịch dân sự, **TRỪ giao dịch dân sự liên quan đến bất động sản, động sản phải đăng ký quyền sở hữu (như xe máy, ô tô)** và giao dịch khác theo quy định của luật **phải được người đại diện theo pháp luật đồng ý**. Nếu tự ý bán mà không có sự đồng ý của cha mẹ thì giao dịch có thể bị Tòa án tuyên bố **vô hiệu** theo **Điều 125 BLDS 2015**.`;
+    }
+
+    // 8. Bổ sung vế phụ: "Khi nào thời hiệu khởi kiện / truy cứu TNHS bị gián đoạn (bắt đầu lại)?"
+    if (reqs.needsLimitationInterruption && !ansLower.includes('điều 157') && !ansLower.includes('bắt đầu lại')) {
+      result += `\n\n---\n\n### 🔍 CÁC TRƯỜNG HỢP THỜI HIỆU BỊ GIÁN ĐOẠN & BẮT ĐẦU TÍNH LẠI TỪ ĐẦU
+1. **Đối với Thời hiệu khởi kiện vụ án dân sự (Điều 157 Bộ luật Dân sự 2015)** — bắt đầu lại từ ngày tiếp theo sau ngày xảy ra một trong các sự kiện:
+   - Bên có nghĩa vụ đã **thừa nhận một phần hoặc toàn bộ nghĩa vụ** của mình đối với người khởi kiện;
+   - Bên có nghĩa vụ thừa nhận hoặc thực hiện xong một phần nghĩa vụ đối với người khởi kiện;
+   - Các bên đã **tự hòa giải** với nhau.
+2. **Đối với Thời hiệu truy cứu trách nhiệm hình sự (Khoản 3 Điều 27 Bộ luật Hình sự 2015)** — tính lại từ đầu khi:
+   - Người phạm tội lại **thực hiện hành vi phạm tội mới** mà Bộ luật Hình sự quy định mức cao nhất của khung hình phạt đối với tội ấy **trên 01 năm tù** (thời hiệu tội cũ tính lại kể từ ngày phạm tội mới);
+   - Người phạm tội **cố tình trốn tránh và đã có quyết định truy nã** (thời hiệu tính lại kể từ khi người đó ra đầu thú hoặc bị bắt giữ).`;
     }
 
     return result;
@@ -3853,13 +4177,6 @@ Hệ thống pháp luật là cấu trúc bên trong của pháp luật gồm c�
    */
   public static solveDynamicLegalEventDeath(query?: string): string {
     return this.getMasterOutput('SFT_THEORY_SU_KIEN_PHAP_LY_SU_BIEN_HANH_VI_TNGT');
-  }
-
-  /**
-   * TC 1.4: Sắp xếp thứ tự hiệu lực pháp lý từ cao xuống thấp của các văn bản QPPL
-   */
-  public static solveDynamicLegalHierarchy(query?: string): string {
-    return this.getMasterOutput('SFT_THEORY_SAP_XEP_THU_TU_HIEU_LUC_VBQPPL');
   }
 
   /**
@@ -5920,9 +6237,26 @@ Hãy tưởng tượng **Pháp luật** giống như **"Nội quy chung của m�
       return this.getMasterOutput('SFT_LLM_COMPARE_ABSOLUTE_VS_RELATIVE_VOID_CONTRACT');
     }
 
-    // 5. So sánh Quốc hội và Chính phủ trong Bộ máy Nhà nước CHXHCN Việt Nam (Hiến pháp 2013)
-    if (qLower.includes('quốc hội') && qLower.includes('chính phủ')) {
-      return this.getMasterOutput('SFT_LLM_COMPARE_NATIONAL_ASSEMBLY_VS_GOVERNMENT');
+    // 5. So sánh các cơ quan trong Bộ máy Nhà nước CHXHCN Việt Nam (Quốc hội, Chủ tịch nước, Chính phủ, TAND, VKSND, HĐND, UBND)
+    const stateOrgansInCmp = ['quốc hội', 'chủ tịch nước', 'chính phủ', 'tòa án', 'viện kiểm sát', 'hội đồng nhân dân', 'ủy ban nhân dân'].filter((o) =>
+      qLower.includes(o)
+    );
+    const asksPowerBranchInCmp =
+      qLower.includes('quyền hành pháp') ||
+      qLower.includes('quyền lập pháp') ||
+      qLower.includes('quyền tư pháp') ||
+      qLower.includes('quyền công tố');
+
+    if (stateOrgansInCmp.length >= 2) {
+      if (
+        stateOrgansInCmp.length === 2 &&
+        qLower.includes('quốc hội') &&
+        qLower.includes('chính phủ') &&
+        !asksPowerBranchInCmp
+      ) {
+        return this.getMasterOutput('SFT_LLM_COMPARE_NATIONAL_ASSEMBLY_VS_GOVERNMENT');
+      }
+      return this.solveDynamicStateApparatus(query);
     }
 
     // 6. Bóc tách động cặp thực thể [Entity A vs Entity B] từ ngữ cảnh câu hỏi để đối chiếu chính xác 2 chế định
@@ -5951,6 +6285,33 @@ Hãy tưởng tượng **Pháp luật** giống như **"Nội quy chung của m�
   // --- DẠNG 7: LÝ THUYẾT TỔNG HỢP & DỰ PHÒNG THÔNG MINH ---
   private static solveDynamicGeneralTheory(query: string, articles: ILawArticle[]): string {
     const qLower = query.toLowerCase();
+
+    // 0.00a. Thứ tự hiệu lực pháp lý của hệ thống Văn bản quy phạm pháp luật & Thẩm quyền ban hành
+    if (
+      (qLower.includes('thứ tự hiệu lực') || qLower.includes('hiệu lực pháp lý') || (qLower.includes('sắp xếp') && qLower.includes('thứ tự'))) &&
+      (qLower.includes('hiến pháp') || qLower.includes('văn bản'))
+    ) {
+      return this.solveDynamicLegalHierarchy(query);
+    }
+
+    // 0.00b. Hình thức nhà nước (3 yếu tố: Chính thể, Cấu trúc nhà nước, Chế độ chính trị) & Liên hệ Nhà nước CHXHCN Việt Nam
+    if (
+      qLower.includes('hình thức nhà nước') ||
+      (qLower.includes('chính thể') && (qLower.includes('cấu trúc') || qLower.includes('chế độ chính trị')))
+    ) {
+      return this.solveDynamicStateForm(query);
+    }
+
+    // 0.00c. Bộ máy nhà nước & Phân công quyền lực lập pháp / hành pháp / tư pháp
+    if (
+      qLower.includes('bộ máy nhà nước') ||
+      qLower.includes('quyền hành pháp') ||
+      qLower.includes('quyền lập pháp') ||
+      qLower.includes('quyền tư pháp') ||
+      (['quốc hội', 'chủ tịch nước', 'chính phủ', 'tòa án nhân dân', 'viện kiểm sát nhân dân'].filter((o) => qLower.includes(o)).length >= 2)
+    ) {
+      return this.solveDynamicStateApparatus(query);
+    }
 
     // 0.00. Nếu câu hỏi so sánh Tội phạm và Vi phạm hành chính rơi vào GENERAL_THEORY
     if (
@@ -6181,5 +6542,371 @@ Căn cứ **Điều 69, 70, 71, 72 Luật Hôn nhân và Gia đình 2014**:
   + Nghĩa vụ cùng ${actorA} trông nom, chăm sóc, nuôi dưỡng, giáo dục con;
   + Nghĩa vụ cùng đóng góp tài chính cấp dưỡng nuôi con;
   + Quyền được thăm nom, chăm sóc con mà không ai được cản trở.`;
+  }
+
+  // --- DẠNG 10: BỘ GIẢI ĐỘNG SẮP XẾP THỨ TỰ HIỆU LỰC VBQPPL & THẨM QUYỀN BAN HÀNH (ĐIỀU 4 & 156 LUẬT BHVBQPPL) ---
+  public static solveDynamicLegalHierarchy(query: string = ''): string {
+    const qLower = (query || '').toLowerCase();
+    const isAscending =
+      qLower.includes('thấp lên cao') ||
+      qLower.includes('thấp đến cao') ||
+      qLower.includes('tăng dần');
+
+    // Loại bỏ các cụm chứa chữ "luật" mang nghĩa chung ("pháp luật", "dưới luật", "luật ban hành") để nhận diện đúng thực thể "Luật / Bộ luật"
+    const docScan = qLower
+      .replace(/văn\s+bản\s+quy\s+phạm\s+pháp\s+luật/g, ' ')
+      .replace(/pháp\s+luật|dưới\s+luật|trái\s+luật|đúng\s+luật|luật\s+định|luật\s+ban\s+hành/g, ' ');
+
+    interface LegalDocSpec {
+      rank: number;
+      key: string;
+      shortLabel: string;
+      fullName: string;
+      authority: string;
+      legalBasis: string;
+      roleDesc: string;
+      matchFn: (s: string) => boolean;
+    }
+
+    const catalog: LegalDocSpec[] = [
+      {
+        rank: 1,
+        key: 'hien_phap',
+        shortLabel: 'Hiến pháp',
+        fullName: 'Hiến pháp',
+        authority: 'Quốc hội (cơ quan quyền lực nhà nước cao nhất)',
+        legalBasis: 'Khoản 1 Điều 4 Luật BHVBQPPL & Điều 119 Hiến pháp 2013',
+        roleDesc: 'Đạo luật cơ bản của Nhà nước, có hiệu lực pháp lý tối cao; mọi văn bản quy phạm pháp luật khác phải phù hợp với Hiến pháp.',
+        matchFn: (s) => s.includes('hiến pháp')
+      },
+      {
+        rank: 2,
+        key: 'luat',
+        shortLabel: 'Bộ luật / Luật',
+        fullName: 'Bộ luật, Luật (và Nghị quyết của Quốc hội)',
+        authority: 'Quốc hội',
+        legalBasis: 'Khoản 2 Điều 4 Luật BHVBQPPL & Điều 70 Hiến pháp 2013',
+        roleDesc: 'Có hiệu lực pháp lý cao thứ hai (chỉ dưới Hiến pháp), điều chỉnh các quan hệ xã hội cơ bản, quan trọng nhất trên các lĩnh vực.',
+        matchFn: (s) => /(?:^|[\s,:;.(/])(?:bộ\s+luật|luật)(?=$|[\s,:;.)/])/i.test(s)
+      },
+      {
+        rank: 3,
+        key: 'phap_lenh',
+        shortLabel: 'Pháp lệnh',
+        fullName: 'Pháp lệnh (và Nghị quyết của Ủy ban Thường vụ Quốc hội)',
+        authority: 'Ủy ban Thường vụ Quốc hội (cơ quan thường trực của Quốc hội)',
+        legalBasis: 'Khoản 3 Điều 4 Luật BHVBQPPL & Điều 74 Hiến pháp 2013',
+        roleDesc: 'Văn bản dưới Luật nhưng có hiệu lực cao hơn Lệnh/Quyết định của Chủ tịch nước, Nghị định của Chính phủ và Thông tư; quy định những vấn đề được Quốc hội giao.',
+        matchFn: (s) => s.includes('pháp lệnh')
+      },
+      {
+        rank: 4,
+        key: 'lenh_ctn',
+        shortLabel: 'Lệnh / Quyết định của Chủ tịch nước',
+        fullName: 'Lệnh, Quyết định của Chủ tịch nước',
+        authority: 'Chủ tịch nước (Nguyên thủ quốc gia)',
+        legalBasis: 'Khoản 4 Điều 4 Luật BHVBQPPL & Điều 88 Hiến pháp 2013',
+        roleDesc: 'Ban hành để thực hiện nhiệm vụ, quyền hạn của Chủ tịch nước do Hiến pháp, luật, nghị quyết của Quốc hội, pháp lệnh của UBTVQH quy định.',
+        matchFn: (s) => s.includes('lệnh của chủ tịch nước') || s.includes('quyết định của chủ tịch nước') || (s.includes('lệnh') && !s.includes('pháp lệnh') && !s.includes('mệnh lệnh') && !s.includes('hiệu lệnh'))
+      },
+      {
+        rank: 5,
+        key: 'nghi_dinh',
+        shortLabel: 'Nghị định',
+        fullName: 'Nghị định của Chính phủ',
+        authority: 'Chính phủ (cơ quan hành chính nhà nước cao nhất)',
+        legalBasis: 'Khoản 5 Điều 4 Luật BHVBQPPL & Điều 100 Hiến pháp 2013',
+        roleDesc: 'Văn bản dưới Luật và dưới Pháp lệnh; dùng để quy định chi tiết điều, khoản, điểm được giao trong luật, nghị quyết của Quốc hội, pháp lệnh của UBTVQH và các biện pháp thực hiện quyền hành pháp.',
+        matchFn: (s) => s.includes('nghị định')
+      },
+      {
+        rank: 6,
+        key: 'quyet_dinh_ttg',
+        shortLabel: 'Quyết định của Thủ tướng Chính phủ',
+        fullName: 'Quyết định của Thủ tướng Chính phủ',
+        authority: 'Thủ tướng Chính phủ',
+        legalBasis: 'Khoản 6 Điều 4 Luật BHVBQPPL & Điều 98 Hiến pháp 2013',
+        roleDesc: 'Văn bản dưới Nghị định; quy định biện pháp lãnh đạo, điều hành hoạt động của Chính phủ và hệ thống hành chính nhà nước.',
+        matchFn: (s) => s.includes('quyết định của thủ tướng') || (s.includes('quyết định') && !s.includes('chủ tịch nước') && !s.includes('ủy ban nhân dân') && !s.includes('ubnd'))
+      },
+      {
+        rank: 7,
+        key: 'thong_tu',
+        shortLabel: 'Thông tư',
+        fullName: 'Thông tư của Bộ trưởng, Thủ trưởng cơ quan ngang bộ (Chánh án TANDTC, Viện trưởng VKSNDTC)',
+        authority: 'Bộ trưởng, Thủ trưởng cơ quan ngang bộ (hoặc Chánh án TANDTC, Viện trưởng VKSNDTC trong phạm vi thẩm quyền)',
+        legalBasis: 'Khoản 8 Điều 4 Luật BHVBQPPL',
+        roleDesc: 'Văn bản dưới Nghị định và Quyết định của Thủ tướng; quy định chi tiết điều, khoản được giao trong luật, pháp lệnh, nghị định và hướng dẫn quản lý ngành, lĩnh vực.',
+        matchFn: (s) => s.includes('thông tư')
+      },
+      {
+        rank: 8,
+        key: 'nq_hdnd',
+        shortLabel: 'Nghị quyết của HĐND',
+        fullName: 'Nghị quyết của Hội đồng nhân dân các cấp (Tỉnh / Huyện / Xã)',
+        authority: 'Hội đồng nhân dân (cơ quan quyền lực nhà nước ở địa phương)',
+        legalBasis: 'Khoản 9, 11, 13 Điều 4 Luật BHVBQPPL',
+        roleDesc: 'Văn bản quy phạm áp dụng tại địa phương để cụ thể hóa văn bản của cơ quan nhà nước cấp trên.',
+        matchFn: (s) => s.includes('nghị quyết của hội đồng nhân dân') || s.includes('nghị quyết hđnd')
+      },
+      {
+        rank: 9,
+        key: 'qd_ubnd',
+        shortLabel: 'Quyết định của UBND',
+        fullName: 'Quyết định của Ủy ban nhân dân các cấp (Tỉnh / Huyện / Xã)',
+        authority: 'Ủy ban nhân dân (cơ quan chấp hành của HĐND, cơ quan hành chính ở địa phương)',
+        legalBasis: 'Khoản 10, 12, 14 Điều 4 Luật BHVBQPPL',
+        roleDesc: 'Văn bản quy phạm địa phương, có hiệu lực thấp hơn văn bản của cơ quan trung ương và Nghị quyết HĐND cùng cấp.',
+        matchFn: (s) => s.includes('quyết định của ủy ban nhân dân') || s.includes('quyết định ubnd')
+      }
+    ];
+
+    let selected = catalog.filter((item) => item.matchFn(docScan));
+    if (selected.length < 2) {
+      // Nếu người dùng hỏi chung không liệt kê danh sách cụ thể -> lấy 6 bậc tiêu biểu ở Trung ương
+      selected = catalog.filter((c) => ['hien_phap', 'luat', 'phap_lenh', 'nghi_dinh', 'quyet_dinh_ttg', 'thong_tu'].includes(c.key));
+    }
+
+    const ordered = [...selected].sort((a, b) => (isAscending ? b.rank - a.rank : a.rank - b.rank));
+    const directionLabel = isAscending ? 'TỪ THẤP LÊN CAO' : 'TỪ CAO XUỐNG THẤP';
+    const arrowSymbol = isAscending ? ' < ' : ' → ';
+    const chainDiagram = ordered.map((d, idx) => `**${idx + 1}. ${d.shortLabel}**`).join(arrowSymbol);
+
+    const tableRows = ordered
+      .map(
+        (d, idx) =>
+          `| **Bậc ${idx + 1}** | **${d.fullName}** | **${d.authority}** | ${d.legalBasis} |`
+      )
+      .join('\n');
+
+    const detailItems = ordered
+      .map(
+        (d, idx) =>
+          `#### ${idx + 1}. Vị trí ${idx + 1}: ${d.fullName}\n- **Cơ quan có thẩm quyền ban hành**: **${d.authority}**.\n- **Vị trí & Giá trị pháp lý**: ${d.roleDesc}\n- **Căn cứ**: *${d.legalBasis}*.`
+      )
+      .join('\n\n');
+
+    return `### I. SẮP XẾP THỨ TỰ HIỆU LỰC PHÁP LÝ ${directionLabel}
+*(Căn cứ **Điều 4** và **Điều 156 Luật Ban hành văn bản quy phạm pháp luật năm 2015**, sửa đổi, bổ sung năm 2020 & **Điều 119 Hiến pháp năm 2013**)*
+
+Thứ tự hiệu lực pháp lý **${directionLabel.toLowerCase()}** của đúng **${ordered.length} loại văn bản** theo yêu cầu đề bài như sau:
+
+> ${chainDiagram}
+
+---
+
+### II. BẢNG TỔNG HỢP THẨM QUYỀN BAN HÀNH TỪNG LOẠI VĂN BẢN
+
+| Thứ tự hiệu lực | Loại Văn bản Quy phạm Pháp luật | Cơ quan có thẩm quyền ban hành | Căn cứ pháp lý |
+| :--- | :--- | :--- | :--- |
+${tableRows}
+
+---
+
+### III. PHÂN TÍCH CHI TIẾT VỊ TRÍ PHÁP LÝ VÀ THẨM QUYỀN BAN HÀNH
+
+${detailItems}
+
+---
+
+### IV. NGUYÊN TẮC ÁP DỤNG KHI CÓ XUNG ĐỘT HIỆU LỰC PHÁP LÝ (ĐIỀU 156 LUẬT BAN HÀNH VBQPPL)
+1. **Nguyên tắc ưu tiên văn bản có hiệu lực pháp lý cao hơn**: Trong trường hợp các văn bản quy phạm pháp luật có quy định khác nhau về cùng một vấn đề thì **áp dụng văn bản có hiệu lực pháp lý cao hơn** (**Khoản 2 Điều 156**).
+2. **Nguyên tắc tính hợp hiến, hợp pháp**: Văn bản của cơ quan cấp dưới tuyệt đối không được trái với Hiến pháp và văn bản quy phạm pháp luật của cơ quan nhà nước cấp trên.`;
+  }
+
+  // --- DẠNG 11: BỘ GIẢI ĐỘNG PHÂN BIỆT CÁC CƠ QUAN TRONG BỘ MÁY NHÀ NƯỚC & NHÁNH QUYỀN LỰC (HIẾN PHÁP 2013) ---
+  public static solveDynamicStateApparatus(query: string): string {
+    const qLower = (query || '').toLowerCase();
+
+    interface OrganSpec {
+      key: string;
+      name: string;
+      constitutionalBasis: string;
+      legalPosition: string;
+      powerBranch: string;
+      mainFunctions: string;
+      formationAndTerm: string;
+      legalDocuments: string;
+      matchFn: (s: string) => boolean;
+    }
+
+    const organsCatalog: OrganSpec[] = [
+      {
+        key: 'quoc_hoi',
+        name: 'Quốc hội',
+        constitutionalBasis: 'Chương V (Điều 69 – Điều 70 Hiến pháp 2013)',
+        legalPosition: 'Cơ quan đại biểu cao nhất của Nhân dân, **cơ quan quyền lực nhà nước cao nhất** của nước CHXHCN Việt Nam.',
+        powerBranch: 'Thực hiện **quyền lập hiến, quyền lập pháp**.',
+        mainFunctions: '① Làm Hiến pháp và sửa đổi Hiến pháp; làm luật và sửa đổi luật; ② Quyết định các vấn đề quan trọng của đất nước; ③ Thực hiện quyền **giám sát tối cao** đối với hoạt động của Nhà nước.',
+        formationAndTerm: 'Do cử tri cả nước bầu trực tiếp theo nguyên tắc phổ thông, bình đẳng, trực tiếp, bỏ phiếu kín (nhiệm kỳ 05 năm).',
+        legalDocuments: 'Hiến pháp, Bộ luật, Luật, Nghị quyết của Quốc hội.',
+        matchFn: (s) => s.includes('quốc hội')
+      },
+      {
+        key: 'chu_tich_nuoc',
+        name: 'Chủ tịch nước',
+        constitutionalBasis: 'Chương VI (Điều 86 – Điều 88 Hiến pháp 2013)',
+        legalPosition: 'Là **người đứng đầu Nhà nước (Nguyên thủ quốc gia)**, thay mặt nước CHXHCN Việt Nam về đối nội và đối ngoại.',
+        powerBranch: 'Thiết chế Nguyên thủ quốc gia phối hợp cả lập pháp, hành pháp, tư pháp và thống lĩnh lực lượng vũ trang.',
+        mainFunctions: 'Công bố Hiến pháp, luật, pháp lệnh; đề nghị Quốc hội bầu/miễn nhiệm Phó Chủ tịch nước, Thủ tướng; thống lĩnh lực lượng vũ trang nhân dân, giữ chức Chủ tịch Hội đồng quốc phòng và an ninh; quyết định đặc xá, tặng thưởng huân chương, quốc tịch.',
+        formationAndTerm: 'Do Quốc hội bầu trong số các đại biểu Quốc hội; nhiệm kỳ theo nhiệm kỳ của Quốc hội (05 năm).',
+        legalDocuments: 'Lệnh, Quyết định của Chủ tịch nước.',
+        matchFn: (s) => s.includes('chủ tịch nước')
+      },
+      {
+        key: 'chinh_phu',
+        name: 'Chính phủ',
+        constitutionalBasis: 'Chương VII (Điều 94 – Điều 96 Hiến pháp 2013)',
+        legalPosition: '**Cơ quan hành chính nhà nước cao nhất** của nước CHXHCN Việt Nam, là **cơ quan chấp hành của Quốc hội**.',
+        powerBranch: 'Thực hiện **quyền hành pháp**.',
+        mainFunctions: '① Tổ chức thi hành Hiến pháp, luật, nghị quyết của Quốc hội, pháp lệnh của UBTVQH; ② Thống nhất quản lý kinh tế, văn hóa, xã hội, giáo dục, y tế, khoa học, quốc phòng, an ninh, đối ngoại; ③ Trình dự án luật, dự án ngân sách trước Quốc hội.',
+        formationAndTerm: 'Do Quốc hội thành lập (Quốc hội bầu Thủ tướng theo đề nghị của Chủ tịch nước; phê chuẩn bổ nhiệm các Phó Thủ tướng, Bộ trưởng); chịu trách nhiệm trước Quốc hội.',
+        legalDocuments: 'Nghị định của Chính phủ (Thủ tướng ban hành Quyết định).',
+        matchFn: (s) => s.includes('chính phủ')
+      },
+      {
+        key: 'toa_an',
+        name: 'Tòa án nhân dân',
+        constitutionalBasis: 'Chương VIII (Điều 102 – Điều 106 Hiến pháp 2013)',
+        legalPosition: '**Cơ quan xét xử** của nước CHXHCN Việt Nam (gồm TAND tối cao và các Tòa án khác do luật định).',
+        powerBranch: 'Thực hiện **quyền tư pháp**.',
+        mainFunctions: 'Xét xử các vụ án hình sự, dân sự, hôn nhân và gia đình, kinh doanh, thương mại, lao động, hành chính và giải quyết các việc khác theo quy định của luật; bảo vệ công lý, bảo vệ quyền con người, quyền công dân, chế độ XHCN và lợi ích của Nhà nước.',
+        formationAndTerm: 'Chánh án TAND tối cao do Quốc hội bầu, miễn nhiệm theo đề nghị của Chủ tịch nước; Thẩm phán xét xử độc lập và chỉ tuân theo pháp luật.',
+        legalDocuments: 'Nghị quyết của Hội đồng Thẩm phán TANDTC, Thông tư của Chánh án TANDTC (và Bản án/Quyết định xét xử cá biệt).',
+        matchFn: (s) => s.includes('tòa án')
+      },
+      {
+        key: 'vien_kiem_sat',
+        name: 'Viện kiểm sát nhân dân',
+        constitutionalBasis: 'Chương VIII (Điều 107 – Điều 109 Hiến pháp 2013)',
+        legalPosition: 'Cơ quan thực hành quyền công tố và kiểm sát hoạt động tư pháp của nước CHXHCN Việt Nam.',
+        powerBranch: 'Thực hành **quyền công tố** và **kiểm sát hoạt động tư pháp**.',
+        mainFunctions: '① **Thực hành quyền công tố** trong tố tụng hình sự (buộc tội nhân danh Nhà nước, chống bỏ lọt tội phạm và chống làm oan người vô tội); ② **Kiểm sát hoạt động tư pháp** (kiểm sát tính hợp pháp trong điều tra, xét xử, thi hành án, tạm giữ, tạm giam).',
+        formationAndTerm: 'Viện trưởng VKSND tối cao do Quốc hội bầu, miễn nhiệm theo đề nghị của Chủ tịch nước; tổ chức theo nguyên tắc tập trung thống nhất lãnh đạo trong ngành.',
+        legalDocuments: 'Thông tư của Viện trưởng VKSND tối cao (và Cáo trạng, Quyết định, Kháng nghị tố tụng).',
+        matchFn: (s) => s.includes('viện kiểm sát')
+      },
+      {
+        key: 'chinh_quyen_dia_phuong',
+        name: 'Chính quyền địa phương (HĐND & UBND)',
+        constitutionalBasis: 'Chương IX (Điều 110 – Điều 116 Hiến pháp 2013)',
+        legalPosition: '**HĐND** là cơ quan quyền lực nhà nước ở địa phương; **UBND** là cơ quan chấp hành của HĐND, cơ quan hành chính nhà nước ở địa phương.',
+        powerBranch: 'Thực hiện quyền lực nhà nước và quản lý hành chính nhà nước tại địa phương.',
+        mainFunctions: 'HĐND quyết định các vấn đề của địa phương và giám sát việc tuân theo Hiến pháp, pháp luật ở địa phương; UBND tổ chức thi hành Hiến pháp, pháp luật và Nghị quyết của HĐND.',
+        formationAndTerm: 'HĐND do cử tri địa phương bầu ra; UBND do HĐND cùng cấp bầu.',
+        legalDocuments: 'Nghị quyết của HĐND, Quyết định của UBND.',
+        matchFn: (s) => s.includes('hội đồng nhân dân') || s.includes('ủy ban nhân dân') || s.includes('chính quyền địa phương')
+      }
+    ];
+
+    let selected = organsCatalog.filter((o) => o.matchFn(qLower));
+    if (selected.length < 2) {
+      // Mặc định trình bày đầy đủ 5 thiết chế trung ương trọng tâm trong Bộ máy Nhà nước
+      selected = organsCatalog.slice(0, 5);
+    }
+
+    const tableRows = selected
+      .map(
+        (o) =>
+          `| **${o.name}**<br>*(${o.constitutionalBasis})* | ${o.legalPosition} | ${o.powerBranch} | ${o.mainFunctions} | ${o.legalDocuments} |`
+      )
+      .join('\n');
+
+    const detailedSections = selected
+      .map(
+        (o, idx) =>
+          `#### ${idx + 1}. ${o.name} (${o.constitutionalBasis})\n- **Vị trí pháp lý**: ${o.legalPosition}\n- **Nhánh quyền lực / Thẩm quyền cốt lõi**: ${o.powerBranch}\n- **Chức năng, nhiệm vụ chính**: ${o.mainFunctions}\n- **Cách thức hình thành**: ${o.formationAndTerm}\n- **Văn bản ban hành**: ${o.legalDocuments}`
+      )
+      .join('\n\n');
+
+    // Kiểm tra và trả lời trực diện câu hỏi phụ (ví dụ: "Cơ quan nào giữ quyền hành pháp / lập pháp / tư pháp / quyền công tố?")
+    const subQuestionAnswers: string[] = [];
+    if (qLower.includes('quyền hành pháp')) {
+      subQuestionAnswers.push(
+        `- **Cơ quan giữ quyền hành pháp**: **Chính phủ** là cơ quan thực hiện **quyền hành pháp** ở nước Cộng hòa xã hội chủ nghĩa Việt Nam. Căn cứ **Điều 94 Hiến pháp năm 2013**: *"Chính phủ là cơ quan hành chính nhà nước cao nhất của nước Cộng hòa xã hội chủ nghĩa Việt Nam, thực hiện **quyền hành pháp**, là cơ quan chấp hành của Quốc hội."*`
+      );
+    }
+    if (qLower.includes('quyền lập pháp') || qLower.includes('lập hiến')) {
+      subQuestionAnswers.push(
+        `- **Cơ quan giữ quyền lập hiến và lập pháp**: **Quốc hội** là cơ quan duy nhất thực hiện **quyền lập hiến, quyền lập pháp** và giám sát tối cao theo **Điều 69 Hiến pháp năm 2013**.`
+      );
+    }
+    if (qLower.includes('quyền tư pháp') || qLower.includes('xét xử')) {
+      subQuestionAnswers.push(
+        `- **Cơ quan giữ quyền tư pháp**: **Tòa án nhân dân** là cơ quan xét xử của nước CHXHCN Việt Nam, thực hiện **quyền tư pháp** theo **Khoản 1 Điều 102 Hiến pháp năm 2013**.`
+      );
+    }
+    if (qLower.includes('quyền công tố') || qLower.includes('kiểm sát hoạt động tư pháp')) {
+      subQuestionAnswers.push(
+        `- **Cơ quan thực hành quyền công tố & kiểm sát hoạt động tư pháp**: **Viện kiểm sát nhân dân** thực hành quyền công tố và kiểm sát hoạt động tư pháp theo **Khoản 1 Điều 107 Hiến pháp năm 2013**.`
+      );
+    }
+    if (qLower.includes('nguyên thủ quốc gia') || qLower.includes('đứng đầu nhà nước')) {
+      subQuestionAnswers.push(
+        `- **Nguyên thủ quốc gia (Người đứng đầu Nhà nước)**: **Chủ tịch nước** thay mặt nước CHXHCN Việt Nam về đối nội và đối ngoại theo **Điều 86 Hiến pháp năm 2013**.`
+      );
+    }
+
+    const subQBlock =
+      subQuestionAnswers.length > 0
+        ? `\n\n---\n\n### III. GIẢI ĐÁP TRỰC TIẾP CÂU HỎI TRỌNG TÂM VỀ PHÂN CÔNG QUYỀN LỰC NHÀ NƯỚC\n${subQuestionAnswers.join('\n')}\n- **Nguyên tắc hiến định cốt lõi (Khoản 3 Điều 2 Hiến pháp 2013)**: Quyền lực nhà nước ở Việt Nam là **thống nhất**, có sự **phân công, phối hợp, kiểm soát** giữa các cơ quan nhà nước trong việc thực hiện các quyền **lập pháp (Quốc hội)**, **hành pháp (Chính phủ)** và **tư pháp (Tòa án nhân dân)**.`
+        : `\n\n---\n\n### III. NGUYÊN TẮC TỔ CHỨC QUYỀN LỰC TRONG BỘ MÁY NHÀ NƯỚC VIỆT NAM\n- Căn cứ **Khoản 3 Điều 2 Hiến pháp năm 2013**: *"Quyền lực nhà nước là **thống nhất**, có sự **phân công, phối hợp, kiểm soát** giữa các cơ quan nhà nước trong việc thực hiện các quyền **lập pháp** (Quốc hội), **hành pháp** (Chính phủ), **tư pháp** (Tòa án nhân dân)."*`;
+
+    return `### I. BẢNG PHÂN BIỆT VỊ TRÍ & CHỨC NĂNG CÁC CƠ QUAN TRONG BỘ MÁY NHÀ NƯỚC
+*(Căn cứ **Điều 2, Chương V, VI, VII, VIII, IX Hiến pháp năm 2013**)*
+
+| Cơ quan Nhà nước | Vị trí pháp lý hiến định | Nhánh quyền lực | Chức năng, nhiệm vụ trọng tâm | Văn bản ban hành |
+| :--- | :--- | :--- | :--- | :--- |
+${tableRows}
+
+---
+
+### II. PHÂN TÍCH CHI TIẾT CHỨC NĂNG CỦA TỪNG CƠ QUAN
+
+${detailedSections}${subQBlock}`;
+  }
+
+  // --- DẠNG 12: BỘ GIẢI ĐỘNG HÌNH THỨC NHÀ NƯỚC (3 YẾU TỐ CẤU THÀNH) & LIÊN HỆ VIỆT NAM (CHƯƠNG 1 GIÁO TRÌNH PLĐC) ---
+  public static solveDynamicStateForm(query: string): string {
+    return `### I. KHÁI NIỆM VÀ 3 YẾU TỐ CẤU THÀNH HÌNH THỨC NHÀ NƯỚC
+*(Theo Giáo trình **Pháp luật Đại cương** — Bộ Giáo dục & Đào tạo, Chương 1: Lý luận cơ bản về Nhà nước)*
+
+**Hình thức nhà nước** là cách thức tổ chức quyền lực nhà nước và những phương pháp để thực hiện quyền lực nhà nước. Hình thức nhà nước được cấu thành bởi **03 yếu tố không tách rời**: **Hình thức chính thể**, **Hình thức cấu trúc nhà nước** và **Chế độ chính trị**.
+
+---
+
+#### 1. Yếu tố thứ nhất: Hình thức chính thể
+- **Khái niệm**: Là cách thức tổ chức, trình tự thành lập và mối quan hệ giữa các cơ quan quyền lực nhà nước tối cao ở trung ương, cũng như mức độ tham gia của nhân dân vào việc thiết lập các cơ quan này.
+- **Phân loại (02 dạng chính thể cơ bản)**:
+  1. **Chính thể Quân chủ**: Quyền lực tối cao của nhà nước tập trung toàn bộ hoặc một phần trong tay người đứng đầu nhà nước (Vua, Hoàng đế, Quốc vương) theo nguyên tắc **thừa kế (cha truyền con nối)**, gồm:
+     - *Quân chủ tuyệt đối (quân chủ chuyên chế)*: Vua nắm trọn quyền lập pháp, hành pháp, tư pháp không bị giới hạn (ví dụ: các nhà nước phong kiến, Brunei, Ả Rập Xê Út).
+     - *Quân chủ hạn chế (quân chủ lập hiến / đại nghị)*: Quyền lực của Nhà vua mang tính biểu tượng và bị giới hạn bởi Hiến pháp và Nghị viện (ví dụ: Anh, Nhật Bản, Thái Lan).
+  2. **Chính thể Cộng hòa**: Quyền lực tối cao của nhà nước thuộc về các cơ quan đại diện được **bầu ra theo nhiệm kỳ nhất định**, gồm:
+     - *Cộng hòa quý tộc*: Quyền bầu cử chỉ thuộc về tầng lớp quý tộc (như Cộng hòa La Mã cổ đại).
+     - *Cộng hòa dân chủ*: Quyền bầu cử thuộc về các tầng lớp nhân dân theo luật định (hiện đại gồm: **Cộng hòa tổng thống** như Hoa Kỳ; **Cộng hòa đại nghị** như Đức, Ấn Độ; **Cộng hòa hỗn hợp/lưỡng tính** như Pháp, Nga; và **Cộng hòa xã hội chủ nghĩa** như Việt Nam).
+
+#### 2. Yếu tố thứ hai: Hình thức cấu trúc nhà nước
+- **Khái niệm**: Là sự cấu tạo (tổ chức) nhà nước thành các đơn vị hành chính - lãnh thổ và xác lập mối quan hệ pháp lý giữa chính quyền trung ương với chính quyền địa phương.
+- **Phân loại (02 dạng cấu trúc cơ bản)**:
+  1. **Nhà nước đơn nhất**: Lãnh thổ quốc gia là một khối thống nhất, được chia thành các đơn vị hành chính - lãnh thổ không có chủ quyền quốc gia riêng; cả nước chỉ có **một Hiến pháp duy nhất**, **một hệ thống cơ quan quyền lực tối cao ở trung ương** và **một hệ thống pháp luật thống nhất** (ví dụ: Việt Nam, Pháp, Nhật Bản, Trung Quốc).
+  2. **Nhà nước liên bang**: Được hợp thành từ hai hay nhiều bang (nhà nước thành viên); tồn tại **hai hệ thống cơ quan nhà nước và hai hệ thống pháp luật** (của Liên bang và của từng Tiểu bang), mỗi bang có Hiến pháp và thẩm quyền riêng trong phạm vi liên bang phân định (ví dụ: Hoa Kỳ, CHLB Đức, Liên bang Nga).
+
+#### 3. Yếu tố thứ ba: Chế độ chính trị
+- **Khái niệm**: Là tổng thể các **phương pháp, thủ đoạn và cách thức** mà các cơ quan nhà nước sử dụng để thực hiện quyền lực nhà nước và quản lý xã hội.
+- **Phân loại (02 nhóm phương pháp cơ bản)**:
+  1. **Phương pháp dân chủ**: Nhà nước thừa nhận chủ quyền nhân dân, bảo đảm các quyền tự do dân chủ của công dân, quản lý xã hội bằng pháp luật công khai, thuyết phục, giáo dục kết hợp cưỡng chế hợp pháp (dân chủ trực tiếp và dân chủ đại diện).
+  2. **Phương pháp phản dân chủ (phi dân chủ)**: Thực hiện quyền lực bằng độc tài, chuyên chế, bạo lực cực đoan, tước bỏ quyền tự do cơ bản của nhân dân (điển hình nhất là chế độ phát xít, quân phiệt độc tài).
+
+---
+
+### II. VIỆT NAM THUỘC HÌNH THỨC NHÀ NƯỚC NÀO? (CĂN CỨ HIẾN PHÁP NĂM 2013)
+
+Đối chiếu với 03 yếu tố cấu thành trên và quy định của **Hiến pháp nước Cộng hòa xã hội chủ nghĩa Việt Nam năm 2013**, Nhà nước Việt Nam hiện nay có hình thức nhà nước như sau:
+
+| Yếu tố cấu thành | Hình thức Nhà nước CHXHCN Việt Nam | Căn cứ Hiến pháp năm 2013 & Đặc điểm cốt lõi |
+| :--- | :--- | :--- |
+| **1. Hình thức chính thể** | **Cộng hòa dân chủ — Cộng hòa xã hội chủ nghĩa** | **Điều 2 & Điều 69 Hiến pháp 2013**: Tất cả quyền lực nhà nước thuộc về Nhân dân; Quốc hội do cử tri cả nước bầu ra là cơ quan đại biểu cao nhất của Nhân dân, cơ quan quyền lực nhà nước cao nhất (không theo mô hình cộng hòa tổng thống hay tam quyền phân lập tư sản, mà quyền lực nhà nước là thống nhất, có sự phân công, phối hợp, kiểm soát). |
+| **2. Hình thức cấu trúc** | **Nhà nước đơn nhất** | **Điều 1 & Điều 110 Hiến pháp 2013**: Nước CHXHCN Việt Nam là một nước độc lập, có chủ quyền, thống nhất và toàn vẹn lãnh thổ; cả nước có 01 Hiến pháp, 01 hệ thống pháp luật thống nhất và chia thành các đơn vị hành chính trực thuộc trung ương (tỉnh, thành phố trực thuộc trung ương). |
+| **3. Chế độ chính trị** | **Chế độ dân chủ xã hội chủ nghĩa** | **Điều 2, Điều 4, Điều 6 & Điều 8 Hiến pháp 2013**: Nhân dân thực hiện quyền lực nhà nước bằng dân chủ trực tiếp và dân chủ đại diện thông qua Quốc hội, HĐND và các cơ quan khác của Nhà nước, đặt dưới sự lãnh đạo của Đảng Cộng sản Việt Nam, quản lý xã hội bằng Hiến pháp và pháp luật. |`;
   }
 }

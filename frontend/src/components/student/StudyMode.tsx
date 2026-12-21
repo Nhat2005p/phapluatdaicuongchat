@@ -910,14 +910,48 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
     const VN_UPPER = 'A-ZÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴĐ';
     const VN_LOWER = 'a-zàáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ';
 
-    // Pre-clean Unicode NFC (khử lỗi tách dấu tổ hợp KÊ´T, Điê`u) và OCR shifted 'đ'
-    const cleanedText = (rawText || '').normalize('NFC').replace(
-      new RegExp(`([${VN_LOWER}${VN_UPPER}])([đĐ])\\s+([${VN_LOWER}]+)`, 'g'),
-      '$1 $2$3'
-    );
+    // Pre-clean Unicode NFC (khử lỗi tách dấu tổ hợp KÊ´T, Điê`u), OCR shifted 'đ' và chuẩn hóa LaTeX thô ($$...$$, \text{...}, \longrightarrow)
+    const convertLatexSegment = (seg: string): string =>
+      seg
+        .replace(/\\text\{([^}]*)\}/g, '**$1**')
+        .replace(/\\textbf\{([^}]*)\}/g, '**$1**')
+        .replace(/\\textit\{([^}]*)\}/g, '*$1*')
+        .replace(/\\longrightarrow|\\rightarrow|\\to\b/g, ' → ')
+        .replace(/\\Longrightarrow|\\Rightarrow/g, ' ⇒ ')
+        .replace(/\\longleftrightarrow|\\leftrightarrow/g, ' ↔ ')
+        .replace(/\\geq\b|\\ge\b/g, ' ≥ ')
+        .replace(/\\leq\b|\\le\b/g, ' ≤ ')
+        .replace(/\\neq\b|\\ne\b/g, ' ≠ ')
+        .replace(/\\times\b/g, ' × ')
+        .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '$1/$2')
+        .replace(/\\[;,!:]|\\quad|\\qquad/g, ' ')
+        .replace(/[ \t]{2,}/g, ' ')
+        .trim();
+
+    let preSanitized = (rawText || '')
+      .normalize('NFC')
+      .replace(new RegExp(`([${VN_LOWER}${VN_UPPER}])([đĐ])\\s+([${VN_LOWER}]+)`, 'g'), '$1 $2$3')
+      .replace(/\$\$([\s\S]*?)\$\$/g, (_, inner) => {
+        const cleaned = convertLatexSegment(String(inner || ''));
+        return cleaned ? `\n> ${cleaned}\n` : '';
+      })
+      .replace(/\$([^$\n]{1,180})\$/g, (full, inner) =>
+        /\\(?:text|textbf|textit|longrightarrow|rightarrow|Longrightarrow|Rightarrow|leftrightarrow|geq|leq|neq|times|frac|to)\b/.test(inner)
+          ? convertLatexSegment(String(inner))
+          : full
+      )
+      .replace(/\s*\(nêu rõ Tên luật,\s*Điều,\s*Khoản\)/gi, '')
+      .replace(/\|\s*Trạng thái:\s*con_hieu_luc/gi, '')
+      .replace(/\|\s*Rerank Score:\s*[\d.]+/gi, '');
+
+    if (/\\(?:text\{|longrightarrow|rightarrow|Rightarrow)/.test(preSanitized)) {
+      preSanitized = convertLatexSegment(preSanitized);
+    }
+
+    const cleanedText = preSanitized;
     const rawLines = cleanedText.split('\n');
     const lines: string[] = [];
-    const structuralLineRe = /^(?:#{1,6}\s|[-•*+◦▪▫▸▹►▻–—]\s|\*\*|\||---|___|\d{1,3}[.)]\s|\(\d{1,3}\)\s|[a-eđ][.)]\s|(?:I|II|III|IV|V|VI|VII|VIII|IX|X)[.)]\s|[📚⚖️🎯💡👉➔✅❌⚠️🔹🔸📌]|(?:MỤC|PHẦN|CHƯƠNG|CÂU|ĐỀ|BÀI|ĐIỀU|KHOẢN|LƯU Ý|VÍ DỤ|KẾT LUẬN|GIẢI THÍCH|TRẢ LỜI|NHẬN ĐỊNH|TÌNH HUỐNG|CĂN CỨ|ĐÁP ÁN|LỜI GIẢI|Tên Giáo trình|Tên Chương|Mục & Tiết|Vị trí học liệu|Nội dung giáo trình)\b)/i;
+    const structuralLineRe = /^(?:#{1,6}\s|>\s|[-•*+◦▪▫▸▹►▻–—]\s|\*\*|\||---|___|\d{1,3}[.)]\s|\(\d{1,3}\)\s|[a-eđ][.)]\s|(?:I|II|III|IV|V|VI|VII|VIII|IX|X)[.)]\s|[📚⚖️🎯💡👉➔✅❌⚠️🔹🔸📌🇻🇳]|(?:MỤC|PHẦN|CHƯƠNG|CÂU|ĐỀ|BÀI|ĐIỀU|KHOẢN|LƯU Ý|VÍ DỤ|KẾT LUẬN|GIẢI THÍCH|TRẢ LỜI|NHẬN ĐỊNH|TÌNH HUỐNG|CĂN CỨ|ĐÁP ÁN|LỜI GIẢI|Tên Giáo trình|Tên Chương|Mục & Tiết|Vị trí học liệu|Nội dung giáo trình)\b)/i;
     const lowerStartRe = new RegExp(`^[${VN_LOWER}]`);
 
     for (const rawLine of rawLines) {
@@ -968,23 +1002,53 @@ export const StudyMode: React.FC<StudyModeProps> = ({ initialQuery, onClearIniti
           return;
         }
 
+        // 0. Blockquote / Legal Hierarchy Callout (> ...)
+        if (trimmed.startsWith('>')) {
+          const quoteBody = trimmed.replace(/^>\s*/, '');
+          elements.push(
+            <div
+              key={idx}
+              className="my-3 px-4 py-3 rounded-xl bg-blue-50/80 dark:bg-blue-950/35 border-l-4 border-blue-700 dark:border-blue-400 text-[#1e293b] dark:text-slate-100 text-[14.5px] sm:text-[15px] leading-relaxed shadow-2xs"
+            >
+              {renderFormattedInline(quoteBody)}
+            </div>
+          );
+          return;
+        }
+
+        // 0b. Markdown H4 / H5 / H6 (e.g. "#### 1. Vị trí 1...", "#### I. ĐIỂM GIỐNG NHAU")
+        const h4PlusMatch = trimmed.match(/^(#{4,6})\s+(.*)$/);
+        if (h4PlusMatch) {
+          const h4Text = h4PlusMatch[2].trim();
+          elements.push(
+            <h4
+              key={idx}
+              className="font-display text-[15px] sm:text-[15.5px] font-bold text-slate-900 dark:text-blue-200 mt-4 mb-2 flex items-center gap-2"
+            >
+              <span className="w-2 h-2 rounded-full bg-blue-700 dark:bg-blue-400 shrink-0" />
+              <span>{renderFormattedInline(h4Text)}</span>
+            </h4>
+          );
+          return;
+        }
+
         // 1. Standard Markdown H3
         if (trimmed.startsWith('### ')) {
           elements.push(
-            <h3 key={idx} className="font-display text-base font-bold text-blue-600 dark:text-blue-400 mt-5 mb-2 flex items-center gap-2">
-              <span className="w-1.5 h-4 bg-gradient-to-b from-blue-600 to-blue-500 rounded-full inline-block shadow-2xs"></span>
-              {renderFormattedInline(trimmed.replace('### ', ''))}
+            <h3 key={idx} className="font-display text-base font-bold text-blue-700 dark:text-blue-400 mt-5 mb-2 flex items-center gap-2">
+              <span className="w-1.5 h-4 bg-blue-700 dark:bg-blue-400 rounded-full inline-block shadow-2xs"></span>
+              <span>{renderFormattedInline(trimmed.replace(/^###\s+/, ''))}</span>
             </h3>
           );
           return;
         }
 
-        // 2. Standard Markdown H2
-        if (trimmed.startsWith('## ')) {
+        // 2. Standard Markdown H1 / H2
+        if (trimmed.startsWith('## ') || trimmed.startsWith('# ')) {
           elements.push(
             <h2 key={idx} className="font-display text-lg font-bold text-[#111827] dark:text-white mt-6 mb-3 border-b border-black/[0.08] dark:border-white/10 pb-2 flex items-center gap-2">
-              <span className="w-2 h-4.5 bg-blue-600 dark:bg-blue-400 rounded-full inline-block shadow-2xs"></span>
-              {renderFormattedInline(trimmed.replace('## ', ''))}
+              <span className="w-2 h-4.5 bg-blue-700 dark:bg-blue-400 rounded-full inline-block shadow-2xs"></span>
+              <span>{renderFormattedInline(trimmed.replace(/^#{1,2}\s+/, ''))}</span>
             </h2>
           );
           return;
