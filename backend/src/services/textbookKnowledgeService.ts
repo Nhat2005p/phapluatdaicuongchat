@@ -1198,6 +1198,28 @@ III. BỒI THƯỜNG THIỆT HẠI DO NGUỒN NGUY HIỂM CAO ĐỘ (ĐIỀU 601
     return bm25Score;
   }
 
+  /**
+   * Trích xuất động mục lục toàn bộ các Chương & Mục từ kho Giáo trình hiện có
+   */
+  public static getTableOfContentsSummary(): string {
+    const byChapter = new Map<string, string[]>();
+    for (const chunk of this.CHUNKS) {
+      if (chunk.metadata?.trang_thai === 'het_hieu_luc') continue;
+      const chap = (chunk.chapterTitle || '').trim();
+      const sec = (chunk.sectionTitle || '').trim();
+      if (!chap) continue;
+      if (!byChapter.has(chap)) byChapter.set(chap, []);
+      if (sec && !byChapter.get(chap)!.includes(sec)) {
+        byChapter.get(chap)!.push(sec);
+      }
+    }
+    const lines: string[] = [];
+    for (const [chap, secs] of byChapter.entries()) {
+      lines.push(`- ${chap}: ${secs.join('; ')}`);
+    }
+    return lines.join('\n');
+  }
+
 
   /**
    * =========================================================================
