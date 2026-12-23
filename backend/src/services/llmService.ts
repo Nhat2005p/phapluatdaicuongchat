@@ -2715,6 +2715,23 @@ Quy tắc bắt buộc:
         new Set([config.geminiModel, 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest'].filter(Boolean))
       );
 
+      // Log chi tiết nội dung RAG + Prompt thực tế gửi sang Gemini API (không log API key)
+      console.log('================ [GEMINI API PAYLOAD] ================');
+      console.log(`📌 Model ưu tiên: ${candidateModels.join(' -> ')}`);
+      console.log(
+        `📚 RAG đính kèm: ${Math.min(retrievedArticles.length, 4)} Điều luật [${retrievedArticles
+          .slice(0, 4)
+          .map((a) => `Điều ${a.articleNumber} ${a.lawCode}`)
+          .join(', ') || 'Không có'}] | ${Math.min(topTextbooks.length, 2)} Chunks giáo trình [${topTextbooks
+          .slice(0, 2)
+          .map((t) => t.chunk?.sectionTitle || '')
+          .filter(Boolean)
+          .join(' | ') || 'Không có'}]`
+      );
+      console.log(`📝 [system_instruction] (${geminiSystemPrompt.length} ký tự):\n${geminiSystemPrompt}`);
+      console.log(`📤 [contents.user] (${geminiUserPrompt.length} ký tự):\n${geminiUserPrompt}`);
+      console.log('======================================================');
+
       for (const targetModel of candidateModels) {
         const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(targetModel)}:generateContent?key=${encodeURIComponent(config.geminiApiKey)}`;
         const maxAttempts = 2;
