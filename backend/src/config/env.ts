@@ -53,9 +53,14 @@ export const config = {
   mongodbUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/vietlaw_assist',
   jwtSecret: process.env.JWT_SECRET || 'vietlaw_secret_key_pbl6_2026_dut',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  // Google Gemini API (dùng kèm RAG để sinh câu trả lời hoàn chỉnh)
+  // Google Gemini API (dùng kèm RAG để sinh câu trả lời hoàn chỉnh / fallback dự phòng)
   geminiApiKey: cleanEnvVal(process.env.GEMINI_API_KEY),
   geminiModel: process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite',
+  // VietLawAssist Cloud V2 AI Engine (Microservice: BGE-M3 + BGE-Reranker + Symbolic Engine + vLLM Qwen 7B/14B GPU L4)
+  vietlawV2Url: cleanEnvVal(process.env.VIETLAW_V2_URL),
+  vietlawV2Token: cleanEnvVal(process.env.VIETLAW_V2_TOKEN),
+  vietlawV2ModelType: process.env.VIETLAW_V2_MODEL_TYPE || 'cloud-v2',
+  vietlawV2TimeoutMs: parseInt(process.env.VIETLAW_V2_TIMEOUT_MS || '45000', 10),
   // LLM_FIRST=1: ưu tiên gọi RAG + Gemini API thay vì để Bộ giải Động rule-based trả lời sớm
   llmFirst: process.env.LLM_FIRST === '1',
   llmTimeoutMs: parseInt(process.env.LLM_TIMEOUT_MS || '90000', 10),

@@ -6,6 +6,7 @@ import { config } from '../config/env.js';
 import { ExamArchetype, RagService } from './ragService.js';
 import { ILawArticle } from '../models/LawArticle.js';
 import { TextbookKnowledgeService, TextbookChunk } from './textbookKnowledgeService.js';
+import { VietLawV2Client } from './vietlawV2Client.js';
 
 interface SftSample {
   sample_id: string;
@@ -2222,6 +2223,74 @@ Một quy phạm pháp luật hoàn chỉnh thường bao gồm **ba bộ phận
   /**
    * Hợp nhất Ngữ cảnh và Suy luận sinh lời giải (Context Fusion & Generation)
    */
+  /**
+   * Tầng 2 (Verifier): Đưa câu trả lời nháp do Qwen 7B/14B sinh ra cho Gemini Flash kiểm tra điều luật,
+   * phép tính và hiệu đính định dạng Markdown trước khi xuất cho người dùng.
+   * Trả về null nếu Gemini lỗi/timeout để giữ nguyên câu trả lời của Qwen.
+   */
+  private static async verifyDraftWithGemini(params: {
+    rawQuery: string;
+    qwenDraft: string;
+    retrievedArticles: ILawArticle[];
+    signal?: AbortSignal;
+  }): Promise<string | null> {
+    if (!config.geminiApiKey) return null;
+
+    const statutoryRef = params.retrievedArticles
+      .slice(0, 3)
+      .map((a) => `[${a.lawName} | Điều ${a.articleNumber}: ${a.title}]\n${(a.contentRaw || '').slice(0, 800).trim()}`)
+      .join('\n\n');
+
+    const verifierSystemPrompt = `Bạn là bộ kiểm định pháp lý cuối cùng (Final Verifier) cho hệ thống Pháp luật Đại cương Việt Nam.
+Nhiệm vụ: Kiểm tra câu trả lời nháp trong <qwen_draft> đối chiếu với <user_query>${statutoryRef ? ' và <statutory_ref>' : ''}, sau đó xuất ra phiên bản hoàn chỉnh cuối cùng bằng Markdown.
+Quy tắc bắt buộc:
+- Giữ nguyên toàn bộ các luận điểm, kết luận và phép tính đúng trong <qwen_draft>; CHỈ sửa nếu phát hiện sai điều luật, sai hiệu lực văn bản theo thời điểm (VD: mở thừa kế 2006–2016 áp dụng BLDS 2005 kèm đối chiếu BLDS 2015), sai phép tính số học, thiếu ý hoặc lỗi trình bày.
+- Xuất trực tiếp câu trả lời hoàn chỉnh cuối cùng (bắt đầu ngay bằng tiêu đề ### hoặc kết luận).
+- TUYỆT ĐỐI KHÔNG nhắc tới "bản nháp", "Qwen", "đã kiểm tra", KHÔNG viết lời chào mở đầu ("Chào bạn", "Dưới đây là...") và KHÔNG bịa thêm số điều luật.`;
+
+    const verifierUserPrompt = `${statutoryRef ? `<statutory_ref>\n${statutoryRef}\n</statutory_ref>\n\n` : ''}<user_query>\n${params.rawQuery.trim()}\n</user_query>\n\n<qwen_draft>\n${params.qwenDraft.trim()}\n</qwen_draft>`;
+
+    const candidateModels = Array.from(
+      new Set([config.geminiModel, 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest'].filter(Boolean))
+    );
+
+    const t0 = Date.now();
+    for (const targetModel of candidateModels) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(targetModel)}:generateContent?key=${encodeURIComponent(config.geminiApiKey)}`;
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: verifierSystemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: verifierUserPrompt }] }],
+            generationConfig: {
+              temperature: 0.1,
+              topP: 0.9,
+              maxOutputTokens: 2048
+            }
+          }),
+          signal: params.signal
+            ? AbortSignal.any([params.signal, AbortSignal.timeout(18000)])
+            : AbortSignal.timeout(18000)
+        });
+        if (!res.ok) continue;
+        const data: any = await res.json();
+        const parts = data.candidates?.[0]?.content?.parts;
+        const verifiedText = Array.isArray(parts)
+          ? parts.map((p: any) => p?.text || '').join('').trim()
+          : '';
+        if (verifiedText.length > 30) {
+          console.log(`✅ [Stage 2: Gemini Verifier] ${targetModel} đã kiểm định câu trả lời Qwen trong ${Date.now() - t0}ms.`);
+          return verifiedText;
+        }
+      } catch (err: any) {
+        console.warn(`⚠️ [Stage 2: Gemini Verifier] ${targetModel} lỗi/timeout (${err?.message}).`);
+      }
+    }
+    return null;
+  }
+
   public static async generate(
     rawQuery: string,
     intentCode?: ExamArchetype,
@@ -2242,6 +2311,47 @@ Một quy phạm pháp luật hoàn chỉnh thường bao gồm **ba bộ phận
     const sanitizedRaw = RagService.sanitizeSecurityPayload(rawQuery);
     const query = RagService.rewriteLegalQuery(sanitizedRaw);
     const effectiveIntent = intentCode || RagService.detectIntent(query, forcedCategory);
+
+    // =========================================================================
+    // BƯỚC 0 (MICROSERVICE 2 TẦNG):
+    //   Tầng 1: Sinh câu trả lời từ Qwen 7B/14B (VietLawAssist Cloud V2: 277 Điều luật + BGE-M3 + Symbolic Engine)
+    //   Tầng 2: Đưa bản nháp của Qwen cho Gemini Flash kiểm tra điều luật, phép tính & hiệu đính Markdown trước khi xuất
+    // Nếu VietLaw V2 không phản hồi -> tự động fallback xuống pipeline RAG + Gemini bên dưới.
+    // =========================================================================
+    if (VietLawV2Client.isConfigured() && effectiveIntent !== 'OUT_OF_SCOPE') {
+      const v2Res = await VietLawV2Client.solve({
+        query: sanitizedRaw,
+        intentCode: effectiveIntent,
+        forcedCategory,
+        signal
+      });
+      if (v2Res && v2Res.answer) {
+        let finalVerifiedAnswer = v2Res.answer;
+        if (config.geminiApiKey) {
+          const reviewed = await this.verifyDraftWithGemini({
+            rawQuery: sanitizedRaw,
+            qwenDraft: v2Res.answer,
+            retrievedArticles,
+            signal
+          });
+          if (reviewed) {
+            finalVerifiedAnswer = reviewed;
+          }
+        }
+        const evalRes = this.evaluateAndSelfCorrect(
+          query,
+          finalVerifiedAnswer,
+          effectiveIntent,
+          0,
+          retrievedArticles.length
+        );
+        return {
+          text: evalRes.correctedText,
+          latencyMs: Date.now() - startTime,
+          evaluationMetrics: evalRes.metrics
+        };
+      }
+    }
 
     // =========================================================================
     // BƯỚC -1.55: CHỐT CHẶN ĐIỀU LUẬT VƯỢT QUÁ SỐ ĐIỀU TỐI ĐA & TÊN VĂN BẢN LUẬT HƯ CẤU (ANTI-HALLUCINATION)
